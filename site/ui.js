@@ -1,6 +1,6 @@
 const snippets = {
   act: [
-    'node cli.mjs run examples/directory.html \\\n  --job examples/job.json --out frame.png',
+    'node cli.mjs run examples/directory.html \\\n  --job examples/job.json --out verification.png',
     {
       action: {
         dispatched: true,
@@ -72,7 +72,7 @@ const guides = {
   native: [
     'Shell · Blood 0.0.27',
     'blood --version\nnpm run build:core\nVEIN_BACKEND=native node cli.mjs doctor',
-    'After Install, add Blood 0.0.27, Clang 16+ and wasm-ld to your PATH. Build both targets and confirm doctor reports native. Set VEIN_BACKEND=wasm to use the bundled module.',
+    'Native builds require Blood 0.0.27, Clang 16+ and wasm-ld on PATH. Run build:core after installing dependencies. The diagnostic command should report native.',
   ],
   node: [
     'Shell · Node ESM',
@@ -83,12 +83,12 @@ const result = await run('examples/directory.html', {
 })
 console.log(result.backend, result.data.title)
 JS`,
-    'After installing, run this from the repository root. Expect the selected backend and “Package index”.',
+    'Run the example from the repository root. It prints the active backend and the first heading, “Package index”.',
   ],
   mcp: [
     'Shell · stdio',
     'node cli.mjs mcp examples/directory.html',
-    'Configure an MCP client to launch this command with absolute paths. Call observe, then act with the Categories ref and the expectation in examples/job.json. Call capture for a PNG.',
+    'Configure your MCP client to start the server over stdio using absolute paths. Call observe to get the Categories reference, then pass it to act with the expectation from examples/job.json.',
   ],
   release: [
     'Shell · v0.1.0-alpha.2',
@@ -97,7 +97,7 @@ cd vein-alpha
 npm ci --omit=dev --ignore-scripts
 npm run build:core
 node cli.mjs observe examples/directory.html`,
-    'The published alpha has a separate installation. It requires Node 26, Blood 0.0.27 and LLVM with wasm-ld. The bundled Node runtime and doctor are in development.',
+    'The published alpha requires Node.js 26, Blood 0.0.27 and LLVM with wasm-ld. The bundled WebAssembly backend for Node.js and the doctor command are available in the development build.',
   ],
 }
 const choices = document.querySelectorAll('[data-guide]')
@@ -200,7 +200,7 @@ const topics = [
   ['Resume a crawl', 'commands', () => document.querySelector('[data-example="crawl"]').click()],
   ['Benchmarks and data', 'tests'],
   [
-    'Troubleshooting · doctor',
+    'Troubleshooting · runtime diagnostics and doctor',
     'troubleshoot',
     () => {
       byId('troubleshoot').open = true

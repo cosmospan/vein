@@ -1366,3 +1366,65 @@ kbd {
   );
   vertical-align: 2px;
 }
+.charts figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.charts figcaption span {
+  font: 500 15px var(--mono);
+  color: #535358;
+}
+.method {
+  margin: 16px 0 0;
+}
+.method div {
+  display: grid;
+  grid-template-columns: 185px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 28px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.method div:last-child {
+  border: 0;
+}
+.method dt {
+  color: var(--black);
+  font-size: 16px;
+  font-weight: 580;
+}
+.method dd {
+  font:
+    400 16px/1.6 Geist,
+    Arial,
+    sans-serif;
+  max-width: 76ch;
+  color: var(--muted);
+  margin: 0;
+}
+.report-links {
+  display: flex;
+  gap: 0 28px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+@media (max-width: 1080px) {
+  .charts figcaption {
+    font-size: 16px;
+  }
+  .charts {
+    gap: 4%;
+  }
+}
+@media (max-width: 750px) {
+  .method div {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  .charts {
+    gap: 30px;
+  }
+}

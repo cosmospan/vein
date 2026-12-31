@@ -6,14 +6,14 @@
     <title>Vein — A headless browser engine built with Blood</title>
     <meta
       name="description"
-      content="A browser engine with a Blood core for headless rendering, verified actions and structured scraping. Try Vein in WebAssembly or run the CLI locally."
+      content="Vein renders static HTML, verifies element positions and extracts structured data. Run the Blood core through Node.js or WebAssembly."
     />
     <meta name="theme-color" content="#101112" />
     <link rel="canonical" href="https://vein.cosmospan.com/" />
     <meta property="og:title" content="Vein — A headless browser engine built with Blood" />
     <meta
       property="og:description"
-      content="Render a page, verify an action and extract data with evidence."
+      content="Render static HTML, verify actions and trace extracted values to their source."
     />
     <meta property="og:image" content="https://vein.cosmospan.com/cover.png" />
     <link rel="icon" href="/mark.svg" />
@@ -366,10 +366,10 @@
         <div class="paper">
           <section class="wrap block" id="engine">
             <div class="eyebrow">01 / Live demo</div>
-            <h2>Did the click work?</h2>
+            <h2>Verify menu placement.</h2>
             <p>
-              Open Categories, then move the menu. Vein checks whether it lands exactly 8 pixels below
-              the button. This runs in your browser.
+              Open Categories and adjust the menu offset. The check passes only when the right edges
+              align and the gap below the button is exactly 8 px.
             </p>
             <div class="inspector">
               <div class="window">
@@ -429,12 +429,12 @@
               <p>
                 Vein uses
                 <a class="blood-link" href="https://blood-lang.org/">Blood</a> for layout, painting, hit
-                testing and verification. The same source compiles to a native library for Node and
-                WebAssembly for the browser.
+                testing and verification. Node.js can load the native library or the bundled WebAssembly
+                module. The browser demo uses the same WebAssembly module.
               </p>
               <p>
-                The demo above calls <code>verify</code> with zero tolerance. If either coordinate is off
-                by a single pixel, the function returns <code>0</code>.
+                The <code>verify</code> function compares the expected and measured menu coordinates.
+                With the tolerance set to zero, a 1 px difference on either axis returns <code>0</code>.
               </p>
               <a class="text-link" href="https://github.com/anomalyco/blood/tree/dev/docs/guide"
                 >Blood guide ↗</a
@@ -469,12 +469,12 @@
                 <path d="M5 19 19 5M5 5h14v14" /></svg
             ></a>
             <p>
-              Start with Git and Node 26. The development branch ships with the Blood WebAssembly module,
-              so you can skip the compiler.
+              The development build requires Git and Node.js 26. It includes the Blood WebAssembly
+              module, so you can run Vein without a compiler.
             </p>
             <p id="guide">
-              Run the doctor, then verify the Categories menu. Look for <code>verified</code> and a new
-              <code>frame.png</code>.
+              On a clean install, <code>doctor</code> reports <code>wasm</code>. The sample job verifies
+              the menu position and writes <code>frame.png</code>.
             </p>
           </div>
           <div class="terminal" id="install">
@@ -502,27 +502,27 @@ node cli.mjs run examples/directory.html \
         <section class="wrap block split" id="commands">
           <div>
             <div class="eyebrow">03 / Workflows</div>
-            <h2>Try a command.</h2>
+            <h2>CLI workflows.</h2>
             <div class="tools">
               <button data-example="act" aria-pressed="true">
                 <b>Verify an action</b
                 ><span
-                  >Check that a menu opened under its button. A misplaced menu fails even if the text is
-                  there.</span
+                  >Open the menu and verify its position relative to the button. Save the rendered page
+                  as a PNG.</span
                 >
               </button>
               <button data-example="extract" aria-pressed="false">
                 <b>Extract with evidence</b
                 ><span
-                  >Trace each value to its source, selector and snapshot. Missing or ambiguous fields get
-                  explicit errors.</span
+                  >Trace each value to its source, selector and snapshot. Vein reports missing or
+                  ambiguous fields individually.</span
                 >
               </button>
               <button data-example="crawl" aria-pressed="false">
                 <b>Resume a crawl</b
                 ><span
-                  >Save a queue to disk, skip duplicate links and resume from the last completed
-                  page.</span
+                  >Save the queue after one page, then resume from the checkpoint. Vein skips duplicate
+                  URLs.</span
                 >
               </button>
             </div>
@@ -539,72 +539,117 @@ node cli.mjs run examples/directory.html \
         <div class="paper">
           <section class="wrap block" id="tests">
             <div class="eyebrow">04 / Benchmarks</div>
-            <h2>What changed in 0.2?</h2>
+            <h2>WebAssembly performance.</h2>
             <p>
-              Skipping the renderer for source-only reads cut CLI time and peak memory. The separate warm
-              crawl slowed down. These are four rounds on one shared Linux x64 machine.
+              The updated CLI extracts fields directly from the DOM without loading the renderer. Each
+              chart compares two Vein 0.2 development builds. Values are medians of four runs per build.
             </p>
-            <div class="key"><span>2424b6d</span><span>e562d81</span></div>
+            <div class="key"><span>Baseline</span><span>Updated build</span></div>
             <div class="charts">
               <figure>
-                <figcaption>Cold CLI extraction</figcaption>
+                <figcaption>CLI extraction time <span>−58%</span></figcaption>
                 <div>1,113 ms</div>
                 <div style="--value: 41.69%">464 ms</div>
               </figure>
               <figure>
-                <figcaption>Peak process tree</figcaption>
+                <figcaption>CLI peak memory <span>−36%</span></figcaption>
                 <div>98.9 MiB</div>
                 <div style="--value: 64.31%">63.6 MiB</div>
               </figure>
               <figure>
-                <figcaption>Warm crawl</figcaption>
+                <figcaption>Warm crawl throughput <span>−9%</span></figcaption>
                 <div>231 pages/s</div>
                 <div style="--value: 90.91%">210 pages/s</div>
               </figure>
             </div>
-            <p>
-              Run <code>npm run bench</code> in the development checkout. Each loopback page must return
-              the expected text, next link and exact link rectangle. The report separates cold start,
-              warm navigation, static CLI extraction and PNG capture. Find the raw data in
-              <code>build/bench.json</code>.
-            </p>
-            <p>
-              Vein reads static HTML. JavaScript, networked stylesheets and image loading are
-              unsupported. The optional browser comparisons run only in tests.
-            </p>
             <details class="help" id="measurement">
-              <summary>How were the results measured?</summary>
+              <summary>Benchmark methodology</summary>
+              <dl class="method">
+                <div>
+                  <dt>Environment</dt>
+                  <dd>
+                    Both builds used bundled WebAssembly and Node.js 26.8.1 on the same shared Linux x64
+                    host (AMD EPYC 9V74, four-CPU quota).
+                  </dd>
+                </div>
+                <div>
+                  <dt>CLI extraction</dt>
+                  <dd>
+                    Each run starts a fresh Node.js process and extracts the heading, package names and
+                    versions from <code>directory.html</code>. Timing starts at process launch and ends
+                    at exit.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Peak memory</dt>
+                  <dd>
+                    The harness samples resident set size (RSS) across the CLI process tree every 50 ms
+                    and records the highest sample per run. Shorter spikes can go undetected.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Warm crawl</dt>
+                  <dd>
+                    After one warm-up request, Vein loads 997 pages sequentially from a local HTTP
+                    server. Each page must match the expected link text, destination and bounding box.
+                  </dd>
+                </div>
+              </dl>
+              <div class="report-links">
+                <a class="text-link" href="/measurements.json" download>Download results (JSON)</a>
+                <a
+                  class="text-link"
+                  href="https://github.com/cosmospan/vein/blob/main/BENCHMARKS.md#static-extraction-and-layout-follow-up"
+                  >Build revisions and reproduction steps</a
+                >
+              </div>
+            </details>
+            <details class="help">
+              <summary>Run benchmarks locally</summary>
               <p>
-                We ran the Extract example four times per build, starting a new Node process each time.
-                Median time through exit fell from 1,113 ms to 464 ms when we stopped loading the
-                renderer for source-only reads. Median sampled peak memory fell from 98.9 to 63.6 MiB.
+                Run <code>npm run bench</code> from the repository root. The harness reports startup
+                time, navigation latency, throughput, memory use and PNG capture time. It writes the
+                results to <code>build/bench.json</code>.
               </p>
               <p>
-                Both builds used bundled WASM on a shared Linux x64 machine with Node 26.8.1. The
-                separate warm layout crawl slowed from 231 to 210 pages/s in those trials. These results
-                compare development commits <code>2424b6d</code> and <code>e562d81</code>. Workload and
-                machine load affect both measurements.
+                The default run tests the active backend. Use
+                <code>VEIN_BACKEND=wasm npm run bench</code> to select the bundled module. Host load and
+                hardware affect the results.
               </p>
-              <a class="text-link" href="/measurements.json" download
-                >Download the four rounds of data (JSON) ↓</a
-              >
+            </details>
+            <details class="help">
+              <summary>Rendering support</summary>
+              <p>
+                Vein renders static HTML and a subset of CSS. It supports declarative popovers and leaves
+                page scripts inactive. External stylesheets and images are unsupported.
+              </p>
             </details>
             <details class="help" id="troubleshoot">
-              <summary>Choosing a build and fixing setup errors</summary>
-              <p>
-                Use <code>node cli.mjs doctor</code> to check the selected backend. Set
-                <code>VEIN_BACKEND=wasm</code> to bypass an old native build. For native development,
-                install Blood 0.0.27 and LLVM with wasm-ld, run <code>npm ci --ignore-scripts</code>,
-                then <code>npm run build</code>.
-              </p>
-              <p>
-                If a capture returns EEXIST, choose a fresh filename. A status of 2 means a check or
-                extraction was incomplete. Inspect <code>action.status</code>, <code>errors</code> and
-                <code>warnings</code>.
-              </p>
-              <a class="text-link" href="https://github.com/cosmospan/vein/releases/tag/v0.1.0-alpha.2"
-                >Published alpha v0.1.0-alpha.2 ↗</a
-              >
+              <summary>Runtime diagnostics</summary>
+              <dl class="method">
+                <div>
+                  <dt>Backend selection</dt>
+                  <dd>
+                    Run <code>node cli.mjs doctor</code> to check the active backend. Set
+                    <code>VEIN_BACKEND=wasm</code> to use the bundled module even when a native build is
+                    present.
+                  </dd>
+                </div>
+                <div>
+                  <dt>File already exists</dt>
+                  <dd>
+                    Vein returns <code>EEXIST</code> to protect an existing capture. Supply a new
+                    filename with <code>--out</code>.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Exit code 2</dt>
+                  <dd>
+                    A check or extraction was incomplete. Inspect <code>action.status</code>,
+                    <code>errors</code> and <code>warnings</code> in the JSON response.
+                  </dd>
+                </div>
+              </dl>
             </details>
           </section>
         </div>

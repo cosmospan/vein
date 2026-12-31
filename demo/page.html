@@ -25,7 +25,7 @@ details{margin-top:20px}summary{cursor:pointer;color:#ebebeb;font-weight:600}pre
 </style></head><body>
 <main><header><b class="brand"><!-- mark -->Vein</b><small>0.2 development · <a href="https://blood-lang.org/">Blood</a> / WebAssembly</small></header>
 <h1>Inspect a rendered page</h1>
-<p>Open Categories in the rendered page to test the menu position. Feature the first card to span three columns, then choose 390 px to see the grid collapse. Stack the toolbar to move the menu anchor.</p>
+<p>Open Categories to verify the 8 px gap below the button. Change the viewport or stack the toolbar to test alignment. Select Feature first card to span the grid at desktop widths.</p>
 <nav><button id="toggle">Open Categories</button><label><select id="width" aria-label="Page width"><option value="1280">1280 × 800</option><option value="1024">1024 × 800</option><option value="900">900 × 800</option><option value="390">390 × 800</option></select></label>
 <label><input id="stack" type="checkbox"> Stack toolbar</label>
 <label><input id="feature" type="checkbox"> Feature first card</label>
@@ -33,7 +33,7 @@ details{margin-top:20px}summary{cursor:pointer;color:#ebebeb;font-weight:600}pre
 <article><div id="frame" aria-label="Rendered sample package directory"></div>
 <aside><h2>Action check</h2><div id="result" role="status">Loading engine…</div>
 <dl><div><dt>Button origin</dt><dd id="button"></dd></div><div><dt>Menu origin</dt><dd id="menu"></dd></div><div><dt>Grid</dt><dd id="columns"></dd></div><div><dt>First card width</dt><dd id="card"></dd></div><div><dt>Frame</dt><dd id="number"></dd></div></dl>
-<h2>Extracted packages</h2><div id="values"></div><p>Source selectors <code>article h2</code> and <code>.version</code> in the sample HTML.</p><p id="warnings"></p></aside></article>
-<details><summary>View the source page</summary><button id="copy">Copy HTML</button><pre id="source"></pre></details>
-<p>This offline demo runs <a href="https://blood-lang.org/" style="color:#ff6574">Blood</a> layout, box painting, hit testing and field checks in WebAssembly. The host provides HTML and CSS parsing, fonts and the canvas. The regression button tests the recorded top-left menu position against the current anchor.</p>
+<h2>Extracted packages</h2><div id="values"></div><p>Package names and versions come from <code>article h2</code> and <code>.version</code>.</p><p id="warnings"></p></aside></article>
+<details><summary>View HTML and CSS</summary><button id="copy">Copy HTML</button><pre id="source"></pre></details>
+<p>The <a href="https://blood-lang.org/" style="color:#ff6574">Blood</a> core handles layout, box painting, hit testing and field validation in WebAssembly. The browser supplies the DOM, fonts and canvas. Select Check misplaced menu to test a menu at (0, 0) against the current button position.</p>
 </main><script>__SCRIPT__</script></body></html>

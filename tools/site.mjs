@@ -31,7 +31,6 @@ const player = read('build/demo.html')
     '<a href="/" style="text-decoration:none" aria-label="Back to Vein">$&</a>',
   )
   .replace('<title>', '<link rel="icon" href="/mark.svg"><title>')
-  .replace('This offline demo', 'This demo')
 writeFileSync(output + '/playground/index.html', player)
 writeFileSync(output + '/version.json', JSON.stringify({ name: 'Vein Engine', version }))
 writeFileSync(

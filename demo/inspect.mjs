@@ -80,7 +80,7 @@ function setupExample() {
   const code = {}
   const hints = {
     html: 'Input · examples/directory.html',
-    code: 'After Install, paste into Bash from the checkout.',
+    code: 'Run in Bash from the repository root after installation.',
   }
   function show(view) {
     for (const b of views) b.setAttribute('aria-pressed', String(b.dataset.view === view))
