@@ -8,6 +8,9 @@ priv const NODE: u64 = 32
 priv const REVERSE: i32 = 524288
 priv const WRAP_REVERSE: i32 = 1048576
 priv const COLUMN: i32 = 2097152
+// A placed grid child owns a pair immediately before its own track offset.
+// The first word is a one-based start (zero for auto), the second a span.
+priv const PLACED: i32 = 4194304
 
 priv fn explicit_rows(d:[i32], i:u64) -> i32 {
     (d[i+23] >> 11)&255
@@ -365,6 +368,39 @@ priv fn align_column(d:[i32], mut boxes:[i32], id:u64, count:u64, inner:i32, nat
     true
 }
 
+// Compute each track edge once. Reading a pair of edges for a span includes
+// internal gaps and distributed space, but excludes both exterior gutters.
+priv fn grid_edges(d:[i32], tracks:[i32], i:u64, inner:i32) -> Vec<i32> {
+    let count = d[i+14]
+    let start = d[i+29].to_u64()
+    let gap = d[i+13]
+    let room = inner-gap*(count-1)
+    let weight = 0i32
+    for t in start..start+count.to_u64() {
+        if tracks[t] < 0 { weight -= tracks[t] } else { room -= tracks[t] }
+    }
+    let divisor = if (d[i+23]&8) != 0 { std.num.max(1,weight) } else { std.num.max(100,weight) }
+    let pool = std.num.max(0,room).to_i64()
+    let free = room-((pool*weight.to_i64()+divisor.to_i64()/2)/divisor.to_i64()).to_i32()
+    let edges = Vec.filled(2*count.to_u64(),0i32)
+    let fraction = 0i32
+    let fixed = 0i32
+    let used = 0i32
+    for col in 0u64..count.to_u64() {
+        let offset = spacing(d[i+21],free,col.to_i32(),count)
+        edges[2*col] = fixed+used+offset
+        let track = tracks[start+col]
+        if track >= 0 { fixed += track }
+        else {
+            fraction -= track
+            used = ((pool*fraction.to_i64()+divisor.to_i64()/2)/divisor.to_i64()).to_i32()
+        }
+        edges[2*col+1] = fixed+used+offset
+        fixed += gap
+    }
+    edges
+}
+
 priv fn place(d:[i32], widths:[i32], tracks:[i32], mut boxes:[i32], mut pos:[i32], id:u64, width:i32, depth:u64) -> i32 {
     if depth > 96 { return -1 }
     let i = id*NODE
@@ -378,14 +414,7 @@ priv fn place(d:[i32], widths:[i32], tracks:[i32], mut boxes:[i32], mut pos:[i32
     } else {
         let columns = if mode == 2 { d[i+14] } else { 1 }
         let start = d[i+29].to_u64()
-        let room = inner-d[i+13]*(columns-1)
-        let weight = 0i32
-        if mode == 2 {
-            for t in start..start+columns.to_u64() {
-                if tracks[t] < 0 { weight -= tracks[t] } else { room -= tracks[t] }
-            }
-            if weight > 0 { room = std.num.max(0,room) }
-        }
+        let edges = if mode == 2 { grid_edges(d,tracks,i,inner) } else { Vec.new<i32>() }
         let child = id+1
         let explicit = explicit_rows(d,i)
         let row_start = start+columns.to_u64()
@@ -399,8 +428,6 @@ priv fn place(d:[i32], widths:[i32], tracks:[i32], mut boxes:[i32], mut pos:[i32
             let tallest = 0i32
             let col = 0i32
             let cursor = 0i32
-            let fraction = 0i32
-            let used = 0i32
             let line = if mode == 1 { flex_line(d,mut boxes,i,row,inner) }
                 else { Line { end, count:columns, free:0, margins:0 } }
             if line.count == 0 { return -8 }
@@ -410,15 +437,19 @@ priv fn place(d:[i32], widths:[i32], tracks:[i32], mut boxes:[i32], mut pos:[i32
                 let a = child*NODE
                 let slot = inner
                 if mode == 2 {
-                    let track = tracks[start+col.to_u64()]
-                    if track >= 0 { slot = track }
-                    else {
-                        fraction -= track
-                        let divisor = if (d[i+23]&8) != 0 { weight } else { std.num.max(100,weight) }
-                        let edge = ((room.to_i64()*fraction.to_i64()+divisor.to_i64()/2)/divisor.to_i64()).to_i32()
-                        slot = edge-used
-                        used = edge
+                    let first = col
+                    let span = 1i32
+                    if (d[a+23]&PLACED) != 0 {
+                        let offset = d[a+29].to_u64()
+                        if tracks[offset-2] > 0 { first = tracks[offset-2]-1 }
+                        span = tracks[offset-1]
                     }
+                    // Sparse row-major placement never backfills a prior hole.
+                    // Validation guarantees every item fits on an empty row.
+                    if first < col || first+span > columns { break }
+                    cursor = edges[2*first.to_u64()]
+                    col = first+span-1
+                    slot = edges[2*col.to_u64()+1]-cursor
                 }
                 let space = std.num.max(0,slot-d[a+8]-d[a+6])
                 // Bits 9 and 10 select grid justify-self (0 is stretch).
@@ -444,7 +475,6 @@ priv fn place(d:[i32], widths:[i32], tracks:[i32], mut boxes:[i32], mut pos:[i32
                     if justify == 2 { margin = (space-w)/2 }
                     if justify == 3 { margin = space-w }
                 }
-                if mode == 2 && weight == 0 { margin += spacing(d[i+21],room,col,columns) }
                 boxes[4*child] = d[i+12]+if reverse { inner-cursor-d[a+6]-margin-w }
                     else { cursor+d[a+8]+margin }
                 if mode == 0 && (d[i+23]&1) != 0 {
@@ -455,8 +485,7 @@ priv fn place(d:[i32], widths:[i32], tracks:[i32], mut boxes:[i32], mut pos:[i32
                 let height = place(d,widths,tracks,mut boxes,mut pos,child,w,depth+1)
                 if height < 0 { return height }
                 tallest = std.num.max(tallest,height+d[a+5]+d[a+7])
-                if mode == 2 { cursor += slot+d[i+13] }
-                else if mode == 1 {
+                if mode == 1 {
                     cursor += w+d[a+8]+d[a+6]+d[i+13]
                     if d[a+20] == 1 || d[a+20] == (if reverse { 2 } else { 3 }) {
                         let share = auto_room/remaining
@@ -505,9 +534,10 @@ pub fn layout_v2(d:[i32], widths:[i32], tracks:[i32], mut boxes:[i32], mut pos:[
     let need_intrinsic = false
     for k in 0u64..n {
         let i = k*NODE
-        while level > 0 && boxes[level-1] == k.to_i32() { level -= 1 }
-        if level > 96 || (level > 0 && d[i] > boxes[level-1]) { return -3 }
-        boxes[level] = d[i]
+        while level > 0 && d[boxes[level-1].to_u64()] == k.to_i32() { level -= 1 }
+        let parent = if level > 0 { boxes[level-1].to_u64() } else { 0u64 }
+        if level > 96 || (level > 0 && d[i] > d[parent]) { return -3 }
+        boxes[level] = i.to_i32()
         level += 1
         if d[i] <= k.to_i32() || d[i] > n.to_i32() || d[i+1] < 0 || d[i+1] > 3 { return -3 }
         if d[i+1] == 3 && d[i] != k.to_i32()+1 { return -3 }
@@ -523,7 +553,7 @@ pub fn layout_v2(d:[i32], widths:[i32], tracks:[i32], mut boxes:[i32], mut pos:[
         if d[i+15] > 3 || d[i+20] < 0 || d[i+20] > 3 || d[i+21] < 0 || d[i+21] > 5 ||
             d[i+31] < -1 || d[i+31] > 3 || d[i+4] == -1 || d[i+24] == -1 { return -5 }
         if d[i+18] < 1 || d[i+18] > 1024 || d[i+19] < 0 || d[i+19] > 65536 || d[i+22] < 0 || d[i+22] > 16384 { return -5 }
-        if d[i+23] < 0 || d[i+23] >= 4194304 || ((d[i+23]>>6)&7) == 7 || d[i+25] < 0 || d[i+25] > 1000000000 || d[i+26] < 0 || d[i+26] > 16384 { return -5 }
+        if d[i+23] < 0 || d[i+23] >= 8388608 || ((d[i+23]>>6)&7) == 7 || d[i+25] < 0 || d[i+25] > 1000000000 || d[i+26] < 0 || d[i+26] > 16384 { return -5 }
         if d[i+27] < 0 || d[i+27] > 10000 || d[i+28] < 0 || d[i+28] > 10000 || d[i+30] < -16384 || d[i+30] > 16384 { return -5 }
         let explicit = explicit_rows(d,i)
         if (d[i+23]&COLUMN) != 0 {
@@ -532,6 +562,15 @@ pub fn layout_v2(d:[i32], widths:[i32], tracks:[i32], mut boxes:[i32], mut pos:[
         } else if (d[i+23]&(REVERSE|WRAP_REVERSE)) != 0 && d[i+1] != 1 { return -5 }
         if explicit > 128 || (explicit != 0 && d[i+1] != 2) { return -7 }
         if d[i+29] < 0 || d[i+29].to_u64() > tracks.len() { return -7 }
+        if (d[i+23]&PLACED) != 0 {
+            if k == 0 || d[parent+1] != 2 || d[i+29] < 2 { return -7 }
+            let offset = d[i+29].to_u64()
+            let first = tracks[offset-2]
+            let span = tracks[offset-1]
+            let count = d[parent+14]
+            if first < 0 || first > count || span < 1 || span > count { return -7 }
+            if first > 0 && first+span-1 > count { return -7 }
+        }
         if d[i+1] == 2 {
             let start = d[i+29].to_u64()+d[i+14].to_u64()
             if start+explicit.to_u64() > tracks.len() { return -7 }
@@ -686,4 +725,55 @@ test "column grow shares flex constraints and keeps cross-axis centering" {
     let pos = Vec.filled(0,0i32)
     assert layout_v2(d,empty,empty,mut boxes,mut pos,100) == 100
     assert boxes[4] == 30 && boxes[7] == 35 && boxes[8] == 40 && boxes[9] == 45 && boxes[11] == 55
+}
+
+test "grid spans include gaps and move to the next row when needed" {
+    let d = Vec.filled(128,0i32)
+    for k in 0u64..4 {
+        let i = k*32
+        d[i] = k.to_i32()+1
+        d[i+2] = -1
+        d[i+3] = 10
+        d[i+4] = 500
+        d[i+14] = 1
+        d[i+18] = 20
+        d[i+25] = 500
+        d[i+31] = -1
+    }
+    d[0] = 4
+    d[1] = 2
+    d[3] = -1
+    d[13] = 5
+    d[14] = 3
+    d[26] = 4
+    d[55] = PLACED
+    d[61] = 5
+    d[87] = PLACED
+    d[93] = 7
+    let tracks = [20i32,-100,-200,2,2,0,2]
+    let boxes = Vec.filled(16,0i32)
+    let empty = Vec.filled(0,0i32)
+    let pos = Vec.filled(0,0i32)
+    assert layout_v2(d,empty,tracks,mut boxes,mut pos,120) == 24
+    assert boxes[4] == 25 && boxes[6] == 95
+    assert boxes[8] == 0 && boxes[9] == 14 && boxes[10] == 55
+    assert boxes[12] == 60 && boxes[14] == 60
+    tracks[3] = 3
+    assert layout_v2(d,empty,tracks,mut boxes,mut pos,120) == -7
+    tracks[3] = 0
+    tracks[4] = 0
+    assert layout_v2(d,empty,tracks,mut boxes,mut pos,120) == -7
+}
+
+test "grid spanning distributed tracks includes space between them" {
+    let d = [2i32,2,-1,-1,500,0,0,0,0,0,0,0,0,4,3,3,0,0,20,0,0,1,0,0,0,500,0,0,0,0,0,-1,
+             2,0,-1,10,500,0,0,0,0,0,0,0,0,0,1,0,0,0,20,0,0,0,0,4194304,0,500,0,0,0,5,0,-1]
+    let tracks = [20i32,20,20,2,2]
+    let boxes = Vec.filled(8,0i32)
+    let empty = Vec.filled(0,0i32)
+    let pos = Vec.filled(0,0i32)
+    assert layout_v2(d,empty,tracks,mut boxes,mut pos,120) == 10
+    assert boxes[4] == 50 && boxes[6] == 70
+    d[1] = 0
+    assert layout_v2(d,empty,tracks,mut boxes,mut pos,120) == -7
 }

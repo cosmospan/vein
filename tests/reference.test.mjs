@@ -113,6 +113,12 @@ for (const [name, driver] of [
       for (const width of [360, 800]) {
         await page.setViewportSize({ width, height: 480 })
         for (const css of [
+          'main{display:grid;grid-template-columns:3rem 1fr 2fr;gap:6px 10px}div{grid-column:span 2}div+div+div{grid-column:auto}div+div+div+div{grid-column:1 / -1}',
+          'main{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}div{grid-column:2 / span 2}div+div{grid-column:auto}div+div+div{grid-column:span 2 / -1}div+div+div+div{grid-column:1}',
+          'main{display:grid;grid-template-columns:repeat(4,40px);justify-content:space-between;column-gap:4px}div{grid-column:span 2}div+div+div{grid-column:-4 / -1;width:50%;justify-self:end}',
+          'main{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:40px 50px;--area:1 / -1}div{grid-column:var(--area);height:auto}div+div{grid-column-end:span 2}div+div+div{grid-column:auto}div+div+div+div{grid-column-end:3;height:10px}',
+          'main{display:grid;grid-template-columns:0.25fr 0.25fr;justify-content:center;gap:10px}div{grid-column:1/-1}div+div{grid-column:auto}',
+
           'main{display:flex;flex-flow:row-reverse wrap-reverse;width:330px;height:160px;gap:5px 10px;align-items:flex-start}div{width:145px;margin:3px 5px 1px 0}div+div{align-self:flex-end}',
           'main{display:flex;flex-direction:row-reverse;justify-content:flex-end;padding:4px 12px;gap:7px}div{width:42px}div+div+div+div{margin-right:auto}',
           'main{display:grid;height:180px;grid-template-columns:1fr 2fr;grid-template-rows:40px repeat(2,1fr);gap:8px;place-items:center}div{width:50px}div+div{height:auto;place-self:stretch end}',

@@ -340,3 +340,88 @@ test('forced WASM paints preserve caller buffers on errors and retain spare capa
   assert.equal(extra[0], 0xff000000)
   assert.equal(extra.at(-2), 0xffffffff)
 })
+
+test('grid column placement is bounded by the direct parent on both ABIs', () => {
+  const d = records(4)
+  d[1] = 2
+  d[14] = 3
+  d[13] = 5
+  d[26] = 4
+  d[2] = 120
+  d[55] = d[87] = 1 << 22
+  d[61] = 5
+  d[93] = 7
+  d[35] = d[67] = d[99] = 10
+  const tracks = Int32Array.of(20, -100, -200, 2, 2, 0, 2)
+  assert.deepEqual(
+    [...both(d, empty, tracks).b.slice(4)],
+    [25, 0, 95, 10, 0, 14, 55, 10, 60, 14, 60, 10],
+  )
+  for (const pair of [
+    [-1, 1],
+    [3, 2],
+    [0, 4],
+    [1, 0],
+    [0, -1],
+    [1, 2147483647],
+    [2147483647, 1],
+  ]) {
+    const bad = tracks.slice()
+    bad.set(pair, 3)
+    assert.equal(both(d, empty, bad).code, -7)
+  }
+  for (const offset of [0, 1, 8]) {
+    const bad = d.slice()
+    bad[61] = offset
+    assert.equal(both(bad, empty, tracks).code, -7)
+  }
+  d[1] = 0
+  assert.equal(both(d, empty, tracks).code, -7)
+  d[1] = 2
+  d[23] = 1 << 22
+  assert.equal(both(d, empty, tracks).code, -7)
+})
+
+test('nested grids keep independent placement, hit bounds and paint inside spanned tracks', () => {
+  const s = new Session(`<style>
+    body{margin:0}main{display:grid;width:340px;grid-template-columns:repeat(3,1fr);gap:20px}
+    section{grid-column:2/-1;display:grid;grid-template-columns:50px 1fr;gap:10px;grid-template-rows:30px 20px}
+    a{grid-column:1/-1;background:blue}
+    div{grid-column:2;background:red}
+    </style><main><section><a href="/">Next</a><div></div></section></main>`)
+  assert.deepEqual(s.frame.warnings, [])
+  assert.deepEqual(rect(s, 'section'), [120, 0, 220, 60])
+  assert.deepEqual(rect(s, 'a'), [120, 0, 220, 30])
+  assert.deepEqual(rect(s, 'div'), [180, 40, 160, 20])
+  assert.equal(s.frame.front(s.doc.querySelector('a')), true)
+  assert.equal(s.frame.rasterized, false)
+  const pixel = (x, y) => [...s.frame.canvas.getContext('2d').getImageData(x, y, 1, 1).data]
+  assert.deepEqual(pixel(175, 25), [0, 0, 255, 255])
+  assert.deepEqual(pixel(175, 50), [255, 255, 255, 255])
+  assert.deepEqual(pixel(181, 50), [255, 0, 0, 255])
+})
+test('unsupported grid lines fall back to one automatic cell with a warning', () => {
+  for (const value of [
+    'span 0',
+    'span 129',
+    'span 3',
+    'name',
+    '0',
+    '1/4',
+    'auto/1',
+    'span 2/2',
+    '3/-1',
+    '1/2/3',
+  ]) {
+    const s = scene(
+      'main{display:grid;grid-template-columns:1fr 1fr}div{height:20px;grid-column:' + value + '}',
+    )
+    assert.ok(s.frame.warnings.includes('unsupported grid column placement'), value)
+    assert.deepEqual(rect(s, 'div+div'), [250, 0, 250, 20])
+  }
+  assert.ok(
+    scene('main{display:grid}div{grid-row-start:2}').frame.warnings.includes(
+      'unsupported grid row placement',
+    ),
+  )
+})
