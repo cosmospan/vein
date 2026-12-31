@@ -74,6 +74,7 @@ priv fn place(d:[i32], widths:[i32], mut boxes:[i32], mut pos:[i32], id:u64, ava
         let lane = row_space/std.num.max(1,if mode == 1 { autos } else { columns })
         let distributed = mode == 1 && autos == 0 && d[i+21] == 1 && columns > 1
         let extra = if distributed { row_space/(columns-1) } else { 0 }
+        let previous_bottom = 0i32
         while child < end {
             let row = child
             let tallest = 0i32
@@ -93,6 +94,11 @@ priv fn place(d:[i32], widths:[i32], mut boxes:[i32], mut pos:[i32], id:u64, ava
                 let w = std.num.min(raw,d[a+4])
                 let margin = if d[a+20] == 1 { std.num.max(0,(space-w)/2) } else { 0 }
                 boxes[4*child] = d[i+12]+cursor+d[a+8]+margin
+                // Field 23 opts ordinary block siblings into positive margin collapse.
+                if mode == 0 && d[i+23] == 1 {
+                    h -= std.num.min(previous_bottom,d[a+5])
+                    previous_bottom = d[a+7]
+                }
                 boxes[4*child+1] = d[i+9]+h+d[a+5]
                 let height = place(d,widths,mut boxes,mut pos,child,w,depth+1)
                 if height < 0 { return -1 }
@@ -154,4 +160,18 @@ test "line breaking preserves fractional advances and centers lines" {
     let pos = Vec.filled(6,0i32)
     assert layout(d,w,mut boxes,mut pos,100) == 40
     assert pos[0] == 512 && pos[4] == 1920 && pos[5] == 20
+}
+
+test "positive block margins collapse without affecting flex and grid rows" {
+    let d = [3i32,0,-1,-1,800,0,0,0,0,0,0,0,0,0,1,0,0,0,20,0,0,0,0,1,
+             2,0,-1,10,800,0,0,16,0,0,0,0,0,0,1,0,0,0,20,0,0,0,0,0,
+             3,0,-1,12,800,8,0,0,0,0,0,0,0,0,1,0,0,0,20,0,0,0,0,0]
+    let boxes = Vec.filled(12,0i32)
+    let pos = Vec.filled(2,0i32)
+    let w = [0i32]
+    assert layout(d,w,mut boxes,mut pos,100) == 38
+    assert boxes[9] == 26
+    d[1] = 2
+    assert layout(d,w,mut boxes,mut pos,100) == 46
+    assert boxes[9] == 34
 }
