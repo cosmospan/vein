@@ -1,0 +1,240 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { Session } from '../lib/session.mjs'
+import { layoutV2, paint } from '../lib/core.mjs'
+import { wasmBindings } from '../lib/abi.mjs'
+const wasm = wasmBindings(readFileSync('build/vein.wasm'))
+const rect = (s, key) => s.frame.elements.get(s.doc.querySelector(key)).box
+const scene = (css, w = 500, h = 300) =>
+  new Session(
+    '<!doctype html><style>body{margin:0}' +
+      css +
+      '</style><main><div></div><div></div><div></div></main>',
+    'fixture',
+    w,
+    h,
+  )
+const empty = new Int32Array(0)
+function records(n) {
+  const d = new Int32Array(32 * n)
+  for (let k = 0; k < n; k++)
+    d.set(
+      [
+        k ? k + 1 : n,
+        0,
+        -1,
+        -1,
+        16384,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        3,
+        0,
+        0,
+        20,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1e9,
+        0,
+        0,
+        100,
+        0,
+        0,
+        -1,
+      ],
+      32 * k,
+    )
+  return d
+}
+function both(d, widths = empty, tracks = empty) {
+  const outputs = [layoutV2, wasm.layout_v2].map((fn) => {
+    const b = new Int32Array(d.length / 8),
+      p = new Int32Array(widths.length * 2)
+    const code = fn(d, widths, tracks, b, p, 800)
+    return { code, b, p }
+  })
+  assert.deepEqual(outputs[0], outputs[1])
+  return outputs[0]
+}
+test('layout ABI rejects crossing subtrees, aliased, overlapping and invalid records', () => {
+  for (const [word, value] of [
+    [1, 4],
+    [4, -1],
+    [15, 4],
+    [16, -1],
+    [17, 1],
+    [19, 65537],
+    [20, -1],
+    [21, 6],
+    [23, 448],
+    [24, -1],
+    [25, -1],
+    [27, 10001],
+    [28, -1],
+    [29, 1],
+    [30, 2147483647],
+    [31, 4],
+    [32, 1],
+  ]) {
+    const d = records(3)
+    d[word] = value
+    assert.ok(both(d).code < 0, 'word ' + word)
+  }
+  const d = records(4)
+  d[32] = 3
+  d[64] = 4
+  assert.equal(both(d).code, -3)
+  d[32] = 2
+  d[64] = 3
+  d[33] = d[65] = 3
+  d[49] = d[81] = 1
+  assert.equal(both(d, Int32Array.of(3)).code, -4)
+  d[80] = 1
+  assert.equal(both(d, Int32Array.of(3, -1)).code, -6)
+  for (const fn of [layoutV2, wasm.layout_v2]) {
+    assert.throws(() => fn(d, empty, empty, d, empty, 800), /overlapping/)
+    assert.throws(() => fn(new Float32Array(32), empty, empty, d, empty, 800), /bad slice/)
+    assert.equal(fn(d, empty, empty, empty, empty, 800), -2)
+  }
+  const deep = records(100)
+  for (let i = 0; i < 100; i++) deep[i * 32] = 100
+  assert.equal(both(deep).code, -3)
+})
+test('large flex rows and cumulative word offsets stay bounded on both backends', () => {
+  const d = records(8192)
+  d[1] = 1
+  d[13] = 16384
+  d[21] = 2
+  for (let i = 32; i < d.length; i += 32) {
+    d[i + 2] = 16384
+    d[i + 6] = d[i + 8] = 16384
+    d[i + 28] = 10000
+  }
+  const { code, b } = both(d)
+  assert.equal(code, 0)
+  assert.equal(b[6], 0)
+  assert.ok(b[4] < -100000000)
+  const words = records(2)
+  words[33] = 3
+  words[49] = 65536
+  words[50] = 1024
+  assert.equal(both(words, new Int32Array(65536).fill(16777216)).code, 67108864)
+})
+test('native and WASM match on weighted tracks, wrapping and raster damage', () => {
+  const d = records(4)
+  d[1] = 2
+  d[14] = 3
+  d[13] = 10
+  d[33] = 3
+  d[49] = 2
+  assert.equal(both(d, Int32Array.of(5120, 5120)).code, -7)
+  const { b, p } = both(d, Int32Array.of(5120, 5120), Int32Array.of(120, -100, -200))
+  assert.deepEqual([b[6], b[10], b[14], p[3]], [120, 220, 440, 20])
+  const draws = [paint, wasm.render].map((fn) => {
+    const pixels = new Uint32Array(4096),
+      state = new Int32Array(13),
+      damage = new Uint32Array(4)
+    const cmd = Int32Array.of(-2, 4, 30, 30, 7, 0xff0000, 0x0000ff, 160)
+    const draw = () => fn(pixels, cmd, state, damage, 64, 64, 0xffffff, 0)
+    assert.equal(draw(), 4)
+    assert.equal(draw(), 0)
+    cmd[0] = 32
+    assert.ok(draw() > 0)
+    return { pixels, state, damage }
+  })
+  assert.deepEqual(...draws)
+})
+test('responsive units, media attributes, calc, constrained content and border boxes', () => {
+  const css =
+    'html{font-size:20px} main{font-size:1.5rem;width:80vw;padding:1em} div{width:calc(50% - 1rem);height:10vh;padding:5px;max-height:25px} @media screen and (min-width:30em){div+div{box-sizing:border-box;min-width:200px;max-width:120px}}'
+  for (const w of [500, 400, 500]) {
+    const s = scene(css, w)
+    assert.deepEqual(rect(s, 'div'), [30, 30, w * 0.4 - 10, 35])
+    assert.deepEqual(rect(s, 'div+div'), w === 500 ? [30, 65, 200, 25] : [30, 65, 150, 35])
+    assert.deepEqual(s.frame.warnings, [])
+  }
+  const s = new Session(
+    '<style media="screen and (max-width: 500px)">div{width:10vmin}</style><div></div>',
+    '',
+    400,
+    300,
+  )
+  assert.equal(rect(s, 'div')[2], 30)
+})
+test('flex redistribution uses unbounded bases, fractional factors and auto margins', () => {
+  const s = scene(
+    'main{display:flex;width:300px}div{flex:1 1 0;min-width:0}div{min-width:140px} div+div{min-width:0}',
+  )
+  assert.deepEqual([rect(s, 'div')[2], rect(s, 'div+div')[2]], [140, 80])
+  const t = scene(
+    'main{display:flex;width:300px;height:80px}div{flex:.25 1 0;height:10px}div+div+div{margin:auto 0 0 auto}',
+  )
+  assert.deepEqual(rect(t, 'div+div+div'), [225, 70, 75, 10])
+  const u = scene(
+    'main{display:flex;width:300px}div{flex:0 1 200px;min-width:0}div+div{flex-basis:100px}div+div+div{min-width:100px}',
+  )
+  assert.ok(Math.abs(rect(u, 'div')[2] - 133) <= 1)
+})
+test('rectangular overflow clips backgrounds, glyphs and hit targets without changing layout', () => {
+  const s = new Session(
+    '<style>body{margin:0}main{overflow:hidden;width:30px;height:12px}button{width:120px;height:30px;background:red;padding:0}</style><main><button popovertarget="m">hidden</button></main><div popover id="m"></div>',
+  )
+  assert.equal(s.observe().controls[0].actionable, false)
+  assert.equal(rect(s, 'button')[2], 120)
+  const c = s.frame.canvas.getContext('2d')
+  for (const [x, y, green] of [
+    [3, 4, 0],
+    [31, 4, 255],
+    [4, 14, 255],
+  ])
+    assert.equal(c.getImageData(x, y, 1, 1).data[1], green)
+})
+test('unpainted frames survive DOM mutations, later actions and independent captures', () => {
+  const html = readFileSync('examples/directory.html', 'utf8')
+  const s = new Session(html),
+    old = s.frame
+  const ref = s.observe().controls[0].ref
+  s.extract({ title: 'h1' })
+  assert.equal(old.rasterized, false)
+  s.doc.querySelector('h1').textContent = 'Changed'
+  s.act(ref, { selector: '#menu' })
+  assert.equal(old.rasterized, false)
+  assert.notDeepEqual(s.frame.png(), old.png())
+  assert.deepEqual(old.png(), new Session(html).frame.png())
+  assert.equal(old.canvas, old.canvas)
+})
+test('unsupported CSS is reported, repeated variable expansion and tracks are bounded', () => {
+  const s = scene(
+    'main{display:grid;grid-template-columns:repeat(999999999,1fr);align-items:baseline}div{height:50%;padding:2;order:2;overflow:scroll;transform:scale(2)}',
+  )
+  for (const feature of [
+    'grid-template-columns',
+    'align-items',
+    'height',
+    'padding-left',
+    'order',
+    'overflow',
+    'transform',
+  ])
+    assert.ok(
+      s.frame.warnings.some((w) => w.includes(feature)),
+      feature,
+    )
+  const defs = Array.from(
+    { length: 24 },
+    (_, i) => '--x' + (i + 1) + ':var(--x' + i + ') var(--x' + i + ')',
+  ).join(';')
+  assert.throws(() => scene('main{--x0:a;' + defs + '}'), /variable budget/)
+})

@@ -100,3 +100,54 @@ for (const [name, driver] of [
     }
   })
 }
+
+import { Session } from '../lib/session.mjs'
+for (const [name, driver] of [
+  ['chromium', chromium],
+  ['firefox', firefox],
+]) {
+  test('responsive layout differential in ' + name, { skip: !refs }, async () => {
+    const browser = await driver.launch()
+    try {
+      const page = await browser.newPage()
+      for (const width of [360, 800]) {
+        await page.setViewportSize({ width, height: 480 })
+        for (const css of [
+          'main{width:80vw;padding:1rem}div{height:10vh;width:calc(50% - 1em);padding:6px;max-height:40px} @media screen and (max-width:30em){div{box-sizing:border-box;width:90%}}',
+          'main{display:flex;gap:6px;height:80px;align-items:center}div{flex:1 1 0;max-width:80px}div+div{max-width:none;flex-grow:2}div+div+div{align-self:flex-end;margin-left:auto}',
+          'main{display:flex;flex-wrap:wrap;height:160px;gap:10px 8px;align-items:center}div{flex:0 0 160px}div+div{margin-left:auto}div+div+div{margin-top:auto}',
+          'main{display:flex;flex-wrap:wrap;align-content:space-around;height:140px;gap:6px}div{width:150px;flex-shrink:0}',
+          'main{display:grid;grid-template-columns:repeat(2,1fr);justify-items:center}div{width:50px}div+div{justify-self:end}',
+          'main{display:grid;grid-template-columns:60px 1fr 2fr;gap:8px 12px;height:110px;align-items:end}div+div{align-self:center}',
+          'main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}div{height:auto;min-height:20px}',
+        ]) {
+          const html =
+            '<!doctype html><style>body{margin:0}div{height:20px;min-width:0}' +
+            css +
+            '</style><main>' +
+            '<div></div>'.repeat(4) +
+            '</main>'
+          const s = new Session(html, 'fixture', width, 480)
+          await page.setContent(html)
+          const expected = await page.locator('main,div').evaluateAll((els) =>
+            els.map((el) => {
+              const { x, y, width, height } = el.getBoundingClientRect()
+              return [x, y, width, height]
+            }),
+          )
+          const actual = [...s.doc.querySelectorAll('main,div')].map(
+            (el) => s.frame.elements.get(el).box,
+          )
+          assert.deepEqual(s.frame.warnings, [])
+          for (const [i, box] of expected.entries())
+            assert.ok(
+              box.every((v, k) => Math.abs(v - actual[i][k]) <= 1),
+              [width, css, i, box, actual[i]].join(' / '),
+            )
+        }
+      }
+    } finally {
+      await browser.close()
+    }
+  })
+}

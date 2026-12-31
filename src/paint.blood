@@ -139,10 +139,19 @@ pub fn render(mut pixels:[u32], commands:[i32], mut state:[i32], mut damage:[u32
     let view = Region { left:0, top:0, right:width, bottom:height }
     let full = force != 0 || state[0] != MAGIC || state[1] != width || state[2] != height ||
         state[3] != background || state[4] != commands.len().to_i32()
+    // Bound overlapping layers and incremental invalidation before any writes.
+    let work = 0i64
     for n in 0u64..commands.len()/STRIDE {
         let i = n*STRIDE
         if !valid(commands,i) { return -4 }
         if !full && !valid(state,i+5) { return -5 }
+        let rect = bounds(commands,i,view)
+        work += std.num.max(0,rect.right-rect.left).to_i64()*std.num.max(0,rect.bottom-rect.top).to_i64()
+        if !full {
+            let old = bounds(state,i+5,view)
+            work += std.num.max(0,old.right-old.left).to_i64()*std.num.max(0,old.bottom-old.top).to_i64()/1024
+        }
+        if work > 536870912 { return -6 }
     }
     std.slice.fill(mut damage[0..count], if full { 1u32 } else { 0u32 })
     for n in 0u64..commands.len()/STRIDE {
@@ -174,7 +183,7 @@ pub fn render(mut pixels:[u32], commands:[i32], mut state:[i32], mut damage:[u32
     let dirty = 0
     for i in 0u64..count { dirty += damage[i].to_i32() }
     if dirty == 0 { return 0 }
-    if dirty*2 >= count.to_i32() {
+    if dirty*2 >= count.to_i32() || dirty.to_u64()*(commands.len()/STRIDE) > 8000000 {
         replay(mut pixels,width,commands,view,bg)
         return dirty
     }
