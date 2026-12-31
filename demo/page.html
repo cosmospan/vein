@@ -25,13 +25,14 @@ details{margin-top:20px}summary{cursor:pointer;color:#464754;font-weight:600}pre
 </style></head><body>
 <main><header><b>Vein</b><small>0.2 development · Blood / WebAssembly</small></header>
 <h1>Inspect a rendered page</h1>
-<p>Open Categories in the rendered page to test the menu position. Choose 390 px for a single column. Stack the toolbar to move the button and check that the menu follows it.</p>
+<p>Open Categories in the rendered page to test the menu position. Feature the first card to span three columns, then choose 390 px to see the grid collapse. Stack the toolbar to move the menu anchor.</p>
 <nav><button id="toggle">Open Categories</button><label><select id="width" aria-label="Page width"><option value="1280">1280 × 800</option><option value="1024">1024 × 800</option><option value="900">900 × 800</option><option value="390">390 × 800</option></select></label>
 <label><input id="stack" type="checkbox"> Stack toolbar</label>
+<label><input id="feature" type="checkbox"> Feature first card</label>
 <button id="regression">Check misplaced menu</button><button id="save">Save PNG</button></nav>
 <article><div id="frame" aria-label="Rendered sample package directory"></div>
 <aside><h2>Action check</h2><div id="result" role="status">Loading engine…</div>
-<dl><div><dt>Button origin</dt><dd id="button"></dd></div><div><dt>Menu origin</dt><dd id="menu"></dd></div><div><dt>Grid</dt><dd id="columns"></dd></div><div><dt>Frame</dt><dd id="number"></dd></div></dl>
+<dl><div><dt>Button origin</dt><dd id="button"></dd></div><div><dt>Menu origin</dt><dd id="menu"></dd></div><div><dt>Grid</dt><dd id="columns"></dd></div><div><dt>First card width</dt><dd id="card"></dd></div><div><dt>Frame</dt><dd id="number"></dd></div></dl>
 <h2>Extracted packages</h2><div id="values"></div><p>Source selectors <code>article h2</code> and <code>.version</code> in the sample HTML.</p><p id="warnings"></p></aside></article>
 <details><summary>View the source page</summary><button id="copy">Copy HTML</button><pre id="source"></pre></details>
 <p>This offline demo runs Blood layout, box painting, hit testing and field checks in WebAssembly. The host provides HTML and CSS parsing, fonts and the canvas. The regression button tests the recorded top-left menu position against the current anchor.</p>

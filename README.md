@@ -107,9 +107,9 @@ Vein actions are limited to declarative button popovers. Center-point hit testin
 
 | Layer | Implemented here |
 |---|---|
-| Blood | Layout of a block stack, wrapping row flex, single-line column flex and fixed/fractional grid, text wrapping, CPU box paint, tile damage, simple named CSS anchors, hit testing, verification, whitespace normalization, field validation and URL admission |
+| Blood | Layout of a block stack, wrapping row flex, single-line column flex and grid with column spans, text wrapping, CPU box paint, tile damage, simple named CSS anchors, hit testing, verification, whitespace normalization, field validation and URL admission |
 | Node host | CLI, MCP, network and file I/O, HTML parsing through parse5 and LinkeDOM, CSS parsing through css-tree, reduced cascade, text measurement and glyphs through Canvas, evidence, checkpoint orchestration |
-| Web demo | The same Blood exports compiled to WASM, with the browser supplying parsing and canvas APIs. The package directory example has four viewport widths and two toolbar layouts. |
+| Web demo | The same Blood exports compiled to WASM, with the browser supplying parsing and canvas APIs. The package directory example has four viewport widths, two toolbar layouts and a featured card spanning the grid. |
 
 Vein always uses its own renderer. The comparison suite opens local fixtures independently in Chromium and Firefox.
 
@@ -118,14 +118,15 @@ Vein always uses its own renderer. The comparison suite opens local fixtures ind
 - Inline styles and style blocks support a subset of selectors, specificity, `!important`, `:root`, inherited case-sensitive custom properties and nested `var()` fallbacks. Media conditions cover screen/all, min/max/exact width or height (px, em, rem), orientation, conjunctions and comma lists.
 - Block flow uses integer CSS pixels, positive sibling margin collapse, padding, horizontal auto margins, content/border boxes and min/max constraints. Lengths include px, em, rem, viewport units, horizontal percentages through 100% and simple `calc(50% - 1rem)` widths. Rectangular `overflow:hidden` and `clip` apply to painting and hit tests.
 - Flex supports rows and single-line columns, including reversed directions. Use `flex`, `flex-flow`, grow, scaled shrink, gaps, auto margins and alignment. Rows support `wrap` and `wrap-reverse`. Column wrapping and nonzero percentage column bases produce warnings.
-- Grid places items in row-major order. Each axis accepts up to 128 explicit tracks, including fixed lengths, mixed numeric `repeat()` lists and `minmax(0,1fr)`. Fractional rows require a definite height. Extra rows size to content. Common alignment keywords and `place-items` and `place-self` are supported.
-- Intrinsic sizes, nested alignment after stretching, inline flow, typography, stacking and rounded clipping are approximate. Grid spans, percentage heights, scrolling, external styles, image rendering, page scripting and an event loop remain unsupported. Warnings flag many unsupported features but cannot establish conformance.
+- Grid places items in row-major order without filling earlier holes. Use `grid-column: span 2`, `grid-column: 1 / -1` or the start and end longhands within the explicit columns. An item that cannot fit the remaining columns moves to the next row. Unsupported column placements warn and fall back to a single automatic cell.
+- Each grid axis accepts up to 128 explicit tracks with fixed lengths, percentages through 100%, fractions, mixed numeric `repeat()` lists and `minmax(0,1fr)`. Rows also accept `auto`. Fractional and percentage rows require a definite grid height. Extra rows size to content by default. To cycle their sizes, set a list such as `grid-auto-rows: 2rem 48px`. Common alignment keywords, `place-items` and `place-self` are supported.
+- Intrinsic sizes, nested alignment after stretching, inline flow, typography, stacking and rounded clipping are approximate. Grid row placement and row spans, named lines, implicit columns, percentage element heights, scrolling, external styles, image rendering, page scripting and an event loop remain unsupported. Warnings flag many unsupported features but cannot establish conformance.
 
 Rendering caps scenes at 4,096 visited nodes and 65,536 words. The Blood ABI validates nesting, word ranges and track offsets, limits flex redistribution to 64 passes and rejects excessive paint work. Layout uses integer boxes and 1/64 px text advances. See [the layout implementation](src/layout.blood) and [record encoder](lib/geometry.mjs).
 
 ### Build and test
 
-For the native library use Blood 0.0.27, Clang 16+ and wasm-ld. The [Linux workflow](.github/workflows/development.yml) pins the archive checksum and sets `BLOOD_CPU=generic`. With a production install, `npm run build:core` builds both Blood targets. For the offline playground only, use a full install and `npm run playground`, then open `build/demo.html` locally. Choose 390 px to apply the mobile media rule. Open Categories and check **Stack toolbar** to change to column flex. The top-left coordinates should move while the menu keeps its 8 px gap. **Copy HTML** includes the active CSS.
+For the native library use Blood 0.0.27, Clang 16+ and wasm-ld. The [Linux workflow](.github/workflows/development.yml) pins the archive checksum and sets `BLOOD_CPU=generic`. With a production install, `npm run build:core` builds both Blood targets. For the offline playground only, use a full install and `npm run playground`, then open `build/demo.html` locally. At 900 px, check **Feature first card** to change from two columns to three. The first card should expand from 441 px to 900 px. Choose 390 px to switch to a single 358 px column. Open Categories and check **Stack toolbar** to change to column flex. The top-left coordinates should move while the menu keeps its 8 px gap. **Copy HTML** includes the active CSS.
 
 ~~~sh
 npm ci --ignore-scripts --no-audit --no-fund

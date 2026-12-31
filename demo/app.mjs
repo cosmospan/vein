@@ -26,6 +26,16 @@ async function start() {
 .bar { flex-direction: column; align-items: flex-end; gap: 12px }
 .bar h1 { align-self: flex-start; max-width: 100% }
 `
+  const featured = `
+article { grid-column: 1 / -1; background: #fce5eb }
+article + article { grid-column: auto; background: white }
+@media (min-width: 601px) {
+  .grid { grid-template-columns: repeat(3, 1fr); grid-auto-rows: auto }
+  article { padding: 18px }
+  article p { height: auto }
+}
+`
+  const cards = [...doc.querySelectorAll('article')]
   const control = doc.querySelector('button'),
     target = doc.querySelector('#menu')
   let open = false,
@@ -40,10 +50,9 @@ async function start() {
     $('frame').replaceChildren(frame.canvas)
     $('button').textContent = origin(box)
     $('menu').textContent = origin(menu)
-    $('columns').textContent =
-      getBox(doc.querySelectorAll('article')[1])[0] === getBox(doc.querySelector('article'))[0]
-        ? '1 column'
-        : '2 columns'
+    const columns = new Set(cards.map((card) => getBox(card)[0])).size
+    $('columns').textContent = columns + (columns === 1 ? ' column' : ' columns')
+    $('card').textContent = getBox(cards[0])[2] + ' px'
     $('warnings').textContent = frame.warnings.join(' · ') || 'No layout warnings'
     $('number').textContent = String(++number)
     $('toggle').textContent = open ? 'Close Categories' : 'Open Categories'
@@ -77,8 +86,8 @@ async function start() {
     $('result').textContent = mismatch === 0 ? 'Rejected · menu at (0, 0)' : 'Unexpected result'
   }
   $('source').textContent = original
-  $('stack').onchange = () => {
-    const extra = $('stack').checked ? stacked : ''
+  $('stack').onchange = $('feature').onchange = () => {
+    const extra = ($('stack').checked ? stacked : '') + ($('feature').checked ? featured : '')
     style.textContent = initial + extra
     $('source').textContent = original.replace('</style>', extra + '</style>')
     $('copy').textContent = 'Copy HTML'
