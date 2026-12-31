@@ -78,6 +78,16 @@ WASM throughput improved in three of four pairs. The median increased by 9% whil
 
 ## Reproduce optional comparisons
 
+The reports record the original cloud commit IDs. Integrating the CSS variables commit `2ccb35f` changed the revision IDs without changing any of these benchmark trees. The following development commits have the same tracked files. Use the right column for Git checkouts. Keep the original identifiers in the raw trial data.
+
+| Cloud revision | Development revision |
+|---|---|
+| `b8ae933` | `d8a361a` |
+| `c4972a1` | `ce091a6` |
+| `2424b6d` | `cf164b5` |
+| `e562d81` | `c951db9` |
+| `7b77217` | `0decb60` |
+
 Use Linux, a full `npm ci --ignore-scripts`, the native toolchain and trusted test binaries on PATH. Browser comparisons are test-only. Install Chromium and Firefox with `node_modules/.bin/playwright install chromium firefox`. Omit unavailable engines from the list. To reproduce the baseline, use a new directory beside this checkout.
 
 ~~~sh
@@ -97,12 +107,12 @@ BENCH_RUNS=2 BENCH_ENGINES=obscura,blood-browser,lightpanda,chromium,firefox \
 For the follow-up, use the corresponding development revision as your main checkout and a second checkout of the named baseline. The baseline uses its own bundled WASM and needs no native build. The working directory supplies fixtures to both versions.
 
 ~~~sh
-git worktree add --detach ../vein-previous 2424b6d
+git worktree add --detach ../vein-previous cf164b5
 (cd ../vein-previous && npm ci --ignore-scripts)
-BENCH_BASE=../vein-previous BENCH_REV=2424b6d BENCH_BASE_BACKEND=wasm BENCH_RUNS=4 \
+BENCH_BASE=../vein-previous BENCH_REV=cf164b5 BENCH_BASE_BACKEND=wasm BENCH_RUNS=4 \
   BENCH_ENGINES=base,wasm,vein BENCH_OUT=build/followup.json npm run bench
 ~~~
 
-To repeat the navigation comparison, use `7b77217` as the main checkout. Make another worktree for `e562d81` and repeat the command above with its path in `BENCH_BASE`, `BENCH_REV=e562d81` and `BENCH_OUT=build/navigation.json`. The recorded baselines used archived sources and the same lockfile install as the main checkout.
+To repeat the navigation comparison, use `0decb60` as the main checkout. Make another worktree for `c951db9` and repeat the command above with its path in `BENCH_BASE`, `BENCH_REV=c951db9` and `BENCH_OUT=build/navigation.json`. The recorded baselines used archived sources and the same lockfile install as the main checkout.
 
 Linux x64 artifacts verified for these trials were the [Obscura v0.3.0](https://github.com/h4ckf0r0day/obscura/releases/tag/v0.3.0) standard archive (SHA-256 `ec768f4ebe0148c32985e62114397a86974691e9f0364d14b24057aab4df1bdd`), `@context-dot-dev/blood-browser-linux-x64@0.1.14` (npm integrity `sha512-rS0oMTb+4RdVZUZr4UhapvFrdc31ffqAjYz+j1ZebOe2DgC6AUO3aF8w3e7w2kQdGAOYiMeTur2RtcI4W1B5YQ==`), and [Lightpanda nightly](https://github.com/lightpanda-io/browser/releases/tag/nightly) `lightpanda-x86_64-linux` (SHA-256 `9ddb60bed556cb96c821a8c02517165db75ba127e327a3630a6fc9c95e9218ad`). Nightly assets can change. No vendor binaries are included.

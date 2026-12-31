@@ -95,6 +95,11 @@ try {
         await p.click('[data-guide="' + guide + '"]')
         assert.ok((await p.textContent('#install .command')).includes(part))
       }
+      assert.match(await p.textContent('#install .command'), /--branch development\/rendering/)
+      assert.equal(
+        await p.getAttribute('a.repo', 'href'),
+        'https://github.com/cosmospan/vein/tree/development/rendering',
+      )
       await p.click('#measurement summary')
       const data = await p.locator('#measurement a').evaluate((a) => fetch(a.href).then((r) => r.json()))
       const description = (await p.textContent('#measurement')).replaceAll(',', '')

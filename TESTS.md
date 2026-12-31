@@ -2,7 +2,7 @@
 
 ## 0.2 development
 
-Linux x64, Node 26.8.1, Blood 0.0.27, Clang and wasm-ld 19.1.7, Playwright 1.66.1. The development build restored all nine supplied source blob prefixes in commit `1edbcf9`. The bundled module was rebuilt from source. It has zero imports, all ten Vein exports and SHA-256 `26fcb816db5b6522e8e3dbb78ef5d1a13cd842628e7efa20407a8c7126c2951c`.
+Linux x64, Node 26.8.1, Blood 0.0.27, Clang and wasm-ld 19.1.7, Playwright 1.66.1. The development build restored all nine supplied source blob prefixes in cloud commit `1edbcf9` (identical tree at `96990d0` on the development branch). The bundled module was rebuilt from source. It has zero imports, all ten Vein exports and SHA-256 `26fcb816db5b6522e8e3dbb78ef5d1a13cd842628e7efa20407a8c7126c2951c`.
 
 | Check | Result |
 |---|---|
