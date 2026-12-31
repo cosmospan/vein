@@ -62,3 +62,48 @@ test('reused paint storage keeps prior captures intact and offscreen nodes query
   assert.ok(rect(red, 'a')[1] > 800)
   assert.equal(red.frame.front(red.doc.querySelector('a')), false)
 })
+
+test('custom properties inherit computed values, with nested fallbacks and local overrides', () => {
+  const s = new Session(`
+    <style>
+      :root { --Width: 90px; --width: 12px; --pair: 3px 6px }
+      html { --Width: 5px }
+      section { padding-top: 1px; --saved: var(--missing, var(--Width)); --ink: green !important }
+      div { width: var(--absent, var(--saved, 20px)); height: var(--width);
+            background: var(--ink); margin: var(--pair); margin-left: 10px }
+    </style>
+    <section style="--ink:red">
+      <div style="--Width:40px;--ink:blue">A</div>
+      <div>B</div>
+    </section>`)
+  const first = rect(s, 'div')
+  const next = rect(s, 'div + div')
+  assert.deepEqual(first, [18, 12, 90, 12])
+  assert.deepEqual(next, [18, 27, 90, 12])
+  const ctx = s.frame.canvas.getContext('2d')
+  const pixel = ([x, y]) => [...ctx.getImageData(x + 50, y + 5, 1, 1).data]
+  assert.deepEqual(pixel(first), [0, 0, 255, 255])
+  assert.deepEqual(pixel(next), [0, 128, 0, 255])
+  assert.ok(!s.frame.warnings.includes('unsupported selector :root'))
+})
+
+test('cyclic variables are invalid even through fallbacks, while other values still resolve', () => {
+  const doc = parseDoc(`<div style="
+    --a:var(--b, var(--c)); --b:var(--a); --c:var(--b, red); --good:var(--c, blue);
+    --loop:var(--good, var(--loop)); color:var(--loop, var(--good));
+    padding:var(--unset, 4px var(--gap)); --gap:8px; font-family:'var(--good)';
+    width:var(--unknown); height:var(--a, 11px)"></div>`)
+  const style = stylesheet(doc, new Set())(doc.querySelector('div'))
+  assert.equal(style.color, 'blue')
+  assert.equal(style.height, '11px')
+  assert.equal(style.width, undefined)
+  assert.deepEqual([style['padding-left'], style['padding-bottom']], ['8px', '4px'])
+  assert.equal(style['font-family'], '"var(--good)"')
+})
+
+test('custom property chains have a bounded resolution depth', () => {
+  const chain = Array.from({ length: 130 }, (_, i) => `--v${i}:var(--v${i + 1})`).join(';')
+  const doc = parseDoc(`<div style="${chain};--v130:1px"></div>`)
+  const style = stylesheet(doc, new Set())
+  assert.throws(() => style(doc.querySelector('div')), /CSS variable depth exceeded/)
+})
