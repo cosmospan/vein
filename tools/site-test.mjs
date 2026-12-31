@@ -71,9 +71,49 @@ try {
       await p.waitForTimeout(290)
       assert.notEqual(a, await frame())
       await p.click('#motion')
+      await p.click('#try')
+      await p.locator('#extract-status').filter({ hasText: '4 matches' }).waitFor({ timeout: 10000 })
+      const result = async () => JSON.parse(await p.textContent('#workbench pre'))
+      assert.deepEqual((await result()).data.items, ['Viewport', 'Waypoint', 'Ledger', 'Palette'])
+      await p.click('[data-selector=".version"]')
+      assert.equal((await result()).data.items[0], 'v1.4.0')
+      await p.click('[data-view="code"]')
+      assert.match(await p.textContent('#workbench pre'), /"selector":".version"/)
+      await p.click('#workbench .copy')
+      await p
+        .locator('#workbench .copy')
+        .filter({ hasText: /Copied|Selected/ })
+        .waitFor()
+      await p.click('[data-view="html"]')
+      assert.equal(
+        await p.textContent('#workbench pre'),
+        readFileSync('examples/directory.html', 'utf8'),
+      )
+      for (const selector of ['.nothing', '[', 'article .type']) {
+        await p.fill('#selector', selector)
+        await p.press('#selector', 'Enter')
+        if (selector === '[') assert.match(await p.textContent('#workbench pre'), /Invalid CSS selector/)
+        else if (selector === '.nothing') assert.equal((await result()).errors.items, 'missing')
+        else assert.equal((await result()).data.items[2], 'EXTRACTION')
+      }
+      await p.press('#selector', 'Escape')
+      assert.equal(await p.isVisible('#workbench'), false)
+      await p.keyboard.press('Control+k')
+      await p.fill('#query', 'mcp')
+      await p.press('#query', 'Enter')
+      assert.match(await p.textContent('#install .command'), /cli.mjs mcp/)
+      await p.click('#search')
+      await p.fill('#query', 'doctor')
+      await p.press('#query', 'ArrowDown')
+      await p.keyboard.press('Enter')
+      assert.equal(await p.locator('#troubleshoot').evaluate((el) => el.open), true)
+      await p.click('#troubleshoot summary')
       for (const width of [320, 390, 768, 835, 1024, 1440]) {
         await p.setViewportSize({ width, height: 920 })
         if (width === 390) {
+          await p.click('#try')
+          assert.ok(await p.locator('#workbench').evaluate((el) => el.scrollWidth <= el.clientWidth))
+          await p.click('#close-bench')
           await p.click('#nav-toggle')
           assert.equal(await p.isVisible('#nav'), true)
           await p.keyboard.press('Escape')
@@ -160,7 +200,7 @@ try {
         ])
           assert.ok(description.includes(value), value)
       }
-      await p.click('.primary')
+      await p.click('#playground')
       await p.waitForURL('**/playground/')
       await p.click('#toggle')
       await p.locator('#result').filter({ hasText: 'Verified' }).waitFor({ timeout: 6000 })

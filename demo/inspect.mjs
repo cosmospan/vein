@@ -1,9 +1,11 @@
+import { extract } from '../lib/fields.mjs'
 import { render } from '../lib/render.mjs'
 import { boot, verify } from './wasm.mjs'
 
 const $ = (id) => document.getElementById(id)
 async function start() {
   await boot(Uint8Array.from(atob(BINARY), (c) => c.charCodeAt(0)))
+  setupExample()
   const doc = new DOMParser().parseFromString(FIXTURE, 'text/html')
   const style = doc.querySelector('style')
   const original = style.textContent.replace(/#(95213f|ad2445|a7284a)/g, '#bd0e2a')
@@ -62,5 +64,72 @@ async function start() {
 }
 start().catch((error) => {
   $('state').textContent = 'Engine unavailable'
+  $('extract-status').textContent = 'Engine unavailable. Reload to retry.'
   console.error(error)
 })
+
+// The Node example and the in-page run share the same field schema.
+// Keep a separate unmodified fixture so layout controls can't affect extraction.
+function setupExample() {
+  const source = new DOMParser().parseFromString(FIXTURE, 'text/html')
+  const selector = $('selector')
+  const output = $('workbench').querySelector('pre')
+  const views = document.querySelectorAll('[data-view]')
+  const form = $('extract-form')
+  const presets = form.querySelectorAll('[data-selector]')
+  const code = {}
+  const hints = {
+    html: 'Input · examples/directory.html',
+    code: 'After Install, paste into Bash from the checkout.',
+  }
+  function show(view) {
+    for (const b of views) b.setAttribute('aria-pressed', String(b.dataset.view === view))
+    output.textContent = code[view]
+    output.scrollTop = 0
+    $('extract-status').textContent = hints[view]
+  }
+  function run() {
+    const query = selector.value.trim()
+    const fields = { items: { selector: query, all: true } }
+    for (const preset of presets)
+      preset.setAttribute('aria-pressed', String(preset.dataset.selector === query))
+    code.html = FIXTURE
+    code.code = [
+      "node --input-type=module <<'JS'",
+      "import { scrape } from './index.mjs'",
+      'const { data, errors } = await scrape(',
+      "  'examples/directory.html',",
+      '  ' + JSON.stringify(fields),
+      ')',
+      'console.log(JSON.stringify({ data, errors }, null, 2))',
+      'JS',
+    ].join('\n')
+    try {
+      const { data, errors } = extract(source, fields, {})
+      code.result = JSON.stringify({ data, errors }, null, 2)
+      const n = data.items?.length
+      hints.result = n
+        ? n + (n === 1 ? ' match' : ' matches') + ' · Validated by Blood'
+        : 'No complete result · ' + errors.items
+      selector.removeAttribute('aria-invalid')
+    } catch (error) {
+      if (error.name !== 'SyntaxError' && error.message !== 'invalid selector') throw error
+      code.result = 'Invalid CSS selector. Try article h2 or .version.'
+      hints.result = 'Check the selector and run again.'
+      selector.setAttribute('aria-invalid', 'true')
+    }
+    show('result')
+  }
+  for (const b of views) b.onclick = () => show(b.dataset.view)
+  for (const b of presets)
+    b.onclick = () => {
+      selector.value = b.dataset.selector
+      run()
+    }
+  form.onsubmit = (e) => {
+    e.preventDefault()
+    run()
+  }
+  form.querySelector('[type=submit]').disabled = false
+  run()
+}

@@ -6,7 +6,7 @@ try {
   await p.evaluate(() => document.fonts.ready)
   await p.addStyleTag({
     content:
-      'nav,.repo,.actions,.art-tools,.rail,.block,footer{display:none}header{position:absolute;top:24px;width:100%;border:none}.hero{height:630px;padding:0}.intro{padding:48px 0 0}.brand{font-size:36px}.art{width:122%}',
+      'nav,#search,.paths,.repo,.actions,.art-tools,.rail,.block,footer{display:none}header{position:absolute;top:24px;width:100%;border:none}.hero{height:630px;padding:0}.intro{padding:48px 0 0}.brand{font-size:36px}.art{width:122%}',
   })
   await p.screenshot({ path: 'site/cover.png' })
 } finally {
