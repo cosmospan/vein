@@ -45,6 +45,12 @@ test('playground presets round trip and render the reported placement in a sessi
             menu === 'open' ? [x + w - 264, y + h + 8, 264, 146] : [0, 0, 264, 146],
             hash,
           )
+          const expected = [x + w - 264, y + h + 8]
+          assert.deepEqual(result.placement.expectedOrigin, expected)
+          assert.deepEqual(
+            result.placement.delta,
+            menu === 'open' ? [0, 0] : expected.map((value) => -value),
+          )
           assert.deepEqual(session.frame.elements.get(panel).box, result.observed)
           assert.deepEqual(session.frame.warnings, [])
         }

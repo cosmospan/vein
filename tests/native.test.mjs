@@ -14,6 +14,65 @@ test('native CSS regression uses real HTML, named anchors and exact coordinates'
   assert.deepEqual(box('#panel'), [536, 297, 400, 280])
   assert.equal(outcome(box('button'), [0, 0, 400, 280], { below: true }).status, 'placement_mismatch')
 })
+test('Blood reports signed offsets and applies tolerance independently on both axes', () => {
+  const button = [20, 30, 80, 24]
+  const panel = [21, 57, 100, 40]
+  const left = { below: true, edge: 'left' }
+  const check = outcome(button, panel, left)
+  assert.equal(check.status, 'verified')
+  assert.deepEqual(check.placement, {
+    edge: 'left',
+    expectedGap: 4,
+    observedGap: 3,
+    tolerance: 1,
+    expectedOrigin: [20, 58],
+    delta: [1, -1],
+  })
+  assert.deepEqual(panel, [21, 57, 100, 40])
+  assert.equal(outcome(button, panel, { ...left, tolerance: 0 }).status, 'placement_mismatch')
+  assert.equal(outcome(button, [18, 58, 100, 40], left).status, 'placement_mismatch')
+  const right = outcome(button, panel, { below: true, gap: -6, tolerance: 21 })
+  assert.equal(right.status, 'verified')
+  assert.deepEqual(right.placement.expectedOrigin, [0, 48])
+  assert.deepEqual(right.placement.delta, [21, 9])
+  for (const unmeasured of [
+    outcome(button, null, left),
+    outcome(button, panel, { selector: '#menu' }),
+    outcome(button, panel),
+    outcome(button, [0, 0, 0, 0], left),
+  ]) {
+    assert.ok(!('placement' in unmeasured))
+  }
+})
+
+test('invalid expectations leave the current frame and control reference usable', async () => {
+  const session = await openSession(page)
+  const before = session.observe()
+  const ref = before.controls[0].ref
+  for (const options of [
+    { gap: 8 },
+    { edge: 'left', below: false },
+    { tolerance: 0 },
+    { below: true, tolerance: 1025 },
+    { below: true, tolerance: -1 },
+    { below: true, gap: 0.5 },
+    { below: true, edge: 'other' },
+    { below: true, unknown: 1 },
+  ]) {
+    const expect = { selector: '#menu', ...options }
+    assert.throws(() => session.act(ref, expect))
+    assert.equal(session.snapshot, before.snapshot)
+    assert.equal(session.opened.size, 0)
+    await assert.rejects(run(page, { ...job, expect }))
+  }
+  const action = session.act(ref, { ...job.expect, tolerance: 0 })
+  assert.equal(action.status, 'verified')
+  assert.deepEqual(action.placement.delta, [0, 0])
+  const wrong = await run(page, { ...job, expect: { ...job.expect, selector: 'h1' } })
+  assert.equal(wrong.action.status, 'unexpected_target')
+  assert.ok(!('placement' in wrong.action))
+})
+
 test('native action changes painted pixels and invalidates previous references', async () => {
   const s = await openSession(page)
   const first = s.observe(),

@@ -72,7 +72,7 @@ const before = page.frame
 const action = page.act(button.ref, {
   selector: '#menu', below: true, gap: 8, edge: 'right'
 })
-if (action.status !== 'verified') throw Error(action.status)
+if (action.status !== 'verified') throw Error(JSON.stringify(action))
 const result = page.extract({ title: 'h1' })
 console.log(backend, action.observed, result.data.title)
 console.log(result.snapshot === action.snapshot, before.png().length, page.frame.png().length)
@@ -91,6 +91,37 @@ At 900 px the menu starts at `[636, 224]`. Coordinates are integer CSS pixels in
 | `backend` | Read the selected engine backend. |
 
 The viewport defaults to 1280 × 800. Both dimensions must be integers from 1 through 4096.
+
+## Placement checks
+
+A selector alone checks that the popover is visible and is the button’s actual target. To check its position, set `below` to `true`. The CLI, Node API and MCP reject `gap`, `edge` or `tolerance` without `below: true` before dispatching the click.
+
+Use this job with `examples/directory.html` for an exact check.
+
+~~~json
+{
+  "click": "button",
+  "expect": {
+    "selector": "#menu",
+    "below": true,
+    "gap": 8,
+    "edge": "right",
+    "tolerance": 0
+  }
+}
+~~~
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `gap` | 4 | CSS pixels from the button’s bottom to the menu’s top. Integers from −16384 to 16384. |
+| `edge` | `right` | Align both right edges or both left edges (`left`). |
+| `tolerance` | 1 | Maximum absolute error on each axis, in CSS pixels. Integers from 0 to 1024. Use 0 for an exact match. |
+
+When Vein can measure the intended panel, `action.placement` reports the expected origin, requested and measured gaps, edge, tolerance and signed offset. MCP returns `placement` directly on the `act` result. The offset `delta` is the observed origin minus the expected origin in `[x, y]` order. Positive values point right and down.
+
+In the [misplaced mobile example](https://vein.cosmospan.com/playground/#width=390&stack=1&feature=1&menu=origin), the menu opens at `[0, 0]` instead of `[110, 187]`. A delta of `[-110, -187]` means the menu is 110 px too far left and 187 px too high. **Show expected position** outlines the target on the preview. Saved PNGs contain only the rendered page.
+
+Check `status` first. A hidden, ambiguous or unexpected target has no placement measurement. A nonzero delta within tolerance can still be `verified`.
 
 ## Field extraction
 
@@ -143,7 +174,7 @@ The server waits for an MCP client on stdio. It opens one page selected by the o
 | `extract` | `fields` from the same job | Match the snapshot ID against the action result and check `complete`. |
 | `capture` | `{}` | Read the PNG from the current frame. |
 
-Only declarative button popovers are actionable. Center-point hit testing rejects covered and offscreen targets. Verification checks the target and any requested edge alignment and vertical gap within one CSS pixel. Omitting the expectation leaves the action unverified. A successful geometry check cannot confirm a transaction outside the page.
+Only declarative button popovers are actionable. Center-point hit testing rejects covered and offscreen targets. For a geometry check, pass `expect` as described in [Placement checks](#placement-checks). Omitting the expectation leaves the action unverified. A successful geometry check cannot confirm a transaction outside the page.
 
 ## Crawl and resume
 

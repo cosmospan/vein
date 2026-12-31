@@ -67,6 +67,9 @@ try {
   const action = JSON.parse(failed.stdout).action
   assert.equal(action.status, 'placement_mismatch')
   assert.deepEqual(action.observed, [0, 0, 264, 146])
+  assert.deepEqual(action.placement.expectedOrigin, [110, 187])
+  assert.deepEqual(action.placement.delta, [-110, -187])
+  assert.equal(action.placement.observedGap, -179)
   assert.match(reject([layout + 'origin', '--out', 'mobile.png'], 1).stderr, /EEXIST/)
   assert.deepEqual(readFileSync(join(cwd, 'mobile.png')), png)
   assert.match(reject(['https://invalid.example/' + layout + 'open'], 1).stderr, /Usage/)

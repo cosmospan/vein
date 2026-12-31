@@ -303,6 +303,43 @@
         height: auto;
         margin: auto;
       }
+      #scene {
+        position: relative;
+        margin: auto;
+      }
+      #expected {
+        position: absolute;
+        pointer-events: none;
+        border: 2px dashed var(--red);
+        border-radius: 7px;
+        background: #ce032612;
+      }
+      #expected span {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: var(--red);
+        color: white;
+        border-radius: 4px;
+        font:
+          600 clamp(10px, 1.2vw, 13px)/1.6 Geist,
+          system-ui,
+          sans-serif;
+        padding: 1px 7px;
+      }
+      #why {
+        color: #9e0c24;
+      }
+      #overlay {
+        width: 100%;
+        padding: 0;
+        margin-top: 8px;
+        font-size: 13px;
+      }
+      [hidden] {
+        display: none !important;
+      }
       canvas[width='390'] {
         max-width: 390px;
         box-shadow: 0 0 22px #11121b0c;
@@ -480,8 +517,8 @@
       </header>
       <h1>Layout <span>playground</span></h1>
       <p>
-        Open Categories to check the 8 px gap below the button. Change the viewport or toolbar layout to
-        see how the menu and grid respond.
+        Check whether Categories opens 8 px below the button. Change the layout, compare positions and
+        replay the same check in Node.js.
       </p>
       <nav aria-label="Layout controls">
         <button id="toggle" aria-controls="frame" aria-expanded="false">Open Categories</button>
@@ -517,7 +554,11 @@
           <div class="bar">
             directory.html <span>Frame <b id="number"></b></span>
           </div>
-          <div id="frame" role="img" aria-label="Rendered sample package directory"></div>
+          <div id="frame" role="img" aria-label="Rendered sample package directory">
+            <div id="scene">
+              <div id="expected" hidden><span>Expected</span></div>
+            </div>
+          </div>
         </div>
         <aside>
           <section>
@@ -532,6 +573,14 @@
                 <dt>Menu origin</dt>
                 <dd id="menu"></dd>
               </div>
+              <div id="target-row" hidden>
+                <dt>Expected origin</dt>
+                <dd id="target"></dd>
+              </div>
+              <div id="delta-row" hidden>
+                <dt>Offset (x, y)</dt>
+                <dd id="delta"></dd>
+              </div>
               <div>
                 <dt>Grid</dt>
                 <dd id="columns"></dd>
@@ -541,6 +590,12 @@
                 <dd id="card"></dd>
               </div>
             </dl>
+            <div id="diagnosis" hidden>
+              <p id="why" role="status"></p>
+              <label id="overlay"
+                ><input id="outline" type="checkbox" checked />Show expected position</label
+              >
+            </div>
             <button id="regression">Test menu at (0, 0)</button>
           </section>
           <section>

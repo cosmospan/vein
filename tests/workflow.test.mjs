@@ -35,6 +35,30 @@ test('native CLI verifies expected geometry, writes a PNG and rejects accidental
   const path = join(await work(t), 'frame.png')
   const r = await cmd('run', page, '--job', 'examples/job.json', '--out', path)
   assert.equal(r.action.status, 'verified')
+  assert.deepEqual(r.action.placement.expectedOrigin, [896, 224])
+  const mismatch = join(await work(t), 'strict.json')
+  await writeFile(
+    mismatch,
+    JSON.stringify({
+      click: 'button',
+      expect: { selector: '#menu', below: true, gap: 9, tolerance: 0 },
+    }),
+  )
+  await assert.rejects(cmd('run', page, '--job', mismatch), (error) => {
+    assert.equal(error.code, 2)
+    const { action } = JSON.parse(error.stdout)
+    assert.equal(action.status, 'placement_mismatch')
+    assert.deepEqual(action.placement, {
+      edge: 'right',
+      tolerance: 0,
+      expectedGap: 9,
+      observedGap: 8,
+      expectedOrigin: [896, 225],
+      delta: [0, -1],
+    })
+    return true
+  })
+
   assert.equal((await readFile(path)).subarray(1, 4).toString(), 'PNG')
   await assert.rejects(cmd('render', page, '--out', path), /EEXIST/)
   const observation = await cmd('observe', page)
@@ -63,7 +87,18 @@ test('stdio MCP client connects, clicks once, inspects evidence and captures the
     const view = await call('observe')
     assert.match(view.backend, /^(wasm|native)$/)
     const ref = view.controls[0].ref
-    const click = await call('act', { ref, expect: { selector: '#menu', below: true, gap: 8 } })
+    const invalid = await c.callTool({
+      name: 'act',
+      arguments: { ref, expect: { selector: '#menu', gap: 8 } },
+    })
+    assert.equal(invalid.isError, true)
+    assert.equal((await call('observe')).snapshot, view.snapshot)
+    const click = await call('act', {
+      ref,
+      expect: { selector: '#menu', below: true, gap: 8, tolerance: 0 },
+    })
+    assert.deepEqual(click.placement.delta, [0, 0])
+    assert.equal(click.placement.tolerance, 0)
     assert.equal(click.status, 'verified')
     assert.equal((await call('act', { ref })).status, 'stale_ref')
     const result = await call('extract', { fields: { category: '#menu h3' } })

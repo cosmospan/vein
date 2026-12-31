@@ -1,6 +1,6 @@
 import { extract } from '../lib/fields.mjs'
 import { render } from '../lib/render.mjs'
-import { boot, verify } from './wasm.mjs'
+import { boot, checkPlacement } from './wasm.mjs'
 
 const $ = (id) => document.getElementById(id)
 async function start() {
@@ -22,13 +22,11 @@ async function start() {
     $('preview').replaceChildren(frame.canvas)
     $('origin').textContent = origin(box)
     $('position').textContent = menu ? origin(menu) : 'Closed'
-    $('distance').textContent = menu ? menu[1] - box[1] - box[3] + ' px' : '—'
+    const check = menu && checkPlacement(box, menu, { gap: 8, tolerance: 0 })
+    $('distance').textContent = check?.placement ? check.placement.observedGap + ' px' : '—'
+    $('deviation').textContent = check?.placement ? check.placement.delta.join(', ') + ' px' : '—'
     $('offset').value = gap.value + ' px'
-    const status = !menu
-      ? 'Ready'
-      : verify(Int32Array.from(box), Int32Array.from(menu), 8, 1, 0) === 1
-        ? 'Verified'
-        : 'Rejected'
+    const status = !menu ? 'Ready' : check.verified ? 'Verified' : 'Rejected'
     $('state').dataset.status = $('state').textContent = status
     $('open-menu').textContent = open ? 'Close Categories' : 'Open Categories'
     $('open-menu').setAttribute('aria-expanded', String(open))

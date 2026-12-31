@@ -1,5 +1,5 @@
 import { render } from '../lib/render.mjs'
-import { boot, verify, clean, field } from './wasm.mjs'
+import { boot, checkPlacement, clean, field } from './wasm.mjs'
 import { layoutHTML, layoutHash, parseLayout, playground } from '../examples/layout.mjs'
 const $ = (id) => document.getElementById(id)
 function copyButton(id, target, fallback) {
@@ -28,6 +28,39 @@ function copyButton(id, target, fallback) {
     button.textContent = label
     clearTimeout(timer)
   }
+}
+
+function reportPlacement(box, menu) {
+  const check = menu && checkPlacement(box, menu, { gap: 8 })
+  const detail = check?.placement
+  const mismatch = detail && !check.verified
+  $('target-row').hidden = $('delta-row').hidden = !detail
+  $('diagnosis').hidden = !mismatch
+  $('expected').hidden = !mismatch || !$('outline').checked
+  $('result').dataset.status = !menu ? 'Ready' : check.verified ? 'Checked' : 'Rejected'
+  $('result').textContent = !menu
+    ? 'Ready to open'
+    : check.verified
+      ? 'Verified · 8 px below'
+      : 'Rejected · off target'
+  if (!detail) return
+  $('target').textContent = detail.expectedOrigin.join(', ')
+  $('delta').textContent = detail.delta.join(', ') + ' px'
+  if (!mismatch) return
+  const [dx, dy] = detail.delta
+  const deviations = []
+  if (dx) deviations.push(Math.abs(dx) + ' px ' + (dx < 0 ? 'right' : 'left'))
+  if (dy) deviations.push(Math.abs(dy) + ' px ' + (dy < 0 ? 'down' : 'up'))
+  $('why').textContent = 'Move the menu ' + deviations.join(' and ') + ' to align it with the button.'
+  const [x, y] = detail.expectedOrigin
+  const [, , w, h] = menu
+  const canvas = $('scene').querySelector('canvas')
+  Object.assign($('expected').style, {
+    left: (100 * x) / canvas.width + '%',
+    top: (100 * y) / canvas.height + '%',
+    width: (100 * w) / canvas.width + '%',
+    height: (100 * h) / canvas.height + '%',
+  })
 }
 
 async function start() {
@@ -91,7 +124,8 @@ async function start() {
     const box = getBox(control),
       menu = getBox(target)
     const origin = (box) => (box ? box.slice(0, 2).join(', ') : 'Closed')
-    $('frame').replaceChildren(frame.canvas)
+    $('scene').style.maxWidth = settings.width + 'px'
+    $('scene').replaceChildren(frame.canvas, $('expected'))
     $('button').textContent = origin(box)
     $('menu').textContent = origin(menu)
     const columns = new Set(cards.map((card) => getBox(card)[0])).size
@@ -101,13 +135,7 @@ async function start() {
     $('number').textContent = String(++number)
     $('toggle').setAttribute('aria-expanded', String(open))
     $('toggle').textContent = open ? 'Close Categories' : 'Open Categories'
-    const verified = menu && verify(new Int32Array(box), new Int32Array(menu), 8, 1, 1) === 1
-    $('result').textContent = !menu
-      ? 'Ready to open'
-      : verified
-        ? 'Verified · 8 px below'
-        : 'Rejected · menu at (' + origin(menu) + ')'
-    $('result').dataset.status = !menu ? 'Ready' : verified ? 'Checked' : 'Rejected'
+    reportPlacement(box, menu)
     frame.canvas.onclick = (ev) => {
       const rect = frame.canvas.getBoundingClientRect()
       const x = ((ev.clientX - rect.left) * frame.canvas.width) / rect.width,
@@ -125,6 +153,9 @@ async function start() {
   function toggle() {
     menuMode = menuMode === 'closed' ? 'open' : 'closed'
     draw()
+  }
+  $('outline').onchange = () => {
+    $('expected').hidden = !$('outline').checked || $('diagnosis').hidden
   }
   $('toggle').onclick = toggle
   $('width').onchange = $('stack').onchange = $('feature').onchange = () => draw()

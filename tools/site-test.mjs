@@ -58,10 +58,25 @@ async function checkGuide(p) {
             document.querySelector('.contents').getBoundingClientRect().bottom,
         ),
       )
-      await p.click('.contents summary')
+      // The summary is already sticky and visible. Locator.click() would
+      // scroll it into the center before the pointer event in Chromium.
+      const bar = await p.locator('.contents summary').boundingBox()
+      await p.mouse.click(bar.x + bar.width / 2, bar.y + bar.height / 2)
+      assert.equal(await p.locator('.contents').evaluate((el) => el.open), true)
       await p.keyboard.press('Escape')
       assert.equal(await p.locator('.contents').evaluate((el) => el.open), false)
     }
+    if (width >= 390)
+      await p.waitForFunction(
+        () => {
+          const top = document.querySelector('#mcp').getBoundingClientRect().top
+          return (
+            Math.abs(top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)) <= 1
+          )
+        },
+        null,
+        { timeout: 4000 },
+      )
     assert.ok(
       await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       'guide overflow ' + width,
@@ -69,6 +84,14 @@ async function checkGuide(p) {
   }
   await p.reload()
   await current('mcp')
+  // A reader who has scrolled past the linked heading should stay free to read.
+  await p.evaluate(() =>
+    document.querySelector('#crawl-and-resume').scrollIntoView({ behavior: 'instant' }),
+  )
+  await current('crawl-and-resume')
+  await p.setViewportSize({ width: 1420, height: 840 })
+  await p.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))))
+  assert.ok(await p.evaluate(() => document.querySelector('#mcp').getBoundingClientRect().top < 0))
   const example = p.locator('#playground-replay a[href*="menu=open"]')
   assert.equal(await example.getAttribute('href'), '/playground/#width=390&stack=1&feature=1&menu=open')
   await example.click()
@@ -225,11 +248,13 @@ try {
           assert.equal(await p.textContent('#distance'), '8 px')
           await p.locator('#gap').press('ArrowRight')
           assert.equal(await p.textContent('#distance'), '9 px')
+          assert.equal(await p.textContent('#deviation'), '0, 1 px')
           assert.equal(await p.textContent('#state'), 'Rejected')
           await p.locator('#gap').press('ArrowLeft')
           assert.equal(await p.textContent('#state'), 'Verified')
           await p.click('#reset')
           assert.equal(await p.textContent('#state'), 'Ready')
+          assert.equal(await p.textContent('#deviation'), '—')
         }
         assert.ok(
           await p
@@ -364,6 +389,18 @@ try {
       assert.deepEqual(await originPixel(), [244, 245, 247, 255])
       await p.click('#regression')
       assert.equal(await p.textContent('#menu'), '0, 0')
+      assert.equal(await p.textContent('#target'), '110, 187')
+      assert.equal(await p.textContent('#delta'), '-110, -187 px')
+      assert.match(await p.textContent('#why'), /110 px right and 187 px down/)
+      assert.ok(await p.isVisible('#expected'))
+      await p.uncheck('#outline')
+      assert.equal(await p.isVisible('#expected'), false)
+      const raw = await p.locator('#frame canvas').evaluate((c) => c.toDataURL().split(',')[1])
+      await p.check('#outline')
+      assert.ok(await p.isVisible('#expected'))
+      const saved = p.waitForEvent('download')
+      await p.click('#save')
+      assert.equal(readFileSync(await (await saved).path()).toString('base64'), raw)
       assert.match(await p.textContent('#source'), /#menu \{ top: 0;/)
       assert.doesNotMatch(await p.textContent('#source'), /position-anchor:/)
       assert.deepEqual(await originPixel(), [23, 32, 44, 255])
@@ -376,6 +413,9 @@ try {
       assert.deepEqual(await originPixel(), [23, 32, 44, 255])
       await p.click('#regression')
       assert.equal(await p.textContent('#source'), anchored)
+      assert.equal(await p.textContent('#delta'), '0, 0 px')
+      assert.equal(await p.isVisible('#expected'), false)
+      assert.equal(await p.isVisible('#diagnosis'), false)
       assert.match(await p.textContent('#result'), /Verified/)
       assert.equal(await p.textContent('#menu'), '110, 187')
       assert.deepEqual(await originPixel(), [244, 245, 247, 255])
@@ -391,6 +431,14 @@ try {
       assert.match(await p.textContent('#result'), /Rejected/)
       for (const width of [320, 390, 768, 1024, 1440]) {
         await p.setViewportSize({ width, height: 920 })
+        const canvas = await p.locator('#frame canvas').boundingBox()
+        const overlay = await p.locator('#expected').boundingBox()
+        const [x, y] = (await p.textContent('#target')).split(', ').map(Number)
+        const scale = canvas.width / 390
+        assert.ok(Math.abs(overlay.x - canvas.x - x * scale) < 1)
+        assert.ok(Math.abs(overlay.y - canvas.y - y * scale) < 1)
+        assert.ok(Math.abs(overlay.width - 264 * scale) < 1)
+        assert.ok(Math.abs(overlay.height - 146 * scale) < 1)
         assert.ok(
           await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
           'playground overflow ' + width,

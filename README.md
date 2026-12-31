@@ -32,7 +32,7 @@ On a clean checkout, `doctor` reports `"backend":"wasm"`. The [job](examples/job
 
 The button ends at **y = 216**. The menu starts at **y = 224**. Their right edges meet at **x = 1160**. That satisfies the requested 8 px gap and right alignment.
 
-Check both results in your agent. `action.status` reports whether the geometry matched. `complete` reports whether extraction succeeded. [Change the gap in the live example](https://vein.cosmospan.com/#engine) under **Verify a click** to see a rejection.
+Check `action.status` for placement and `complete` for extraction. In this example, `action.placement.delta` is `[0, 0]` because the menu landed exactly on target. [Inspect a failed placement](https://vein.cosmospan.com/playground/#width=390&stack=1&feature=1&menu=origin) to see the expected position and the correction in pixels.
 
 ## Read fields from Node.js
 
@@ -60,6 +60,7 @@ The first line lists **Viewport**, **Waypoint**, **Ledger**, and **Palette**. Th
 | Task | Entry point | Guide |
 | --- | --- | --- |
 | Reproduce a [mobile layout](https://vein.cosmospan.com/playground/#width=390&stack=1&feature=1&menu=open) | `node examples/replay.mjs "#width=390&stack=1&feature=1&menu=open"` | [Playground replay](docs/guide.md#playground-replay) |
+| Diagnose a failed click | `action.placement.delta` | [Placement checks](docs/guide.md#placement-checks) |
 | Inspect a page or save a PNG | `node cli.mjs --help` | [CLI commands](docs/guide.md#cli) |
 | Keep a session across actions | `openSession()` | [Node API](docs/guide.md#node-api) |
 | Give an agent access to one page | `node cli.mjs mcp examples/directory.html` | [MCP configuration](docs/guide.md#mcp) |

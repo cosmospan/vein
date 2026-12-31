@@ -1,3 +1,4 @@
+import { placementCheck } from '../lib/placement.mjs'
 import { wasmBindings } from '../lib/abi.mjs'
 let bindings
 export async function boot(bytes) {
@@ -14,6 +15,7 @@ export const layout = bind('layout'),
   hit = bind('hit'),
   verify = bind('verify'),
   field = bind('field')
+export const checkPlacement = placementCheck({ anchor, verify })
 const text = bind('text'),
   encoder = new TextEncoder(),
   decoder = new TextDecoder()

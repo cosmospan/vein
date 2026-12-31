@@ -32,7 +32,8 @@ navigation(
 )
 const summary = contents.querySelector('summary')
 const header = document.querySelector('header')
-let active
+let active, aligned
+let layoutWidth = innerWidth
 function trackSection() {
   const offset = header.offsetHeight + (narrow.matches ? summary.offsetHeight : 0) + 56
   if (narrow.matches && contents.open) return
@@ -43,6 +44,13 @@ function trackSection() {
         0,
         sections.findLastIndex((section) => section.getBoundingClientRect().top <= offset),
       )
+  // Remember an exact anchor landing, but release it as soon as the reader
+  // scrolls away. A width change can reflow everything above the heading.
+  if (layoutWidth === innerWidth) {
+    const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)
+    aligned =
+      Math.abs(sections[index].getBoundingClientRect().top - padding) <= 1 ? sections[index] : null
+  }
   if (active === links[index]) return
   active?.removeAttribute('aria-current')
   active = links[index]
@@ -56,5 +64,10 @@ function trackSection() {
 }
 contents.addEventListener('toggle', trackSection)
 window.addEventListener('scroll', trackSection, { passive: true })
-window.addEventListener('resize', trackSection)
+window.addEventListener('resize', () => {
+  if (layoutWidth !== innerWidth && aligned && location.hash === '#' + aligned.id)
+    aligned.scrollIntoView({ behavior: 'instant' })
+  layoutWidth = innerWidth
+  trackSection()
+})
 trackSection()
