@@ -95,6 +95,19 @@ try {
         await p.click('[data-guide="' + guide + '"]')
         assert.ok((await p.textContent('#install .command')).includes(part))
       }
+      await p.click('#measurement summary')
+      const data = await p.locator('#measurement a').evaluate((a) => fetch(a.href).then((r) => r.json()))
+      const description = (await p.textContent('#measurement')).replaceAll(',', '')
+      for (const engine of ['base', 'wasm']) {
+        const row = data.summary.find((s) => s.engine === engine)
+        assert.equal(row.completed, 4)
+        for (const value of [
+          row.cliMs.toFixed(),
+          row.cliPeakMiB.toFixed(1),
+          row.pagesPerSecond.toFixed(),
+        ])
+          assert.ok(description.includes(value), value)
+      }
       await p.click('.primary')
       await p.waitForURL('**/playground/')
       await p.click('#toggle')

@@ -178,12 +178,30 @@ node cli.mjs run examples/directory.html \
         <p>
           Run <code>npm run bench</code> in the development checkout. Each loopback page must return the
           expected text, next link and exact link rectangle. The report separates cold start, warm
-          navigation and PNG capture.
+          navigation, static CLI extraction and PNG capture. Find the raw data in
+          <code>build/bench.json</code>.
         </p>
         <p>
           Vein reads static HTML. JavaScript, networked stylesheets and image loading are unsupported.
           The optional browser comparisons run only in tests.
         </p>
+        <details class="help" id="measurement">
+          <summary>How fast is a fresh CLI extraction?</summary>
+          <p>
+            We ran the Extract example four times per build, starting a new Node process each time.
+            Median time through exit fell from 1,113 ms to 464 ms when we stopped loading the renderer
+            for source-only reads. Median sampled peak memory fell from 98.9 to 63.6 MiB.
+          </p>
+          <p>
+            Both builds used bundled WASM on a shared Linux x64 machine with Node 26.8.1. The separate
+            warm layout crawl slowed from 231 to 210 pages/s in those trials. These results compare
+            development commits <code>2424b6d</code> and <code>e562d81</code>. Workload and machine load
+            affect both measurements.
+          </p>
+          <a class="text-link" href="/measurements.json" download
+            >Download the four rounds of data (JSON) ↓</a
+          >
+        </details>
         <details class="help">
           <summary>Choosing a build and fixing setup errors</summary>
           <p>

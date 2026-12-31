@@ -10,6 +10,7 @@ const output = 'edge/build'
 rmSync(output, { recursive: true, force: true })
 mkdirSync(output + '/playground', { recursive: true })
 cpSync('site', output, { recursive: true })
+cpSync('evidence/followup.json', output + '/measurements.json')
 const player = read('build/demo.html')
   .replace(
     '<b>Vein</b>',

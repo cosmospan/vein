@@ -62,7 +62,7 @@ Defaults are ten pages, depth three and links matched by a[href]. Set --pages, -
 
 A single string means one CSS match. A field object accepts selector, all and a limited attr such as href or datetime. The example schemas are in examples/. Missing, ambiguous, incomplete repeated values and field byte limits produce explicit errors. Evidence contains the snapshot ID, selector, requested attribute and matched indices. The top-level source and timestamp apply to all fields. A digest is an identifier, not an archived copy of the page.
 
-Plain extract (without a viewport, capture or waitFor) and crawl skip rendering, use DOM text content and may include hidden content. Scripts are inert. Inputs are UTF-8, up to 4 MiB per document and 2 MiB per text node, 100,000 parsed nodes and depth 80. An extraction has a 256 KiB value budget. Use trusted, authorized targets only. For example, this reads a public index without running JavaScript.
+Plain CLI `extract` (without a viewport, output file or waitFor) and `crawl` skip loading Canvas and the CSS parser. They use DOM text content and may include hidden content. Scripts are inert. Inputs are UTF-8, up to 4 MiB per document and 2 MiB per text node, 100,000 parsed nodes and depth 80. An extraction has a 256 KiB value budget. Use trusted, authorized targets only. For example, this reads a public index without running JavaScript.
 
 ~~~sh
 node cli.mjs extract https://www.w3.org/TR/ --job examples/headings.json
@@ -107,9 +107,9 @@ Vein actions are limited to declarative button popovers. Center-point hit testin
 
 | Layer | Implemented here |
 |---|---|
-| Blood | Layout of a block stack, wrapping row flex and fixed/fractional grid, text wrapping, CPU box paint, tile damage, simple named CSS anchors, hit testing, verification, whitespace normalization, field validation and URL admission |
+| Blood | Layout of a block stack, wrapping row flex, single-line column flex and fixed/fractional grid, text wrapping, CPU box paint, tile damage, simple named CSS anchors, hit testing, verification, whitespace normalization, field validation and URL admission |
 | Node host | CLI, MCP, network and file I/O, HTML parsing through parse5 and LinkeDOM, CSS parsing through css-tree, reduced cascade, text measurement and glyphs through Canvas, evidence, checkpoint orchestration |
-| Web demo | The same Blood exports compiled to WASM, with the browser supplying parsing and canvas APIs. A fixed example and four viewport widths are available. |
+| Web demo | The same Blood exports compiled to WASM, with the browser supplying parsing and canvas APIs. The package directory example has four viewport widths and two toolbar layouts. |
 
 Vein always uses its own renderer. The comparison suite opens local fixtures independently in Chromium and Firefox.
 
@@ -117,14 +117,15 @@ Vein always uses its own renderer. The comparison suite opens local fixtures ind
 
 - Inline styles and style blocks support a subset of selectors, specificity, `!important`, `:root`, inherited case-sensitive custom properties and nested `var()` fallbacks. Media conditions cover screen/all, min/max/exact width or height (px, em, rem), orientation, conjunctions and comma lists.
 - Block flow uses integer CSS pixels, positive sibling margin collapse, padding, horizontal auto margins, content/border boxes and min/max constraints. Lengths include px, em, rem, viewport units, horizontal percentages through 100% and simple `calc(50% - 1rem)` widths. Rectangular `overflow:hidden` and `clip` apply to painting and hit tests.
-- Row flex supports shorthand, grow, scaled shrink, basis, wrapping, gaps, auto margins and alignment within and across lines. Grid uses row-major placement, implicit rows and up to 128 columns of px or fractional tracks, a whole-list numeric `repeat` and `minmax(0,1fr)`. Item justification and row alignment support common keywords.
-- Intrinsic sizes, inline flow, typography, stacking and rounded clipping are approximate. No column/reverse flex, grid spans, explicit grid rows, percentage heights, scrolling, external styles, image rendering, page scripting or event loop. Warnings flag many unsupported features. They are not a conformance check.
+- Flex supports rows and single-line columns, including reversed directions. Use `flex`, `flex-flow`, grow, scaled shrink, gaps, auto margins and alignment. Rows support `wrap` and `wrap-reverse`. Column wrapping and nonzero percentage column bases produce warnings.
+- Grid places items in row-major order. Each axis accepts up to 128 explicit tracks, including fixed lengths, mixed numeric `repeat()` lists and `minmax(0,1fr)`. Fractional rows require a definite height. Extra rows size to content. Common alignment keywords and `place-items` and `place-self` are supported.
+- Intrinsic sizes, nested alignment after stretching, inline flow, typography, stacking and rounded clipping are approximate. Grid spans, percentage heights, scrolling, external styles, image rendering, page scripting and an event loop remain unsupported. Warnings flag many unsupported features but cannot establish conformance.
 
 Rendering caps scenes at 4,096 visited nodes and 65,536 words. The Blood ABI validates nesting, word ranges and track offsets, limits flex redistribution to 64 passes and rejects excessive paint work. Layout uses integer boxes and 1/64 px text advances. See [the layout implementation](src/layout.blood) and [record encoder](lib/geometry.mjs).
 
 ### Build and test
 
-For the native library use Blood 0.0.27, Clang 16+ and wasm-ld. The [Linux workflow](.github/workflows/development.yml) pins the archive checksum and sets `BLOOD_CPU=generic`. With a production install, `npm run build:core` builds both Blood targets. For the offline playground only, use a full install and `npm run playground`, then open `build/demo.html` locally. The mobile option applies an extra media rule visible in the source panel.
+For the native library use Blood 0.0.27, Clang 16+ and wasm-ld. The [Linux workflow](.github/workflows/development.yml) pins the archive checksum and sets `BLOOD_CPU=generic`. With a production install, `npm run build:core` builds both Blood targets. For the offline playground only, use a full install and `npm run playground`, then open `build/demo.html` locally. Choose 390 px to apply the mobile media rule. Open Categories and check **Stack toolbar** to change to column flex. The top-left coordinates should move while the menu keeps its 8 px gap. **Copy HTML** includes the active CSS.
 
 ~~~sh
 npm ci --ignore-scripts --no-audit --no-fund
