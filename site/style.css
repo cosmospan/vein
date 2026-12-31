@@ -351,12 +351,12 @@ p a:hover,
 }
 .art:before {
   inset: -5%;
-  background: radial-gradient(#b8b8c3 0.8px, transparent 1px) center / 18px 18px;
+  background: radial-gradient(#dadbe2 0.8px, transparent 1px) center / 18px 18px;
   mask-image: radial-gradient(ellipse, #000 5%, #0009 54%, transparent 75%);
 }
 .art:after {
-  inset: 90% 16% 0;
-  background: radial-gradient(ellipse, #410b1917, transparent 69%);
+  inset: 94% 18% -2%;
+  background: radial-gradient(ellipse, #610b1910, transparent 69%);
   filter: blur(6px);
 }
 #flow {
