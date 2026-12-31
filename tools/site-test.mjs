@@ -44,13 +44,28 @@ try {
       })
       await p.goto(base + '/', { waitUntil: 'load' })
       await p.evaluate(() => document.fonts.ready)
-      assert.match(await p.locator('h1').innerText(), /agents & humans/)
+      assert.match(await p.locator('h1').innerText(), /HTML in\.\s*Evidence out\./)
+      assert.equal(await p.getAttribute('.intro .blood-link', 'href'), 'https://blood-lang.org/')
+      const source = await p.textContent('#blood-source code')
+      assert.match(source, /pub fn verify/)
+      assert.ok(readFileSync('src/agent.blood', 'utf8').includes(source))
       const version = await p.evaluate(() => fetch('/version.json').then((r) => r.json()))
       assert.equal(version.version, readFileSync('VERSION', 'utf8').trim())
       assert.equal(await p.locator('#motion').getAttribute('aria-label'), 'Play animation')
-      const frame = () => p.locator('#flow').evaluate((c) => c.toDataURL().slice(0, 25000))
+      const frame = () =>
+        p.locator('#flow').evaluate((c) => {
+          const data = c.getContext('2d').getImageData(0, 0, c.width, c.height).data
+          let sum = 0
+          for (let i = 0; i < data.length; i += 68) sum += data[i]
+          return sum
+        })
       const a = await frame()
       await p.waitForTimeout(180)
+      assert.equal(a, await frame())
+      await p.click('#stack-view')
+      assert.equal(await p.getAttribute('#stack-view', 'aria-pressed'), 'true')
+      assert.notEqual(a, await frame())
+      await p.click('#stack-view')
       assert.equal(a, await frame())
       await p.click('#motion')
       await p.waitForTimeout(290)
@@ -58,6 +73,31 @@ try {
       await p.click('#motion')
       for (const width of [320, 390, 768, 835, 1024, 1440]) {
         await p.setViewportSize({ width, height: 920 })
+        if (width === 390) {
+          await p.click('#nav-toggle')
+          assert.equal(await p.isVisible('#nav'), true)
+          await p.keyboard.press('Escape')
+          assert.equal(await p.isVisible('#nav'), false)
+          await p.click('#nav-toggle')
+          await p.click('#nav a[href="#engine"]')
+          assert.equal(await p.isVisible('#nav'), false)
+          await p.click('#open-menu')
+          assert.equal(await p.textContent('#state'), 'Verified')
+          assert.equal(await p.textContent('#distance'), '8 px')
+          await p.locator('#gap').press('ArrowRight')
+          assert.equal(await p.textContent('#distance'), '9 px')
+          assert.equal(await p.textContent('#state'), 'Rejected')
+          await p.locator('#gap').press('ArrowLeft')
+          assert.equal(await p.textContent('#state'), 'Verified')
+          await p.click('#reset')
+          assert.equal(await p.textContent('#state'), 'Ready')
+        }
+        assert.ok(
+          await p
+            .locator('h1')
+            .evaluate((el) => el.offsetHeight < 2.1 * parseFloat(getComputedStyle(el).lineHeight)),
+          'headline overflow ' + width,
+        )
         assert.ok(
           await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
           'overflow ' + width,
@@ -70,6 +110,12 @@ try {
           ),
         )
       }
+      const preview = p.locator('#preview canvas')
+      const size = await preview.boundingBox()
+      await preview.click({ position: { x: (size.width * 1082) / 1280, y: (size.height * 194) / 800 } })
+      assert.equal(await p.textContent('#position'), '896, 224')
+      await p.click('[data-jump="extract"]')
+      assert.match(await p.textContent('#output'), /Viewport/)
       for (const [mode, key] of [
         ['crawl', 'duplicate'],
         ['extract', 'Viewport'],
@@ -87,6 +133,7 @@ try {
       await p.click('.actions a[href="#docs"]')
       await p.waitForURL('**/#docs')
       for (const [guide, part] of [
+        ['native', 'VEIN_BACKEND=native'],
         ['node', 'index.mjs'],
         ['mcp', 'cli.mjs mcp'],
         ['release', 'build:core'],

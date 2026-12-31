@@ -47,7 +47,12 @@ for (const b of document.querySelectorAll('.copy')) {
       getSelection().addRange(range)
       b.textContent = 'Selected'
     }
-    setTimeout(() => (b.textContent = 'Copy'), 1800)
+    b.dataset.done = 'true'
+    clearTimeout(b.timer)
+    b.timer = setTimeout(() => {
+      b.textContent = 'Copy'
+      delete b.dataset.done
+    }, 1800)
   }
 }
 
@@ -55,6 +60,11 @@ const install = document.querySelector('#install .command')
 const guide = document.querySelector('#guide')
 const guides = {
   shell: ['Shell', install.textContent, guide.textContent],
+  native: [
+    'Shell · Blood 0.0.27',
+    'blood --version\nnpm run build:core\nVEIN_BACKEND=native node cli.mjs doctor',
+    'After Install, add Blood 0.0.27, Clang 16+ and wasm-ld to your PATH. Build both targets and confirm doctor reports native. Set VEIN_BACKEND=wasm to use the bundled module.',
+  ],
   node: [
     'Shell · Node ESM',
     `node --input-type=module <<'JS'
@@ -90,3 +100,45 @@ for (const button of choices)
     install.textContent = command
     guide.textContent = hint
   }
+
+const toggle = document.querySelector('#nav-toggle')
+const nav = document.querySelector('#nav')
+function menu(open) {
+  nav.classList.toggle('open', open)
+  toggle.setAttribute('aria-expanded', String(open))
+}
+toggle.onclick = () => menu(!nav.classList.contains('open'))
+document.addEventListener('click', (e) => {
+  if (!toggle.contains(e.target)) menu(false)
+})
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && nav.classList.contains('open')) {
+    menu(false)
+    toggle.focus()
+  }
+})
+for (const link of document.querySelectorAll('[data-jump]')) {
+  link.onclick = () => document.querySelector('[data-example="' + link.dataset.jump + '"]').click()
+}
+function near(selector, margin, fn) {
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      if (entry.isIntersecting) {
+        observer.disconnect()
+        fn(entry.target)
+      }
+    },
+    { rootMargin: margin },
+  )
+  observer.observe(document.querySelector(selector))
+}
+near('#engine', '340px', () => {
+  const script = document.createElement('script')
+  script.src = '/inspect.js'
+  script.onerror = () => {
+    document.querySelector('#state').textContent = 'Engine unavailable'
+  }
+  document.head.append(script)
+})
+document.querySelector('.charts').classList.add('pending')
+near('.charts', '0px', (el) => el.classList.remove('pending'))

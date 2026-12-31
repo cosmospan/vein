@@ -1,194 +1,325 @@
+// Orthographic engine layers. Each plate is drawn once at display resolution.
+// The animation only composites the cached plates and draws the signal paths.
 ;(() => {
-  const c = document.querySelector('#flow'),
-    ctx = c.getContext('2d'),
-    button = document.querySelector('#motion')
+  const canvas = document.getElementById('flow')
+  const g = canvas.getContext('2d')
+  const motion = document.getElementById('motion')
+  const stack = document.getElementById('stack-view')
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
-  let seed = 414
+  const ink = '#ff3247'
+  const W = 398,
+    H = 258
+  let seed = 147
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-  const sin = Math.sin,
-    cos = Math.cos
-  const points = []
-  // Branches follow cubic centerlines. Helical samples wrap the vessel and
-  // carry the pulse out toward the tips. All coordinates are in artwork units.
-  function vessel(path, radius, rows, steps, turns, phase, kind = 0) {
-    const [x0, y0, x1, y1, x2, y2, x3, y3] = path
-    for (let i = 0; i < rows; i++) {
-      const a = (i / rows) * 6.283,
-        offset = random(),
-        loose = random() < 0.14 ? 1 + random() * 0.66 : 1
-      for (let j = 0; j < steps; j++) {
-        const t = (j + offset) / steps,
-          u = 1 - t
-        const x = u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3
-        const y = u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3
-        const dx = u * u * (x1 - x0) + 2 * t * u * (x2 - x1) + t * t * (x3 - x2),
-          dy = u * u * (y1 - y0) + 2 * t * u * (y2 - y1) + t * t * (y3 - y2)
-        const len = Math.hypot(dx, dy) || 1
-        const angle = a + phase + t * turns + sin(t * 6 + phase) * 0.8
-        const wide =
-          radius *
-          (kind
-            ? (0.84 * u + 0.16) * Math.pow(u, 0.35)
-            : (0.14 + 0.97 * Math.pow(sin(t * Math.PI), 0.63)) * (0.85 + 0.17 * cos(t * 7 + phase)))
-        const r = wide * loose * (0.88 + 0.18 * sin(a * 3 + t * 8))
-        const along = r * 0.24 * cos(angle)
-        const s = r * sin(angle)
-        const px = x + (-dy * s + dx * along) / len,
-          py = y + (dx * s + dy * along) / len
-        const z = 0.5 + 0.5 * cos(angle)
-        const fade = kind ? Math.min(1, t * 10 + 0.14, u * 4) : Math.min(1, u * 9, t * 10 + 0.2)
-        const size =
-          (kind ? 0.68 : 1) * (0.83 + z * 0.9) * (0.86 + random() * 0.25) * (0.65 + fade * 0.35)
-        points.push([
-          px,
-          py,
-          size,
-          Math.min(1, ((0.29 + z * 0.72) * fade) / loose),
-          t,
-          phase,
-          z,
-          (random() - 0.5) * 2,
-        ])
-      }
+  const line = (c, color, width, ...points) => {
+    c.strokeStyle = color
+    c.lineWidth = width
+    c.beginPath()
+    for (const [x, y] of points) c.lineTo(x, y)
+    c.stroke()
+  }
+  function rect(c, x, y, w, h, r, fill, stroke, weight = 1) {
+    c.beginPath()
+    c.roundRect(x, y, w, h, r)
+    if (fill) {
+      c.fillStyle = fill
+      c.fill()
+    }
+    if (stroke) {
+      c.lineWidth = weight
+      c.strokeStyle = stroke
+      c.stroke()
     }
   }
-  // Two main arms with smaller, branching bundles of capillaries.
-  vessel([349, 536, 284, 399, 279, 207, 112, 100], 54, 44, 103, 4.9, 0.7)
-  vessel([349, 536, 451, 446, 390, 206, 648, 62], 67, 52, 125, -5.4, 2.3)
-  vessel([438, 330, 486, 237, 584, 331, 718, 181], 30, 22, 82, 2.8, 2.7, 1)
-  vessel([526, 284, 601, 260, 665, 322, 749, 268], 16, 13, 60, 3.7, 3, 1)
-  vessel([491, 239, 584, 149, 625, 233, 711, 124], 17, 16, 58, 2, 2.5, 1)
-  vessel([285, 366, 241, 269, 108, 337, 94, 206], 23, 17, 72, -4, 0.9, 1)
-  vessel([226, 267, 208, 187, 242, 112, 151, 44], 19, 14, 62, 3, 1, 1)
-  vessel([383, 453, 408, 365, 553, 434, 601, 342], 17, 12, 59, 4, 1, 1)
-  vessel([317, 463, 268, 386, 180, 436, 136, 365], 13, 10, 52, 2, 2, 1)
-  for (let i = 0; i < 1050; i++) {
-    const p = points[Math.floor(random() * 12000)],
-      a = random() * 6.283,
-      r = 16 + random() * 90
-    points.push([
-      p[0] + r * cos(a),
-      p[1] + r * sin(a),
-      0.5 + random() * 0.97,
-      0.07 + random() * 0.33,
-      p[4],
-      p[5],
-      random(),
-      random(),
-    ])
+  function disk(c, x, y, r, color) {
+    c.beginPath()
+    c.arc(x, y, r, 0, Math.PI * 2)
+    c.fillStyle = color
+    c.fill()
   }
-  const inks = ['#ff7f87', '#fa4758', '#ed1d43', '#d20b38', '#b20b33', '#89052c', '#660422']
-  const batches = Array.from({ length: inks.length * 12 }, () => [])
-  let scale,
-    ox,
-    oy,
-    w,
-    h,
-    dpr,
-    mouse = null,
-    paused = reduce.matches,
-    time = 0,
-    prev = 0,
-    raf = 0,
-    visible = true
-  function draw() {
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    ctx.clearRect(0, 0, w, h)
-    ctx.translate(ox, oy)
-    ctx.scale(scale, scale)
-    const wave = ((time * 0.27) % 1.46) - 0.22
-    for (const p of points) {
-      let [x, y, r, alpha, t, phase, z, noise] = p
-      const pulse = Math.max(0, 1 - Math.abs(wave - t) / 0.112)
-      const envelope = sin(t * 3.14)
-      const bend = sin(t * 7 + phase + time * 1.26) * envelope
-      x += bend * (8 + z * 5) + noise * 0.36
-      y += envelope * cos(t * 5 + time * 0.98 + phase) * 6
-      if (mouse) {
-        const dx = x - mouse.x,
-          dy = y - mouse.y,
-          dist = dx * dx + dy * dy
-        if (dist < 18000) {
-          const weight = (1 - dist / 18000) ** 3
-          x += dx * weight * 0.57
-          y += dy * weight * 0.57
-          r *= 1 + 0.51 * weight
+  function fade(c, colors, x = 0, y = 0, u = W, v = H) {
+    const f = c.createLinearGradient(x, y, u, v)
+    colors.forEach((s, i) => f.addColorStop(i / (colors.length - 1), s))
+    return f
+  }
+  function landscape(c) {
+    // Fine engraved contours, with each nearer ridge occluding the next.
+    c.save()
+    rect(c, 16, 39, 366, 135, 4, fade(c, ['#410313', '#f81337', '#ff7272'], 0, 38, 0, 142))
+    c.clip()
+    for (let i = 0; i < 8500; i++) {
+      c.fillStyle = random() < 0.5 ? '#ffbfc126' : '#07080c20'
+      c.fillRect(16 + random() * 366, 39 + random() * 135, 0.9, 0.85)
+    }
+    for (let i = 0; i < 160; i++)
+      disk(c, 16 + random() * 366, 39 + random() * 56, random() * 0.67, '#ffd2d980')
+    c.shadowColor = '#ff4865'
+    c.shadowBlur = 35
+    disk(c, 261, 89, 29, '#fff6eb')
+    c.shadowBlur = 0
+    function ridge(x, t) {
+      const wave = (f) => Math.sin(x * f + t * 0.6)
+      const peak = (o, s) => Math.exp(-(((x - o) / s) ** 2))
+      return (
+        111 +
+        t * 12 -
+        peak(105 + t * 8, 47) * 47 -
+        peak(42, 16) * 17 -
+        peak(352 - t * 4, 57) * 26 +
+        wave(0.048) * 5 +
+        wave(0.132) * 3 +
+        wave(0.31) * 1.4 +
+        wave(0.65) * 0.65
+      )
+    }
+    for (let k = 0; k < 6; k++) {
+      const path = new Path2D()
+      path.moveTo(14, 181)
+      for (let x = 14; x <= 384; x += 0.75) path.lineTo(x, ridge(x, k))
+      path.lineTo(384, 181)
+      c.fillStyle = ['#df1938', '#b00026', '#86061d', '#590119', '#360713', '#17070a'][k]
+      c.fill(path)
+      c.save()
+      c.clip(path)
+      for (let j = 0; j < 39; j++) {
+        c.beginPath()
+        for (let x = 14; x <= 384; x += 2) {
+          const h = ridge(x, k + j * 0.036) + j * 1.54
+          c.lineTo(x, h)
+        }
+        c.strokeStyle = k % 2 ? '#ff6474a6' : '#ff3850ad'
+        c.lineWidth = 0.45
+        c.stroke()
+      }
+      c.restore()
+    }
+    c.restore()
+  }
+  function plate(index) {
+    const layer = document.createElement('canvas')
+    layer.width = (W + 4) * 3
+    layer.height = (H + 4) * 3
+    const c = layer.getContext('2d')
+    c.scale(3, 3)
+    c.translate(2, 2)
+    const top = index === 0
+    const wire = index === 1
+    const face = top
+      ? ['#424449', '#202225', '#2b2c2f']
+      : wire
+        ? ['#641224f0', '#390817ee', '#78081be8']
+        : ['#1b1e22', '#131519', '#242428']
+    rect(
+      c,
+      0,
+      0,
+      W,
+      H,
+      11,
+      fade(c, face),
+      fade(c, wire ? ['#ff9baa', '#ff0024', '#ff3a50'] : ['#f5f6f8', '#57595e', '#9c9ea3']),
+      1.4,
+    )
+    c.save()
+    rect(c, 1, 1, W - 2, H - 2, 10)
+    c.clip()
+    if (!top) {
+      for (let y = 6; y < H; y += 8)
+        for (let x = 6; x < W; x += 8) disk(c, x, y, 0.56, wire ? '#ff6b776f' : '#9aabbb4a')
+    }
+    if (index === 2) {
+      for (let row = 0; row < 16; row++) {
+        let x = 23 + (row % 5) * 12
+        for (let i = 0; i < 6; i++) {
+          const len = 9 + random() * 49
+          rect(c, x, 14 + row * 15, len, 5, 1, random() > 0.68 ? '#ff3d4d' : '#717880')
+          x += len + 6
+          if (x > 290) break
         }
       }
-      const ink = Math.max(0, Math.min(6, Math.floor(z * 5.9 + noise * 0.7 + 0.35 - pulse * 3)))
-      r *= 1 + 0.5 * pulse
-      const bucket = ink * 12 + Math.min(11, Math.floor(alpha * 12))
-      batches[bucket].push(x, y, r)
-    }
-    for (let i = 0; i < batches.length; i++) {
-      const list = batches[i]
-      if (!list.length) continue
-      ctx.beginPath()
-      ctx.fillStyle = inks[Math.floor(i / 12)]
-      ctx.globalAlpha = ((i % 12) + 0.5) / 12
-      for (let k = 0; k < list.length; k += 3) {
-        const x = list[k],
-          y = list[k + 1],
-          r = list[k + 2]
-        ctx.moveTo(x + r, y)
-        ctx.arc(x, y, r, 0, Math.PI * 2)
+      for (let i = 0; i < 7; i++) rect(c, 335, 22 + i * 30, 37, 18, 2, '#292d31', '#858589')
+    } else {
+      for (let i = 0; i < 3; i++) disk(c, 18 + i * 10, 15, 2.65, i === 0 ? ink : '#b4b5b6')
+      rect(c, 70, 9, 256, 12, 4, wire ? '#ff4d6122' : '#141618', wire ? ink : '#595c60', 0.65)
+      for (let j = 0; j < 3; j++) rect(c, 361, 11 + j * 3, 16, 1, 0, wire ? ink : '#ccc')
+      line(c, wire ? ink : '#6b6c6e', 0.7, [0, 29], [W, 29])
+      if (top) {
+        landscape(c)
+        rect(c, 16, 191, 153, 10, 2, '#e7e5db')
+        rect(c, 16, 211, 216, 5, 1.5, '#969995')
+        rect(c, 16, 223, 181, 5, 1.5, '#737879')
+        rect(c, 287, 193, 95, 37, 5, ink)
+        line(c, '#181916', 2, [320, 211], [346, 211])
+        line(c, '#181916', 2, [338, 203], [346, 211], [338, 219])
+      } else {
+        for (const [x, y, w, h] of [
+          [16, 39, 366, 135],
+          [16, 191, 168, 11],
+          [16, 211, 218, 18],
+          [287, 193, 95, 37],
+        ]) {
+          rect(c, x, y, w, h, 0, '#ff003d14', '#ff556b', 1)
+          for (const u of [x, x + w])
+            for (const v of [y, y + h]) rect(c, u - 2, v - 2, 4, 4, 0, '#ffd7e6')
+        }
+        line(c, ink, 0.7, [16, 39], [382, 174])
+        line(c, ink, 0.7, [16, 174], [382, 39])
+        for (let y = 180; y <= 250; y += 5)
+          line(c, '#ff5467', 0.6, [266, y], [266 + (y % 10 ? 4 : 10), y])
       }
-      ctx.fill()
-      list.length = 0
     }
-    ctx.globalAlpha = 1
+    c.restore()
+    return layer
+  }
+
+  const plates = [0, 1, 2].map(plate)
+  let running = !reduce.matches,
+    visible = true,
+    handle,
+    time = 0,
+    prev = 0,
+    depth = 1,
+    goal = 1
+  let px = 0,
+    py = 0,
+    targetX = 0,
+    targetY = 0
+  function draw() {
+    const d = canvas.width / 740
+    g.setTransform(d, 0, 0, d, 0, 0)
+    g.clearRect(0, 0, 740, 630)
+    const drift = Math.sin(time * 0.0013)
+    const sx = 0.875,
+      sy = 0.433
+    const x = 78 + px,
+      y = 242 + py + drift * 3 + (1 - depth) * 112
+    const gap = 8 + (99 + 5 * drift) * depth
+    const point = (u, v, k) => [x + sx * (u + v), y + sy * (v - u) + gap * k]
+    const grid = (a, b) => line(g, '#b9afa024', 0.7, point(...a, 2), point(...b, 2))
+    g.save()
+    for (let i = -3; i <= 10; i++) {
+      grid([i * 48, -158], [i * 48, 442])
+      grid([-120, i * 48], [545, i * 48])
+    }
+    for (const [a, b] of [
+      [0, 0],
+      [W, 0],
+      [0, H],
+      [W, H],
+      [W * 0.7, H],
+    ]) {
+      const [u, v] = point(a, b, 2)
+      g.setLineDash([2, 5])
+      line(g, '#a7a8aa6e', 1, [u, v + 48], [u, v - 2 * gap - 52])
+      g.setLineDash([])
+      line(g, '#adaead', 1, [u - 4, v + 27], [u + 4, v + 27])
+      line(g, '#adaead', 1, [u, v + 23], [u, v + 31])
+    }
+    for (let i = 2; i >= 0; i--) {
+      const [left, up] = point(0, 0, i)
+      g.save()
+      g.translate(left, up)
+      g.transform(sx, -sy, sx, sy, 0, 0)
+      g.shadowColor = i === 1 ? '#ff002ca0' : '#000000da'
+      g.shadowBlur = (i === 1 ? 24 : 30) * d
+      g.shadowOffsetY = 12 * d
+      rect(g, -5, 5, W, H, 11, i === 1 ? '#ce0323' : '#0b0b0c')
+      g.shadowColor = 'transparent'
+      rect(
+        g,
+        -5,
+        5,
+        W,
+        H,
+        11,
+        fade(g, i === 1 ? ['#ff4b60', '#b70021', '#ff6c72'] : ['#4d5054', '#18191a', '#76787b']),
+        i === 1 ? ink : '#7d7d7e',
+        0.8,
+      )
+      g.drawImage(plates[i], -2, -2, W + 4, H + 4)
+      if (i === 1) {
+        const scan = (time * 0.05 + 88) % (W + 25)
+        if (scan < W - 6) {
+          g.shadowColor = ink
+          g.shadowBlur = 16 * d
+          line(g, '#ffc5d0', 1.5, [scan, 35], [scan, H - 9])
+        }
+      }
+      g.restore()
+      if (i > 0)
+        for (const [a, b] of [
+          [0, 12],
+          [12, H],
+          [125, H],
+          [257, H],
+          [W - 12, H],
+          [W, 145],
+        ]) {
+          const [u, v] = point(a, b, i)
+          g.setLineDash([3, 5])
+          line(g, '#ff456694', 0.9, [u, v], [u, v - gap])
+          g.setLineDash([])
+          disk(g, u, v, 2.1, ink)
+          const step = (time * 0.00042 + a * 0.007 + b * 0.003) % 1
+          disk(g, u, v - step * gap, 1.6, '#ffd3dd')
+        }
+    }
+    g.restore()
+  }
+  function update(t) {
+    handle = 0
+    const dt = Math.min(50, t - prev)
+    prev = t
+    if (running) time += dt
+    depth += (goal - depth) * 0.14
+    px += (targetX - px) * 0.095
+    py += (targetY - py) * 0.095
+    if (Math.abs(goal - depth) < 0.001) depth = goal
+    draw()
+    if (running || depth !== goal) wake()
+  }
+  function wake() {
+    if (!handle && visible && !document.hidden) handle = requestAnimationFrame(update)
+  }
+  function animate(value) {
+    running = value
+    motion.setAttribute('aria-label', value ? 'Pause animation' : 'Play animation')
+    motion.dataset.playing = String(value)
+    wake()
   }
   function resize() {
-    w = c.clientWidth
-    h = c.clientHeight
-    dpr = Math.min(2, devicePixelRatio || 1)
-    c.width = Math.round(w * dpr)
-    c.height = Math.round(h * dpr)
-    scale = Math.min(w / 760, h / 595)
-    ox = (w - scale * 760) / 2
-    oy = (h - scale * 595) / 2
+    const w = Math.round(Math.min(2, Math.max(1.5, window.devicePixelRatio)) * canvas.clientWidth)
+    if (!w) return
+    canvas.width = w
+    canvas.height = Math.round((w * 630) / 740)
     draw()
   }
-  function tick(now) {
-    if (!visible || paused || document.hidden) {
-      raf = 0
-      return
-    }
-    if (now - prev >= 33) {
-      time += Math.min(66, now - prev) * 0.001
-      prev = now
+  canvas.addEventListener('pointermove', (e) => {
+    if (!running || e.pointerType === 'touch') return
+    const r = canvas.getBoundingClientRect()
+    targetX = ((e.clientX - r.left) / r.width - 0.5) * 16
+    targetY = ((e.clientY - r.top) / r.height - 0.5) * 20
+  })
+  canvas.addEventListener('pointerleave', () => {
+    targetX = targetY = 0
+  })
+  stack.onclick = () => {
+    goal = 1 - goal
+    stack.setAttribute('aria-pressed', String(!goal))
+    stack.querySelector('span').textContent = goal ? 'Stack layers' : 'Separate layers'
+    if (reduce.matches || !running) {
+      depth = goal
       draw()
-    }
-    raf = requestAnimationFrame(tick)
+    } else wake()
   }
-  function play() {
-    if (!raf && visible && !paused && !document.hidden) {
-      prev = performance.now()
-      raf = requestAnimationFrame(tick)
-    }
-  }
-  function toggle(stop) {
-    paused = stop
-    mouse = null
-    button.title = paused ? 'Play animation' : 'Pause animation'
-    button.setAttribute('aria-label', button.title)
-    button.innerHTML = paused
-      ? '<svg width="13" height="13" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z" fill="currentColor"/></svg>'
-      : '<svg width="13" height="13" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1v10m6-10v10" stroke="currentColor" stroke-width="2.2"/></svg>'
-    play()
-  }
-  button.onclick = () => toggle(!paused)
-  c.onpointermove = (e) => {
-    if (!paused) mouse = { x: (e.offsetX - ox) / scale, y: (e.offsetY - oy) / scale }
-  }
-  c.onpointerleave = () => (mouse = null)
-  reduce.onchange = () => toggle(reduce.matches)
-  new ResizeObserver(resize).observe(c)
+  motion.onclick = () => animate(!running)
+  reduce.onchange = () => animate(!reduce.matches)
+  new ResizeObserver(resize).observe(canvas)
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting
-    play()
-  }).observe(c)
-  document.addEventListener('visibilitychange', play)
+    wake()
+  }).observe(canvas)
+  document.addEventListener('visibilitychange', wake)
   resize()
-  toggle(paused)
+  animate(running)
 })()

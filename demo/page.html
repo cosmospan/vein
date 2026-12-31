@@ -3,27 +3,27 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vein · Engine preview</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#fbfaf9;color:#1d2027;font:15px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#101112;color:#f8f7f2;accent-color:#dc0d2d;font:15px/1.5 system-ui,sans-serif}
 main{max-width:1380px;margin:auto;padding:0 4% 48px}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header{padding:24px 0 19px;border-bottom:1px solid #e5e3e2}
-header b{color:#9e1b3d;font-size:25px;letter-spacing:-1px}
-small{font:600 11px ui-monospace,monospace;letter-spacing:1px;color:#676269;text-transform:uppercase}
+header{padding:24px 0 19px;border-bottom:1px solid #333438}
+header b{color:#f8f7f2;font-size:27px;letter-spacing:-1px;display:flex;gap:8px;align-items:center}header svg{width:30px;height:34px}header small a{color:#ff5669;text-underline-offset:4px}
+small{font:600 11px ui-monospace,monospace;letter-spacing:1px;color:#bbbbbe;text-transform:uppercase}
 h1{font-size:clamp(31px,3.6vw,48px);letter-spacing:-.038em;margin:26px 0 4px;line-height:1.2}
-h2{font-size:18px;margin:0 0 7px}p{color:#565b65;margin:8px 0 18px;max-width:75ch}
-nav{justify-content:flex-start;gap:7px;margin:8px 0 18px}button,select{border:1px solid #d3d4d9;border-radius:8px;padding:9px 12px;background:white;color:#2c3038;font:550 14px system-ui;cursor:pointer}
-button:hover{background:#efedec}button#toggle{background:#991e41;border-color:#991e41;color:white}
+h2{font-size:18px;margin:0 0 7px}p{color:#c0c1c5;margin:8px 0 18px;max-width:75ch}
+nav{justify-content:flex-start;gap:7px;margin:8px 0 18px}button,select{border:1px solid #49494c;border-radius:8px;padding:9px 12px;background:#1c1d1f;color:#f6f6f5;font:550 14px system-ui;cursor:pointer}
+button:hover,select:hover{background:#343436}button#toggle{background:#dc0d2d;border-color:#dc0d2d;color:white}button#toggle:hover{background:#c50b26}label{cursor:pointer}button:active{transform:scale(.98)}
 article{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:18px;align-items:start}
-#frame,aside{background:white;border:1px solid #e3e1e0;border-radius:14px;overflow:hidden}
+#frame,aside{background:#1b1c1e;border:1px solid #38383c;border-radius:14px;overflow:hidden}
 #frame{box-shadow:0 4px 18px #24141207}
 canvas{display:block;width:100%;max-width:100%;height:auto;margin:auto}#frame:has(canvas[width="390"]){background:#f0eeee}canvas[width="390"]{max-width:390px}#copy{margin-top:12px}#frame,aside{min-width:0}
 aside{padding:19px;font-size:14px}
-#result{font-weight:650;color:#225f43;background:#e7f5ec;padding:9px 11px;border-radius:7px}
-dl{margin:12px 0 25px}dl div,#values div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eee}
-dt{color:#656774}dd{margin:0}dd,#values span{font:12px ui-monospace,monospace}aside p{font-size:13px}
-details{margin-top:20px}summary{cursor:pointer;color:#464754;font-weight:600}pre{max-height:410px;overflow:auto;font-size:13px;background:#1a202b;color:#eff6ff;padding:20px;border-radius:12px}
+#result{font-weight:650;color:#96efbf;background:#19362b;padding:9px 11px;border-radius:7px}
+dl{margin:12px 0 25px}dl div,#values div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #39393b}
+dt{color:#b8b9bf}#result[data-status="Rejected"]{color:#ff9fac;background:#510c1b}dd{margin:0}dd,#values span{font:12px ui-monospace,monospace}aside p{font-size:13px}
+details{margin-top:20px}summary{cursor:pointer;color:#ebebeb;font-weight:600}pre{max-height:410px;overflow:auto;font-size:13px;background:#1b1c1e;color:#eff6ff;padding:20px;border-radius:12px}
 @media(max-width:880px){article{grid-template-columns:1fr}main{padding:0 3% 30px}}
 </style></head><body>
-<main><header><b>Vein</b><small>0.2 development · Blood / WebAssembly</small></header>
+<main><header><b class="brand"><!-- mark -->Vein</b><small>0.2 development · <a href="https://blood-lang.org/">Blood</a> / WebAssembly</small></header>
 <h1>Inspect a rendered page</h1>
 <p>Open Categories in the rendered page to test the menu position. Feature the first card to span three columns, then choose 390 px to see the grid collapse. Stack the toolbar to move the menu anchor.</p>
 <nav><button id="toggle">Open Categories</button><label><select id="width" aria-label="Page width"><option value="1280">1280 × 800</option><option value="1024">1024 × 800</option><option value="900">900 × 800</option><option value="390">390 × 800</option></select></label>
@@ -35,5 +35,5 @@ details{margin-top:20px}summary{cursor:pointer;color:#464754;font-weight:600}pre
 <dl><div><dt>Button origin</dt><dd id="button"></dd></div><div><dt>Menu origin</dt><dd id="menu"></dd></div><div><dt>Grid</dt><dd id="columns"></dd></div><div><dt>First card width</dt><dd id="card"></dd></div><div><dt>Frame</dt><dd id="number"></dd></div></dl>
 <h2>Extracted packages</h2><div id="values"></div><p>Source selectors <code>article h2</code> and <code>.version</code> in the sample HTML.</p><p id="warnings"></p></aside></article>
 <details><summary>View the source page</summary><button id="copy">Copy HTML</button><pre id="source"></pre></details>
-<p>This offline demo runs Blood layout, box painting, hit testing and field checks in WebAssembly. The host provides HTML and CSS parsing, fonts and the canvas. The regression button tests the recorded top-left menu position against the current anchor.</p>
+<p>This offline demo runs <a href="https://blood-lang.org/" style="color:#ff6574">Blood</a> layout, box painting, hit testing and field checks in WebAssembly. The host provides HTML and CSS parsing, fonts and the canvas. The regression button tests the recorded top-left menu position against the current anchor.</p>
 </main><script>__SCRIPT__</script></body></html>

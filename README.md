@@ -1,10 +1,10 @@
-[![Vein — A browser engine for agents and humans](site/cover.png)](https://vein.cosmospan.com/)
+[![Vein — A headless browser engine built with Blood](site/cover.png)](https://vein.cosmospan.com/)
 
 # Vein 0.2 · development
 
 [Current test report](TESTS.md) · [Benchmark method and data](BENCHMARKS.md) · [Published alpha v0.1.0-alpha.2](https://github.com/cosmospan/vein/releases/tag/v0.1.0-alpha.2)
 
-Vein reads static HTML, computes boxes, verifies declarative popovers and returns structured data with evidence. Blood handles layout, box painting, hit testing and validation. Node supplies parsing, text measurement, glyphs and networking. Page JavaScript stays inert.
+Vein reads static HTML, computes boxes, verifies declarative popovers and returns structured data with evidence. The engine core is written in [Blood](https://blood-lang.org/). It handles [layout](src/layout.blood), [box painting](src/paint.blood), [hit testing and verification](src/agent.blood). Node supplies parsing, text measurement, glyphs and networking. Page JavaScript stays inert.
 
 These instructions target **this unreleased checkout**. The published alpha and [public site](https://vein.cosmospan.com/) have their own instructions. The npm package is private.
 
@@ -126,7 +126,7 @@ Rendering caps scenes at 4,096 visited nodes and 65,536 words. The Blood ABI val
 
 ### Build and test
 
-For the native library use Blood 0.0.27, Clang 16+ and wasm-ld. The [Linux workflow](.github/workflows/development.yml) pins the archive checksum and sets `BLOOD_CPU=generic`. With a production install, `npm run build:core` builds both Blood targets. For the offline playground only, use a full install and `npm run playground`, then open `build/demo.html` locally. At 900 px, check **Feature first card** to change from two columns to three. The first card should expand from 441 px to 900 px. Choose 390 px to switch to a single 358 px column. Open Categories and check **Stack toolbar** to change to column flex. The top-left coordinates should move while the menu keeps its 8 px gap. **Copy HTML** includes the active CSS.
+For the native library use [Blood 0.0.27](https://github.com/anomalyco/blood/releases/tag/v0.0.27), Clang 16+ and wasm-ld. The [Linux workflow](.github/workflows/development.yml) pins the archive checksum and sets `BLOOD_CPU=generic`. With a production install, `npm run build:core` builds both Blood targets. For the offline playground only, use a full install and `npm run playground`, then open `build/demo.html` locally. At 900 px, check **Feature first card** to change from two columns to three. The first card should expand from 441 px to 900 px. Choose 390 px to switch to a single 358 px column. Open Categories and check **Stack toolbar** to change to column flex. The top-left coordinates should move while the menu keeps its 8 px gap. **Copy HTML** includes the active CSS.
 
 ~~~sh
 npm ci --ignore-scripts --no-audit --no-fund

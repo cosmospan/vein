@@ -10,11 +10,25 @@ const output = 'edge/build'
 rmSync(output, { recursive: true, force: true })
 mkdirSync(output + '/playground', { recursive: true })
 cpSync('site', output, { recursive: true })
+// Show the exact function compiled into the live demo.
+const verify = read('src/agent.blood').match(/@export\("vein_verify"\)[\s\S]*?^}/m)?.[0]
+if (!verify) throw Error('Missing Blood verification example')
+const highlighted = verify
+  .replaceAll('&', '&amp;')
+  .replaceAll('<', '&lt;')
+  .replaceAll('>', '&gt;')
+  .replace(/@export|\b(?:pub|fn|if|return|let|mut|for|in)\b/g, '<b>$&</b>')
+  .replace(/\bi32\b|"vein_verify"/g, '<span>$&</span>')
+writeFileSync(
+  output + '/index.html',
+  read('site/index.html').replace('<!-- verify -->', () => highlighted),
+)
+cpSync('build/inspect.js', output + '/inspect.js')
 cpSync('evidence/followup.json', output + '/measurements.json')
 const player = read('build/demo.html')
   .replace(
-    '<b>Vein</b>',
-    '<a href="/" style="text-decoration:none" aria-label="Back to Vein"><b>← Vein</b></a>',
+    /<b class="brand">[\s\S]*?<\/b>/,
+    '<a href="/" style="text-decoration:none" aria-label="Back to Vein">$&</a>',
   )
   .replace('<title>', '<link rel="icon" href="/mark.svg"><title>')
   .replace('This offline demo', 'This demo')

@@ -61,6 +61,7 @@ article + article { grid-column: auto; background: white }
       : verify(new Int32Array(box), new Int32Array(menu), 8, 1, 1) === 1
         ? 'Verified · 8 px below'
         : 'Unexpected position'
+    $('result').dataset.status = menu ? 'Checked' : 'Ready'
     frame.canvas.onclick = (ev) => {
       const rect = frame.canvas.getBoundingClientRect()
       const x = ((ev.clientX - rect.left) * frame.canvas.width) / rect.width,
@@ -82,6 +83,7 @@ article + article { grid-column: auto; background: white }
   $('toggle').onclick = toggle
   $('width').onchange = draw
   $('regression').onclick = () => {
+    $('result').dataset.status = 'Rejected'
     const mismatch = verify(Int32Array.from(getBox(control)), new Int32Array([0, 0, 264, 146]), 8, 1, 1)
     $('result').textContent = mismatch === 0 ? 'Rejected · menu at (0, 0)' : 'Unexpected result'
   }
