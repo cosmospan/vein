@@ -20,7 +20,7 @@ const bundle = (entry) =>
         name: 'demo-host',
         setup(plugin) {
           plugin.onResolve({ filter: /^\.\/core\.mjs$/ }, () => ({ path: resolve('demo/wasm.mjs') }))
-          plugin.onResolve({ filter: /^@napi-rs\/canvas$/ }, () => ({
+          plugin.onResolve({ filter: /^\.\/canvas\.mjs$/ }, () => ({
             path: resolve('demo/canvas.mjs'),
           }))
         },

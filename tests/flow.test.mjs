@@ -119,3 +119,66 @@ test('frame resources ignore inert templates and rescan the current DOM', () => 
   assert.equal(rect(s, 'main')[2], 70)
   assert.deepEqual(s.frame.warnings, ['scripts inert in vein', 'external styles and media not rendered'])
 })
+
+test('fixed text wraps and clips exactly like measured text even after DOM edits', () => {
+  for (const align of ['left', 'center', 'right']) {
+    const page = (width) =>
+      new Session(
+        `<style>body{width:100px;margin:0}
+      div{height:68px;width:${width};box-sizing:border-box;overflow:hidden;padding:4px;
+      font-size:14px;line-height:18px;text-decoration:underline;text-align:${align};color:blue}</style>
+      <div>Alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu</div>`,
+        'about:blank',
+        120,
+        96,
+      )
+    const deferred = page('100px')
+    const eager = page('100%')
+    assert.deepEqual(rect(deferred, 'div'), [0, 0, 100, 68])
+    assert.deepEqual(rect(deferred, 'div'), rect(eager, 'div'))
+    assert.equal(deferred.frame.rasterized, false)
+    deferred.doc.querySelector('div').textContent = 'Changed'
+    deferred.doc.querySelector('style').remove()
+    const png = deferred.frame.png()
+    assert.deepEqual(png, eager.frame.png())
+    assert.deepEqual(deferred.frame.png(), png)
+    assert.ok(
+      deferred.frame.canvas
+        .getContext('2d')
+        .getImageData(0, 0, 100, 68)
+        .data.some((v) => v !== 255),
+    )
+  }
+})
+
+test('percentage minimum can widen fixed text beyond one absolute length', () => {
+  const s = new Session(
+    '<section style="display:grid;grid-template-columns:10000px 10000px"><b style="grid-column:span 2;width:40px;height:30px;min-width:100%">Label</b></section>',
+    'about:blank',
+    120,
+    96,
+  )
+  assert.equal(rect(s, 'b')[2], 20000)
+  assert.doesNotThrow(() => s.frame.png())
+})
+
+test('PNG reuse never aliases an exposed canvas or a saved frame', () => {
+  const frame = (color) =>
+    new Session(`<body style="margin:0;background:${color}">`, 'about:blank', 64, 48).frame
+  const red = frame('red')
+  const saved = red.png()
+  const blue = frame('blue')
+  const expected = blue.png()
+  assert.notDeepEqual(saved, expected)
+  assert.deepEqual(red.png(), saved)
+  const exposed = red.canvas
+  exposed.getContext('2d').fillRect(0, 0, 32, 32)
+  const edited = red.png()
+  assert.notDeepEqual(edited, saved)
+  assert.deepEqual(blue.png(), expected)
+  assert.deepEqual(frame('red').png(), saved)
+  assert.deepEqual(red.png(), edited)
+  assert.equal(red.canvas, exposed)
+  assert.notEqual(blue.canvas, exposed)
+  assert.deepEqual(blue.png(), expected)
+})

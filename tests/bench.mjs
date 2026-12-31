@@ -9,6 +9,9 @@ import { resolve } from 'node:path'
 const env = process.env
 const engines = (env.BENCH_ENGINES || 'vein').split(',')
 const pages = Number(env.BENCH_PAGES || 997)
+const fixture = env.BENCH_FIXTURE || 'fixed'
+if (!['fixed', 'flow'].includes(fixture)) throw Error('Invalid fixture')
+const sizing = fixture === 'flow' ? 'line-height:32px' : 'height:32px'
 const runs = Number(env.BENCH_RUNS || 3)
 if (![pages, runs].every(Number.isSafeInteger) || pages < 1 || pages > 997 || runs < 1 || runs > 20)
   throw Error('Invalid pages or runs')
@@ -65,6 +68,7 @@ const report = {
   },
   revision: revision(),
   pages,
+  fixture,
   runs,
   engines,
   unsupported: ['Vein JS + XHR + fetch', 'Vein dynamic scripts'],
@@ -78,7 +82,9 @@ const server = createServer((req, res) => {
   }
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' })
   res.end(
-    '<!doctype html><style>body{margin:0}main{padding:12px}a{display:block;width:160px;height:32px}</style><main><a href="/' +
+    '<!doctype html><style>body{margin:0}main{padding:12px}a{display:block;width:160px;' +
+      sizing +
+      '}</style><main><a href="/' +
       (+id + 1) +
       '">Record ' +
       id +
@@ -227,6 +233,8 @@ report.summary = engines.map((engine) => {
     cliMs: median(trials.map((t) => t.cli?.ms)),
     cliPeakMiB: median(trials.map((t) => t.cli?.peakTreeMiB)),
     coldMs: median(trials.map((t) => t.coldMs)),
+    firstMs: median(trials.map((t) => t.rows.find((row) => row.name === 'first').ms)),
+    coldPeakMiB: median(trials.map((t) => t.coldPeakMiB)),
     pagesPerSecond: stat('perSec'),
     p50: stat('p50'),
     p95: stat('p95'),

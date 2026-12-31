@@ -30,7 +30,7 @@ try {
   const blockRenderer = `
     import { registerHooks } from 'node:module'
     registerHooks({ resolve(name,context,next) {
-      if (name==='@napi-rs/canvas'||name==='css-tree'||name==='koffi') throw Error('Unexpected '+name)
+      if (name==='@napi-rs/canvas'||name==='css-tree'||name.startsWith('css-tree/')||name==='koffi') throw Error('Unexpected '+name)
       return next(name,context)
     }})
   `
@@ -44,6 +44,30 @@ try {
     'examples/fields.json',
   )
   assert.equal(JSON.parse(staticOnly).data.heading, 'Package index')
+  // The installed API can inspect a fixed control without loading font or raster code.
+  const noCanvas = `
+    import { registerHooks } from 'node:module'
+    registerHooks({ resolve(name,context,next) {
+      if (name==='@napi-rs/canvas') throw Error('Unexpected canvas')
+      return next(name,context)
+    }})
+  `
+  node(
+    '--import',
+    'data:text/javascript,' + encodeURIComponent(noCanvas),
+    '--input-type=module',
+    '-e',
+    `
+    import assert from 'node:assert/strict'
+    import { Session } from './index.mjs'
+    const s = new Session('<button popovertarget="x" style="width:100px;height:40px">Open</button>')
+    const [control] = s.observe().controls
+    assert.equal(control.actionable,true)
+    assert.deepEqual(control.box, [8,8,100,40])
+    assert.equal(s.frame.rasterized,false)
+    assert.throws(() => s.frame.png(), /Unexpected canvas/)
+  `,
+  )
   const layout = '#width=390&stack=1&feature=1&menu='
   const replay = (...args) => node('examples/replay.mjs', ...args)
   const mobile = JSON.parse(replay(layout + 'open', '--out', 'mobile.png'))

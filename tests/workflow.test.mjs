@@ -235,30 +235,72 @@ test('doctor and Node entry point select Blood backends and honor scene dimensio
   await assert.rejects(invoke('other'), /VEIN_BACKEND/)
 })
 
-test('source reads preserve split UTF-8 and cancel oversized streams', async (t) => {
-  const url = new URL('https://example.invalid/')
-  const guard = await scope(url)
+test('network reads preserve split UTF-8, decompress HTML and bound decoded bytes', async (t) => {
+  const { gzipSync, deflateSync, brotliCompressSync } = await import('node:zlib')
   const input = Buffer.from('<h1>→</h1>')
-  let chunks = [input.subarray(0, 5), input.subarray(5)]
-  let cancelled = false
-  t.mock.method(globalThis, 'fetch', (_, options) => {
-    assert.equal(options.redirect, 'manual')
-    assert.ok(options.signal instanceof AbortSignal)
-    return new Response(
-      new ReadableStream({
-        start(controller) {
-          for (const chunk of chunks) controller.enqueue(chunk)
-          if (chunks[0].length < 1024) controller.close()
-        },
-        cancel() {
-          cancelled = true
-        },
-      }),
-      { headers: { 'content-type': 'text/html' } },
-    )
+  const over = Buffer.alloc(4194305, 65)
+  const cancelled = Promise.withResolvers()
+  const server = createServer((req, res) => {
+    res.setHeader('Content-Type', 'text/html; charset=utf-8')
+    switch (req.url) {
+      case '/split':
+        res.write(input.subarray(0, 5))
+        setTimeout(() => res.end(input.subarray(5)), 10)
+        return
+      case '/large':
+        res.once('close', cancelled.resolve)
+        res.write(over)
+        return
+      case '/limit':
+        return res.end(over.subarray(1))
+      case '/empty':
+        return res.writeHead(204).end()
+      case '/wrong':
+        res.setHeader('Content-Type', 'application/json')
+        return res.end('{}')
+      case '/truncated':
+        res.setHeader('Content-Length', input.length + 1)
+        res.write(input)
+        return setTimeout(() => res.destroy(), 10)
+      case '/compressed':
+        res.setHeader('Content-Encoding', 'gzip')
+        return res.end(gzipSync(over))
+      case '/bad':
+        res.setHeader('Content-Encoding', 'gzip')
+        return res.end(input)
+      case '/stacked':
+        res.setHeader('Content-Encoding', 'gzip, br')
+        return res.end(brotliCompressSync(gzipSync(input)))
+      default: {
+        const encoding = req.url.slice(1)
+        res.setHeader('Content-Encoding', encoding)
+        const encode = { gzip: gzipSync, br: brotliCompressSync, deflate: deflateSync }[encoding]
+        res.end(encode ? encode(input) : input)
+      }
+    }
   })
-  assert.equal(await readSource(url, guard), input.toString())
-  chunks = [Buffer.alloc(4194304), Buffer.alloc(1)]
-  await assert.rejects(readSource(url, guard), /document budget exceeded/)
-  assert.equal(cancelled, true)
+  await new Promise((r) => server.listen(0, '127.0.0.1', r))
+  t.after(() => {
+    server.closeAllConnections()
+    server.close()
+  })
+  const base = new URL('http://127.0.0.1:' + server.address().port)
+  const guard = await scope(base)
+  const read = (path) => readSource(new URL(path, base), guard)
+  for (const path of ['split', 'gzip', 'br', 'deflate', 'stacked', 'identity'])
+    assert.equal(await read(path), input.toString())
+  assert.equal((await read('limit')).length, 4194304)
+  await assert.rejects(read('large'), /document budget exceeded/)
+  await cancelled.promise
+  await assert.rejects(read('compressed'), /document budget exceeded/)
+  await assert.rejects(read('empty'), /expected HTML body/)
+  await assert.rejects(read('wrong'), /expected HTML/)
+  await assert.rejects(read('unknown'), /unsupported content encoding/)
+  await assert.rejects(read('truncated'))
+  await assert.rejects(read('bad'))
+  assert.equal(await read('split'), input.toString())
+  for (const port of [0, 22, 25, 6000, 10080]) {
+    const blocked = new URL('http://127.0.0.1:' + port + '/')
+    await assert.rejects(readSource(blocked, await scope(blocked)), /disallowed HTTP URL/)
+  }
 })
