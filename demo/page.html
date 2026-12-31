@@ -6,7 +6,8 @@
     <title>Layout playground · Vein</title>
     <style>
       :root {
-        --red: #d5082b;
+        --red: #ce0326;
+        --dots: radial-gradient(circle, currentColor 1.15px, transparent 1.45px) 0 0 /5px 5px;
         --edge: #e3e4e8;
         --muted: #595c65;
         --code: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
@@ -62,15 +63,14 @@
         letter-spacing: -1.6px;
       }
       .brand svg {
-        width: 32px;
-        height: 36px;
+        width: 35px;
+        height: 35px;
       }
       small {
         color: var(--muted);
         font-size: 13px;
         font-weight: 500;
       }
-      small:before,
       #result:before {
         content: '';
         width: 7px;
@@ -79,9 +79,11 @@
         background: currentColor;
       }
       small:before {
+        content: '';
         color: var(--red);
-        box-shadow: 0 0 0 4px #ffedf0;
-        margin: 0 4px;
+        width: 15px;
+        height: 15px;
+        background: var(--dots);
       }
       a {
         color: inherit;
@@ -98,6 +100,27 @@
         line-height: 1.1;
         font-weight: 610;
       }
+      h1 span {
+        color: var(--red);
+        font-weight: 760;
+        letter-spacing: -0.04em;
+        mask: radial-gradient(circle, #000 55%, #0006 70%) 0 0 / 3px 3px;
+      }
+      @media (forced-colors: active) {
+        h1 span {
+          mask: none;
+        }
+      }
+      h2:before {
+        content: '';
+        display: inline-block;
+        vertical-align: 1px;
+        color: var(--red);
+        width: 10px;
+        height: 15px;
+        margin-right: 9px;
+        background: var(--dots);
+      }
       h2 {
         font-size: 18px;
         margin: 0 0 12px;
@@ -110,10 +133,24 @@
         max-width: 86ch;
         line-height: 1.6;
       }
+      header:after {
+        content: '';
+        color: #dddfe4;
+        height: 15px;
+        background: var(--dots);
+        flex: 1;
+        order: 0;
+      }
+      header small {
+        order: 1;
+      }
+      header {
+        gap: 24px;
+      }
       nav {
         gap: 10px;
         margin-bottom: 18px;
-        border-radius: 14px;
+        border-radius: 9px;
         padding: 11px;
         background: #f6f6f8;
         border: 1px solid #ebecf0;
@@ -123,7 +160,7 @@
       label {
         height: 39px;
         cursor: pointer;
-        border-radius: 8px;
+        border-radius: 5px;
         padding: 0 13px;
         font:
           550 14px Geist,
@@ -191,22 +228,32 @@
       aside {
         background: white;
         border: 1px solid var(--edge);
-        border-radius: 15px;
+        border-radius: 9px;
         overflow: hidden;
         min-width: 0;
         box-shadow: 0 6px 20px #11121b06;
       }
       .bar {
+        display: flex;
+        align-items: center;
+        gap: 14px;
         font: 12px var(--code);
         color: #656772;
         padding: 14px 19px;
         border-bottom: 1px solid var(--edge);
       }
+      .bar:after {
+        content: '';
+        height: 10px;
+        flex: 1;
+        color: #d3d4da;
+        background: var(--dots);
+      }
       .bar span {
-        float: right;
+        order: 1;
       }
       #frame {
-        background: radial-gradient(#d5d6df 0.8px, transparent 1px) center/15px 15px #f6f7fa;
+        background: radial-gradient(#d5d6df 0.8px, transparent 1px) center/8px 8px #f6f7fa;
       }
       canvas {
         display: block;
@@ -227,7 +274,7 @@
         color: #14694d;
         background: #ebf9f3;
         padding: 9px 12px;
-        border-radius: 8px;
+        border-radius: 5px;
       }
       #result[data-status='Ready'] {
         color: #4d515b;
@@ -264,7 +311,7 @@
         margin: 20px 0;
         padding: 16px 20px;
         border: 1px solid var(--edge);
-        border-radius: 12px;
+        border-radius: 9px;
       }
       summary {
         cursor: pointer;
@@ -283,7 +330,7 @@
         background: #17181c;
         color: #eff6ff;
         padding: 20px;
-        border-radius: 12px;
+        border-radius: 9px;
       }
       @media (max-width: 950px) {
         article {
@@ -304,6 +351,7 @@
       @media (max-width: 620px) {
         header {
           padding: 15px 0;
+          gap: 9px;
         }
         .brand {
           font-size: 25px;
@@ -356,6 +404,12 @@
         small {
           font-size: 11px;
         }
+        header:after {
+          display: none;
+        }
+        h1 {
+          font-size: 9vw;
+        }
       }
       @media (prefers-reduced-motion: no-preference) {
         button,
@@ -378,7 +432,7 @@
         <b class="brand"><!-- mark -->Vein</b
         ><small>0.2 preview &nbsp; / &nbsp; <a href="https://blood-lang.org/">Blood</a> WASM</small>
       </header>
-      <h1>Layout playground</h1>
+      <h1>Layout <span>playground</span></h1>
       <p>
         Open Categories to check the 8 px gap below the button. Change the viewport or toolbar layout to
         see how the menu and grid respond.

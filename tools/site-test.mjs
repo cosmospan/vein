@@ -46,20 +46,26 @@ try {
       await p.evaluate(() => document.fonts.ready)
       assert.match(await p.locator('h1').innerText(), /A browser engine\s*for AI agents\./)
       assert.equal(await p.getAttribute('.intro .blood-link', 'href'), 'https://blood-lang.org/')
+      const mark = await p.locator('header .brand img').evaluate(async (img) => {
+        await img.decode()
+        return fetch(img.src).then((r) => r.text())
+      })
+      assert.equal(mark, readFileSync('site/mark.svg', 'utf8'))
       const source = await p.textContent('#blood-source code')
       assert.match(source, /pub fn verify/)
       assert.ok(readFileSync('src/agent.blood', 'utf8').includes(source))
       const version = await p.evaluate(() => fetch('/version.json').then((r) => r.json()))
       assert.equal(version.version, readFileSync('VERSION', 'utf8').trim())
       assert.equal(await p.locator('#motion').getAttribute('aria-label'), 'Play animation')
-      const frame = () =>
-        p.locator('#flow').evaluate((c) => {
+      const frame = (channel = 0) =>
+        p.locator('#flow').evaluate((c, channel) => {
           const data = c.getContext('2d').getImageData(0, 0, c.width, c.height).data
           let sum = 0
-          for (let i = 0; i < data.length; i += 68) sum += data[i]
+          for (let i = channel; i < data.length; i += 68) sum = (Math.imul(31, sum) + data[i]) >>> 0
           return sum
-        })
+        }, channel)
       const a = await frame()
+      const positions = await frame(3)
       await p.waitForTimeout(180)
       assert.equal(a, await frame())
       await p.click('#stack-view')
@@ -70,7 +76,12 @@ try {
       await p.click('#motion')
       await p.waitForTimeout(290)
       assert.notEqual(a, await frame())
+      // The matrix changes tone without moving or resizing any dots.
+      assert.equal(await frame(3), positions)
       await p.click('#motion')
+      const paused = await frame()
+      await p.waitForTimeout(160)
+      assert.equal(await frame(), paused)
       await p.click('#try')
       await p.locator('#extract-status').filter({ hasText: '4 matches' }).waitFor({ timeout: 10000 })
       const result = async () => JSON.parse(await p.textContent('#workbench pre'))
@@ -218,6 +229,7 @@ try {
       }
       await p.click('#playground')
       await p.waitForURL('**/playground/')
+      assert.equal(await p.locator('header .brand svg').count(), 1)
       await p.click('#toggle')
       await p.locator('#result').filter({ hasText: 'Verified' }).waitFor({ timeout: 6000 })
       await p.selectOption('#width', '900')

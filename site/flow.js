@@ -10,11 +10,7 @@
     skeleton = false
   let time = 0,
     previous = 0,
-    handle,
-    px = 0,
-    py = 0,
-    tx = 0,
-    ty = 0
+    handle
   let seed = 98765123
   function random() {
     seed = (seed * 16807) % 2147483647
@@ -24,7 +20,7 @@
   const veins = []
   const point = (x, y, s = 0) => ({ x, y, s })
   function branch(points, w, depth, z) {
-    veins.push({ points, w, z, primary: depth === 0 })
+    veins.push({ points, w, z })
     if (depth > 4) return
     let side = random() < 0.5 ? -1 : 1
     for (let i = 2 + Math.floor(random() * 4); i < points.length - 3; i += Math.ceil(random() * 5) + 2) {
@@ -64,7 +60,7 @@
     if (pts.length > 1) branch(pts, w, depth, z)
   }
   // Sample the main curves in roughly four-unit steps. The cumulative
-  // distance s lets one pulse split at every junction without restarting.
+  // distance s lets the color sweep split at every junction without restarting.
   function vessel(start, coords, w, z) {
     const pts = [start]
     let p = start
@@ -124,85 +120,77 @@
   vessel(main(0.08), [[157, 477, 118, 402, 57, 410]], 2.5, 0.2)
   vessel(main(0.19), [[197, 472, 209, 504, 269, 532]], 6, -0.1)
   vessel(lower(0.42), [[411, 402, 360, 477, 470, 518]], 4.3, 0.3)
-  veins.sort((a, b) => a.w - b.w)
-  // A junction belongs to both paths. Update it once per frame, keeping
-  // branches connected even during pointer movement.
-  const vertices = new Set()
-  for (const vein of veins) for (const p of vein.points) vertices.add(p)
-  for (const p of vertices) {
-    const { x, y } = p
-    p.dx = 8 * sin(y * 0.041 + x * 0.012) + 1.65 * sin(x * 0.095 + y * 0.081)
-    p.dy = 7 * sin(x * 0.039 - y * 0.014) + 1.3 * sin(x * 0.076 - y * 0.13)
-    p.depth = sin(x * 0.019 + y * 0.011)
+  // Project each nearby grid point onto the centerline. Keep the strongest
+  // contribution at forks so intersecting vessels share a single dot.
+  function matrix(pitch) {
+    const cells = new Map()
+    const columns = Math.ceil(680 / pitch)
+    for (const { points, w, z } of veins) {
+      for (let i = 0; i < points.length - 1; i++) {
+        const p = points[i],
+          q = points[i + 1],
+          dx = q.x - p.x,
+          dy = q.y - p.y
+        const width =
+          w *
+          (1 - i / (points.length - 1)) ** 0.92 *
+          (points[0].s === 0 ? Math.min(1, 0.18 + i / 17) : 1)
+        const radius = 1.42 * width + pitch * 0.27
+        const reach = radius + pitch / 2
+        const x0 = Math.ceil((Math.min(p.x, q.x) - reach) / pitch),
+          x1 = Math.floor((Math.max(p.x, q.x) + reach) / pitch)
+        const y0 = Math.ceil((Math.min(p.y, q.y) - reach) / pitch),
+          y1 = Math.floor((Math.max(p.y, q.y) + reach) / pitch)
+        for (let y = y0; y <= y1; y++) {
+          for (let x = x0; x <= x1; x++) {
+            const a = x * pitch - p.x,
+              b = y * pitch - p.y
+            const t = Math.max(0, Math.min(1, (a * dx + b * dy) / (dx * dx + dy * dy)))
+            const d = hypot(a - t * dx, b - t * dy)
+            const coverage = Math.min(1, 0.5 + (radius - d) / pitch)
+            const value = coverage * (0.36 + 0.64 * Math.min(1, width / 3))
+            const k = y * columns + x
+            if (value > 0.12 && value > (cells.get(k)?.value ?? 0))
+              cells.set(k, { x: x * pitch, y: y * pitch, value, s: p.s + t * (q.s - p.s), z })
+          }
+        }
+      }
+    }
+    // Cache the dot geometry in distance bands. Only the ink changes over time.
+    const bands = new Map()
+    for (const { x, y, value, s, z } of cells.values()) {
+      const distance = Math.round(s / 5) * 5
+      if (!bands.has(distance)) bands.set(distance, new Path2D())
+      const path = bands.get(distance)
+      const r = pitch * 0.44 * value ** 0.68 * (1 + z * 0.04)
+      path.moveTo(x + r, y)
+      path.arc(x, y, r, 0, 2 * PI)
+    }
+    return bands
   }
-  function glint(p, q, u, r) {
-    const x = p.X + (q.X - p.X) * u,
-      y = p.Y + (q.Y - p.Y) * u
-    const size = r * 6
-    const glow = ctx.createRadialGradient(x, y, 0, x, y, size)
-    glow.addColorStop(0, '#ff4146')
-    glow.addColorStop(0.3, '#ff263966')
-    glow.addColorStop(1, '#ff103700')
-    ctx.fillStyle = glow
-    ctx.fillRect(x - size, y - size, size * 2, size * 2)
-    ctx.beginPath()
-    ctx.arc(x, y, r, 0, 2 * PI)
-    ctx.fillStyle = '#fff5e8'
-    ctx.fill()
+  const lines = new Path2D()
+  for (const { points } of veins) {
+    lines.moveTo(points[0].x, points[0].y)
+    for (const p of points) lines.lineTo(p.x, p.y)
   }
+  let spacing, bands
   function draw() {
     const scale = canvas.width / 680
     ctx.setTransform(scale, 0, 0, scale, 0, 0)
     ctx.clearRect(0, 0, 680, 580)
-    ctx.lineCap = 'round'
-    ctx.lineJoin = 'round'
-    const t = time * 0.001
-    const front = t * 146 + 211
-    for (const p of vertices) {
-      p.X = p.x + p.dx + px * p.depth * 20 + sin(p.y * 0.014 + t) * 3
-      p.Y = p.y + p.dy + py * p.depth * 18 + cos(p.x * 0.012 + t) * 4
+    const phase = time * 0.00083
+    const ink = (s) => 'rgb(' + Math.round(191 + 46 * cos(s * 0.014 - phase)) + ',0,38)'
+    if (skeleton) {
+      const gradient = ctx.createLinearGradient(135, 480, 510, 90)
+      for (let i = 0; i <= 12; i++) gradient.addColorStop(i / 12, ink(i * 46))
+      ctx.strokeStyle = gradient
+      ctx.lineWidth = 0.94
+      ctx.stroke(lines)
+      return
     }
-    for (const { points, w, primary, z } of veins) {
-      const n = points.length - 1
-      const step = w > 1.6 ? 2 : n
-      const color = 195 + Math.round(z * 47)
-      for (let j = 0; j < n; j += step) {
-        const p = points[j]
-        const distance = p.s - front
-        const offset = distance - Math.round(distance / 370) * 370
-        const beat = Math.exp(-(offset * offset) / 1089)
-        const width = w * (1 - j / n) ** 1.15 * (points[0].s === 0 ? 0.12 + Math.min(0.88, j / 17) : 1)
-        ctx.lineWidth = skeleton ? 0.74 : Math.max(0.54, width * 0.78 * (1 + 0.21 * beat))
-        ctx.strokeStyle = skeleton
-          ? '#bd002b99'
-          : 'rgba(' +
-            Math.round(color + beat * 72) +
-            ',' +
-            Math.floor(beat * 36) +
-            ',37,' +
-            Math.min(0.99, 0.29 + width * 0.29) +
-            ')'
-        ctx.beginPath()
-        ctx.moveTo(p.X, p.Y)
-        for (let i = j + 1; i <= Math.min(j + step, n); i++) ctx.lineTo(points[i].X, points[i].Y)
-        ctx.stroke()
-      }
-      if (w > 1.2 && !skeleton) {
-        ctx.strokeStyle = 'rgba(255,127,137,.63)'
-        ctx.beginPath()
-        ctx.moveTo(points[0].X, points[0].Y)
-        for (let i = 1; i <= n; i++) ctx.lineTo(points[i].X, points[i].Y)
-        ctx.lineWidth = 0.51
-        ctx.stroke()
-        if (primary) {
-          for (let i = 1; i <= n; i++) {
-            const p = points[i - 1],
-              q = points[i]
-            const phase = (((front - p.s) % 370) + 370) % 370
-            if (phase < q.s - p.s) glint(p, q, phase / (q.s - p.s), 0.8 + 2.6 * (1 - i / n) ** 0.55)
-          }
-        }
-      }
+    for (const [distance, dots] of bands) {
+      ctx.fillStyle = ink(distance)
+      ctx.fill(dots)
     }
   }
   function schedule() {
@@ -210,11 +198,9 @@
       handle = requestAnimationFrame((t) => {
         handle = 0
         if (!running || !visible || document.hidden) return
-        if (t - previous >= 40) {
-          time += Math.min(55, t - previous)
+        if (t - previous >= 50) {
+          time += Math.min(85, t - previous)
           previous = t
-          px += (tx - px) * 0.1
-          py += (ty - py) * 0.1
           draw()
         }
         schedule()
@@ -229,9 +215,14 @@
   }
   let renderedWidth
   function resize() {
-    const w = Math.round(canvas.clientWidth * Math.min(2, Math.max(1.5, devicePixelRatio)))
+    const w = Math.round(canvas.clientWidth * 2)
     if (!w || renderedWidth === w) return
     renderedWidth = w
+    const pitch = canvas.clientWidth < 385 ? 6 : 5.25
+    if (spacing !== pitch) {
+      bands = matrix(pitch)
+      spacing = pitch
+    }
     canvas.width = w
     canvas.height = Math.round((w * 580) / 680)
     draw()
@@ -241,15 +232,6 @@
     skeleton = !skeleton
     wire.setAttribute('aria-pressed', String(skeleton))
     draw()
-  }
-  canvas.onpointermove = (e) => {
-    if (!running || e.pointerType === 'touch') return
-    const box = canvas.getBoundingClientRect()
-    tx = 0.64 * ((e.clientX - box.left) / box.width - 0.5)
-    ty = 0.62 * ((e.clientY - box.top) / box.height - 0.5)
-  }
-  canvas.onpointerleave = () => {
-    tx = ty = 0
   }
   new ResizeObserver(resize).observe(canvas)
   new IntersectionObserver(([entry]) => {
