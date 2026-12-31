@@ -2,18 +2,19 @@
 
 ## 0.2 development
 
-Linux x64, Node 26.8.1, Blood 0.0.27, Clang and wasm-ld 19.1.7, Playwright 1.66.1. The development build restored all nine supplied source blob prefixes in commit `1edbcf9`. The bundled module was rebuilt from source. It has zero imports, all ten Vein exports and SHA-256 `2c3313a3384535e4bb99c975a4a22c93db5ef45560f9a4cd1f18f92cef04726a`.
+Linux x64, Node 26.8.1, Blood 0.0.27, Clang and wasm-ld 19.1.7, Playwright 1.66.1. The development build restored all nine supplied source blob prefixes in commit `1edbcf9`. The bundled module was rebuilt from source. It has zero imports, all ten Vein exports and SHA-256 `0a01fbfe4efaeaee64d803c94138cdd63a13e9898a01579721b059308519c495`.
 
 | Check | Result |
 |---|---|
 | `npm run build` | Native static and shared libraries, C header, WASM and offline playground built. Blood check and lint clean. |
-| `BLOOD_NO_VERDICT_CACHE=1 blood test --release --engine native` in `src` | 12 executed, 12 passed |
-| `npm test` and `npm run test:wasm` | 34 passed per run, 8 opt-in browser checks skipped per run |
-| `npm run gate` | 42 passed, zero skips. Bundled module identical to build. [Gate log](evidence/gate-development.txt) |
-| `npm run test:production` | Clean production-only install, no build directory. WASM doctor, Node API, CLI verification, PNG and two-page crawl passed. |
-| `node tools/site.mjs` and `node tools/site-test.mjs` | Chromium and Firefox passed normal and reduced motion, six viewport widths, quickstarts, copy, navigation, responsive playground and PNG download. |
+| `BLOOD_NO_VERDICT_CACHE=1 blood test --release --engine native` in `src` | 15 executed, 15 passed |
+| `npm test` and `npm run test:wasm` | 40 passed per run, 8 opt-in browser checks skipped per run |
+| `npm run gate` | 48 passed, zero skips. Bundled module identical to build. [Gate log](evidence/gate-development.txt) |
+| `VEIN_REFERENCE=1 VEIN_BACKEND=wasm node --test --test-name-pattern="responsive layout differential" tests/reference.test.mjs` | Both browsers passed using the bundled WASM for Node layout. |
+| `npm run test:production` | Clean install without dev dependencies or build outputs. WASM doctor, Node API, CLI verification, PNG and two-page crawl passed. Plain extraction also passed with Canvas, css-tree and Koffi imports blocked. |
+| `node tools/site.mjs` and `node tools/site-test.mjs` | Chromium and Firefox passed normal and reduced motion, six viewport widths, quickstarts, copy, navigation, downloadable benchmark data, responsive playground, toolbar stacking, anchor verification, HTML copy and PNG download. |
 
-The browser differential covers seven CSS fixtures at two widths, with five rectangles per fixture and a one-pixel tolerance on each coordinate. Separate tests cover the anchor regression, registry and script-generated content. ABI tests cover invalid nesting, word ranges, aliasing, oversized arithmetic, large rows, fractional tracks and incremental pixel parity. Snapshot tests exercise delayed raster after mutation, clipping, action invalidation and overlay colors. See [the benchmark report](BENCHMARKS.md) for the distinct 997-page loopback trials. The 1,000-page local-file crawler test uses the standard crawler.
+The browser differential covers 16 CSS fixtures at 360 and 800 px, with five rectangles per fixture and a one-pixel tolerance on each coordinate. These include reverse wrapping, single-line columns, explicit and implicit grid rows, track lists with mixed repeats, auto margins and responsive lengths. Separate tests cover the anchor regression, registry and script-generated content. ABI tests cover invalid nesting, word ranges, aliasing, oversized arithmetic, large rows, fractional tracks and incremental pixel parity. Network tests check split UTF-8, cancellation at the byte limit and redirect refusal. Snapshot tests exercise delayed raster after mutation, clipping, action invalidation and overlay colors. See [the benchmark report](BENCHMARKS.md) for the distinct 997-page loopback trials. The 1,000-page local-file crawler test uses the standard crawler.
 
 ## Historical published alpha
 
