@@ -532,68 +532,68 @@ node cli.mjs run examples/directory.html \
         </div>
         <section class="wrap block" id="tests">
           <div class="eyebrow">Benchmarks</div>
-          <h2>WebAssembly performance</h2>
+          <h2>997 pages, one link at a time</h2>
           <p>
-            The updated CLI extracts fields directly from the DOM without loading the renderer. Each
-            chart compares two Vein 0.2 development builds. Values are medians of four runs per build.
+            Each page points to the next. Vein reads the link text, checks the destination and verifies
+            the link’s position and size before continuing. Compare two native builds of Vein 0.2 across
+            three runs on the same host.
           </p>
-          <div class="key"><span>Baseline</span><span>Updated build</span></div>
-          <div class="charts">
-            <figure>
-              <figcaption>CLI extraction time <span>−58%</span></figcaption>
-              <div>1,113 ms</div>
-              <div style="--value: 41.69%">464 ms</div>
-            </figure>
-            <figure>
-              <figcaption>CLI peak memory <span>−36%</span></figcaption>
-              <div>98.9 MiB</div>
-              <div style="--value: 64.31%">63.6 MiB</div>
-            </figure>
-            <figure>
-              <figcaption>Warm crawl throughput <span>−9%</span></figcaption>
-              <div>231 pages/s</div>
-              <div style="--value: 90.91%">210 pages/s</div>
-            </figure>
+          <div class="studio-bar">
+            <div role="group" aria-label="Link sizing">
+              <button data-fixture="fixed" aria-controls="fixed-results" aria-pressed="true">
+                Fixed height
+              </button>
+              <button data-fixture="flow" aria-controls="flow-results" aria-pressed="false">
+                Automatic height
+              </button>
+            </div>
+          </div>
+          <div class="key"><span>Before · 21ded4e</span><span>After · 23e64b1</span></div>
+          <div aria-live="polite">
+            <!-- chart fixed -->
+            <!-- chart flow -->
           </div>
           <details class="help" id="measurement">
             <summary>Benchmark methodology</summary>
             <dl class="method">
               <div>
-                <dt>Environment</dt>
+                <dt>Workload</dt>
                 <dd>
-                  Both builds used bundled WebAssembly and Node.js 26.8.1 on the same shared Linux x64
-                  host (AMD EPYC 9V74, four-CPU quota).
+                  A fresh process loads one warm-up page, then follows 997 pages sequentially over
+                  loopback HTTP. Each link must measure 160 × 32 px at (12, 12). The first fixture sets
+                  the height explicitly. The second sets only the line height, so text layout determines
+                  the height of the box.
                 </dd>
               </div>
               <div>
-                <dt>CLI extraction</dt>
+                <dt>Timing</dt>
                 <dd>
-                  Each run starts a fresh Node.js process and extracts the heading, package names and
-                  versions from <code>directory.html</code>. Timing starts at process launch and ends at
-                  exit.
+                  Each chart shows the median of three runs. The p95 for each run is the time within
+                  which 95% of its pages finished. Timings include geometry checks and exclude startup
+                  and PNG capture.
                 </dd>
               </div>
               <div>
                 <dt>Peak memory</dt>
                 <dd>
-                  The harness samples resident set size (RSS) across the CLI process tree every 50 ms and
-                  records the highest sample per run. Shorter spikes can go undetected.
+                  The harness samples resident memory across the worker process tree every 150 ms and at
+                  startup and crawl milestones. It can miss short peaks or count shared memory twice.
                 </dd>
               </div>
               <div>
-                <dt>Warm crawl</dt>
+                <dt>Environment</dt>
                 <dd>
-                  After one warm-up request, Vein loads 997 pages sequentially from a local HTTP server.
-                  Each page must match the expected link text, destination and bounding box.
+                  Node.js 26.8.1 on a shared Linux x64 host with an AMD EPYC 9V74 and a four-CPU quota.
+                  These small static pages reuse the same stylesheet. Results vary with host load,
+                  document complexity and fonts. Vein does not execute page scripts.
                 </dd>
               </div>
             </dl>
             <div class="report-links">
-              <a class="text-link" href="/measurements.json" download>Download results (JSON)</a>
-              <a
-                class="text-link"
-                href="https://github.com/cosmospan/vein/blob/main/BENCHMARKS.md#static-extraction-and-layout-follow-up"
-                >Build revisions and reproduction steps</a
+              <a class="text-link" href="/performance.json" download>Fixed height (JSON)</a>
+              <a class="text-link" href="/flow.json" download>Automatic height (JSON)</a>
+              <a class="text-link" href="https://github.com/cosmospan/vein/blob/main/BENCHMARKS.md"
+                >Full results and reproduction steps</a
               >
             </div>
           </details>
@@ -607,7 +607,8 @@ node cli.mjs run examples/directory.html \
             <p>
               The default run tests the active backend. Use
               <code>VEIN_BACKEND=wasm npm run bench</code> to select the bundled module. Host load and
-              hardware affect the results.
+              hardware affect the results. Run <code>BENCH_FIXTURE=flow npm run bench</code> for
+              automatic height.
             </p>
           </details>
           <details class="help">

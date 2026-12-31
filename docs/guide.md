@@ -139,6 +139,8 @@ Failed fields return `null` and an error such as `missing`, `ambiguous`, `incomp
 
 Plain CLI `extract` without a viewport, output file or `waitFor`, and all `crawl` jobs, skip loading Canvas and the CSS parser. DOM text can include hidden content. Page scripts remain inactive.
 
+For rendered sessions, Vein measures text during layout when it affects box size or placement. Short labels in fixed-size boxes can wait until capture. Reading `frame.canvas` gives the caller a dedicated, mutable surface. Use `frame.png()` for a buffer when you do not need to draw on the frame. The Node renderer can reuse one private surface per worker for exports up to 2,097,152 pixels.
+
 | Input | Limit |
 | --- | --- |
 | UTF-8 document | 4 MiB |
@@ -187,7 +189,7 @@ The first command saves one record and leaves one page in `queue`. The second re
 
 - **Limits** default to ten pages, depth three and links matching `a[href]`. Set `--pages`, `--depth`, `--link` and `--batch` as needed. The maximum is 1,000 URLs.
 - **Files** stay inside the starting directory and its subdirectories after symlink resolution. The crawler follows HTML files only.
-- **HTTP and HTTPS** stay on the initial origin. Vein refuses redirects and spaces subsequent requests by at least 500 ms.
+- **HTTP and HTTPS** stay on the initial origin. Vein refuses redirects and spaces subsequent requests by at least 500 ms. A response must be HTML. The 12-second deadline covers the request and body. The 4 MiB limit applies after gzip, deflate or Brotli decoding.
 - **Links** resolve against the supplied URL and first base tag. Deduplication drops fragments, preserves query strings and compares exact URL bytes. Check `skipped` for scope, depth and page limits. Page-budget truncation and failed fields make a result incomplete.
 - **Checkpoints** contain the queue, completed pages and failures. Use one writer. Keep the entry point, schema, link selector and limits unchanged when resuming. Vein records failures without automatically retrying them. It rewrites the checkpoint after every page, so use small workloads and protect the file as potentially sensitive.
 
@@ -259,6 +261,12 @@ npm run gate
 ~~~
 
 Use trusted fixtures for browser comparisons. Run `npm run gate` before an engine prerelease. The [release workflow](../.github/workflows/release.yml) assembles the static site from the committed WASM module, tests it with Chromium and publishes the static assets. The npm package remains private.
+
+### Measure navigation and memory
+
+Run `npm run bench` for three fresh processes and a JSON report in `build/bench.json`. The fixed-height fixture checks link text, destination and geometry over 997 sequential loopback requests. Use `BENCH_FIXTURE=flow BENCH_OUT=build/flow.json npm run bench` to measure text-dependent height separately. Both commands exercise rendered sessions. The CLI crawl command uses source extraction and retains its normal pacing.
+
+Compare `crawlPeakMiB` for navigation and `peakTreeMiB` for the full worker, including PNG capture. Process-tree memory sampling requires Linux. The [benchmark report](../BENCHMARKS.md) covers cold starts, operation timings and optional headless comparisons.
 
 ## Website and README
 

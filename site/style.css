@@ -925,9 +925,12 @@ dd code {
 #tests h2 {
   margin-bottom: 20px;
 }
+#tests .studio-bar {
+  margin: 32px 0 22px;
+}
 .key {
-  gap: 22px;
-  margin-top: 34px;
+  gap: 8px 22px;
+  flex-wrap: wrap;
   font: 13px var(--mono);
 }
 .key span {

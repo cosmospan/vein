@@ -1,0 +1,248 @@
+{
+  "machine": {
+    "node": "v26.8.1",
+    "platform": "linux",
+    "arch": "x64",
+    "kernel": "6.18.64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "parallelism": 4,
+    "ramBytes": 18882637824,
+    "quota": "400000 100000",
+    "memoryLimit": "17179869184"
+  },
+  "revision": "23e64b15ca6adb6c8256a8f2aa2c2e196050baa2",
+  "pages": 997,
+  "fixture": "fixed",
+  "runs": 2,
+  "engines": [
+    "vein",
+    "chromium",
+    "firefox"
+  ],
+  "unsupported": [
+    "Vein JS + XHR + fetch",
+    "Vein dynamic scripts"
+  ],
+  "trials": [
+    {
+      "engine": "vein",
+      "run": 1,
+      "coldMs": 366.85619299999996,
+      "coldPeakMiB": 70.5859375,
+      "crawlPeakMiB": 115.73046875,
+      "peakTreeMiB": 115.73046875,
+      "version": "0.2.0-dev.0",
+      "backend": "native",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 108.63533099999998,
+          "p50": 108.62700800000002,
+          "p95": 108.62700800000002,
+          "perSec": 9.205108419101702,
+          "driverMiB": 69.99609375
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 877.2089990000001,
+          "p50": 0.5047610000000304,
+          "p95": 2.122380000000021,
+          "perSec": 1136.559247723814,
+          "driverMiB": 115.74609375
+        }
+      ]
+    },
+    {
+      "engine": "chromium",
+      "run": 1,
+      "coldMs": 1018.7485580000002,
+      "coldPeakMiB": 305.453125,
+      "crawlPeakMiB": 687.078125,
+      "peakTreeMiB": 687.078125,
+      "version": "161.0.8219.4",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 109.09464300000002,
+          "p50": 109.07456200000001,
+          "p95": 109.07456200000001,
+          "perSec": 9.166352925321913,
+          "driverMiB": 97.72265625
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 42304.545732000006,
+          "p50": 37.98936700000013,
+          "p95": 77.1255369999999,
+          "perSec": 23.56720732367655,
+          "driverMiB": 162.59765625
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "run": 1,
+      "coldMs": 3360.113974,
+      "coldPeakMiB": 514.35546875,
+      "crawlPeakMiB": 1172.5234375,
+      "peakTreeMiB": 1172.5234375,
+      "version": "162.0.1",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 419.01016000000027,
+          "p50": 418.999734,
+          "p95": 418.999734,
+          "perSec": 2.386576974649014,
+          "driverMiB": 98.34765625
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 105632.11540000001,
+          "p50": 96.66488400000526,
+          "p95": 188.42229299999963,
+          "perSec": 9.438417437960348,
+          "driverMiB": 160.34765625
+        }
+      ]
+    },
+    {
+      "engine": "firefox",
+      "run": 2,
+      "coldMs": 4935.694724000001,
+      "coldPeakMiB": 520.31640625,
+      "crawlPeakMiB": 1175.953125,
+      "peakTreeMiB": 1177.21484375,
+      "version": "162.0.1",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 760.2685619999993,
+          "p50": 760.2634340000004,
+          "p95": 760.2634340000004,
+          "perSec": 1.3153246760188946,
+          "driverMiB": 101.8359375
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 92598.366651,
+          "p50": 83.71437300000252,
+          "p95": 178.02247100000386,
+          "perSec": 10.766928576155754,
+          "driverMiB": 163.4609375
+        }
+      ]
+    },
+    {
+      "engine": "chromium",
+      "run": 2,
+      "coldMs": 824.9159170000057,
+      "coldPeakMiB": 305.74609375,
+      "crawlPeakMiB": 689.57421875,
+      "peakTreeMiB": 689.57421875,
+      "version": "161.0.8219.4",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 55.07571699999994,
+          "p50": 55.071320000000014,
+          "p95": 55.071320000000014,
+          "perSec": 18.15682217990918,
+          "driverMiB": 97.99609375
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 45008.509842,
+          "p50": 39.13382300000012,
+          "p95": 84.78158099999564,
+          "perSec": 22.151366563787956,
+          "driverMiB": 161.49609375
+        }
+      ]
+    },
+    {
+      "engine": "vein",
+      "run": 2,
+      "coldMs": 545.4838960000197,
+      "coldPeakMiB": 71.64453125,
+      "crawlPeakMiB": 117.0625,
+      "peakTreeMiB": 117.0625,
+      "version": "0.2.0-dev.0",
+      "backend": "native",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 78.084293,
+          "p50": 78.07868300000001,
+          "p95": 78.07868300000001,
+          "perSec": 12.806672911798023,
+          "driverMiB": 71.03515625
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 1643.3301090000002,
+          "p50": 1.0332369999998718,
+          "p95": 4.105457000000001,
+          "perSec": 606.694902344785,
+          "driverMiB": 117.28515625
+        }
+      ]
+    }
+  ],
+  "summary": [
+    {
+      "engine": "vein",
+      "completed": 2,
+      "cliMs": null,
+      "cliPeakMiB": null,
+      "coldMs": 456.17004450000985,
+      "firstMs": 93.35981199999999,
+      "coldPeakMiB": 71.115234375,
+      "pagesPerSecond": 871.6270750342994,
+      "p50": 0.7689989999999511,
+      "p95": 3.113918500000011,
+      "crawlPeakMiB": 116.396484375,
+      "peakTreeMiB": 116.396484375
+    },
+    {
+      "engine": "chromium",
+      "completed": 2,
+      "cliMs": null,
+      "cliPeakMiB": null,
+      "coldMs": 921.832237500003,
+      "firstMs": 82.08517999999998,
+      "coldPeakMiB": 305.599609375,
+      "pagesPerSecond": 22.85928694373225,
+      "p50": 38.561595000000125,
+      "p95": 80.95355899999777,
+      "crawlPeakMiB": 688.326171875,
+      "peakTreeMiB": 688.326171875
+    },
+    {
+      "engine": "firefox",
+      "completed": 2,
+      "cliMs": null,
+      "cliPeakMiB": null,
+      "coldMs": 4147.904349,
+      "firstMs": 589.6393609999998,
+      "coldPeakMiB": 517.3359375,
+      "pagesPerSecond": 10.102673007058051,
+      "p50": 90.18962850000389,
+      "p95": 183.22238200000174,
+      "crawlPeakMiB": 1174.23828125,
+      "peakTreeMiB": 1174.869140625
+    }
+  ]
+}

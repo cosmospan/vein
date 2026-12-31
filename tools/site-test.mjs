@@ -312,30 +312,57 @@ try {
         'https://github.com/cosmospan/vein/tree/development/rendering',
       )
       await p.click('#measurement summary')
-      const data = await p
-        .locator('#measurement a[download]')
-        .evaluate((a) => fetch(a.href).then((r) => r.json()))
-      const [baseline, updated] = ['base', 'wasm'].map((engine) =>
-        data.summary.find((row) => row.engine === engine),
-      )
-      assert.equal(baseline.completed, 4)
-      assert.equal(updated.completed, 4)
-      assert.match(await p.textContent('#measurement'), new RegExp(data.pages + ' pages'))
-      const charts = p.locator('#tests .charts figure')
-      for (const [i, field] of ['cliMs', 'cliPeakMiB', 'pagesPerSecond'].entries()) {
-        const chart = charts.nth(i)
-        const format = (value) => value.toFixed(i === 1 ? 1 : 0) + [' ms', ' MiB', ' pages/s'][i]
-        const values = await chart.locator('div').allTextContents()
-        assert.deepEqual(
-          values.map((s) => s.replaceAll(',', '')),
-          [format(baseline[field]), format(updated[field])],
+      for (const [i, fixture] of ['fixed', 'flow'].entries()) {
+        const button = p.locator('[data-fixture="' + fixture + '"]')
+        await button.click()
+        assert.equal(await button.getAttribute('aria-pressed'), 'true')
+        const data = await p
+          .locator('#measurement a[download]')
+          .nth(i)
+          .evaluate((a) => fetch(a.href).then((r) => r.json()))
+        assert.equal(data.fixture, fixture)
+        const [baseline, updated] = ['base', 'vein'].map((engine) =>
+          data.summary.find((row) => row.engine === engine),
         )
-        const delta = Math.round((updated[field] / baseline[field] - 1) * 100)
-        assert.equal(
-          await chart.locator('figcaption span').textContent(),
-          String(delta).replace('-', '−') + '%',
-        )
+        assert.equal(baseline.completed, 3)
+        assert.equal(updated.completed, 3)
+        for (const row of [baseline, updated]) {
+          const trials = data.trials.filter((t) => t.engine === row.engine)
+          const median = (values) => values.sort((a, b) => a - b)[1]
+          const crawls = trials.map((t) => t.rows.find((r) => r.name === 'crawl'))
+          assert.equal(trials.length, 3)
+          assert.ok(crawls.every((r) => r.n === 997))
+          assert.equal(row.crawlPeakMiB, median(trials.map((t) => t.crawlPeakMiB)))
+          assert.equal(row.pagesPerSecond, median(crawls.map((r) => r.perSec)))
+          assert.equal(row.p95, median(crawls.map((r) => r.p95)))
+        }
+        assert.match(await p.textContent('#measurement'), new RegExp(data.pages + ' pages'))
+        assert.ok((await p.textContent('#tests .key')).includes(data.revision.slice(0, 7)))
+        const charts = p.locator('#tests .charts:visible figure')
+        assert.equal(await charts.count(), 3)
+        for (const [j, field] of ['pagesPerSecond', 'p95', 'crawlPeakMiB'].entries()) {
+          const chart = charts.nth(j)
+          const values = [baseline[field], updated[field]]
+          const bars = chart.locator('div')
+          assert.deepEqual(
+            await bars.allTextContents(),
+            values.map((n) => n.toFixed([0, 2, 1][j]) + [' pages/s', ' ms', ' MiB'][j]),
+          )
+          assert.deepEqual(
+            await bars.evaluateAll((nodes) =>
+              nodes.map((n) => n.style.getPropertyValue('--value').trim()),
+            ),
+            values.map((n) => ((n * 100) / Math.max(...values)).toFixed(2) + '%'),
+          )
+          const delta = Math.round((updated[field] / baseline[field] - 1) * 100)
+          assert.equal(
+            await chart.locator('figcaption span').textContent(),
+            (delta > 0 ? '+' : '') + String(delta).replace('-', '−') + '%',
+          )
+        }
       }
+      await p.click('[data-fixture="fixed"]')
+      assert.ok(await p.isVisible('#fixed-results'))
       await checkGuide(p)
       await p.click('#playground')
       await p.waitForURL('**/playground/')

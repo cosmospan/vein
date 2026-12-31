@@ -77,6 +77,17 @@ Vein does not run page JavaScript, fetch external stylesheets or images, or scro
 
 [Layout](src/layout.blood) · [Painting](src/paint.blood) · [Hit testing and verification](src/agent.blood) · [Field evidence](lib/fields.mjs) · [WebAssembly](runtime/vein.wasm)
 
-`npm run bench` writes timings and memory measurements to `build/bench.json`. The [benchmark report](BENCHMARKS.md) separates process startup, extraction, layout, capture, and a 997-page loopback crawl. Browser comparisons run only in tests.
+## Measure performance
+
+On a shared Linux x64 host, three paired runs of a 997-page static loopback crawl gave these native medians. Every page had to return the expected text, link and rectangle.
+
+| Link sizing | Warm pages/s · before → after | Peak RSS · before → after |
+| --- | ---: | ---: |
+| [Fixed height](evidence/performance.json) | 217 → 649 | 204 → 119 MiB |
+| [Automatic height](evidence/flow.json) | 172 → 620 | 203 → 147 MiB |
+
+The comparison covers development commits `21ded4e` and `23e64b1`. RSS includes the worker process tree. Warm timings exclude startup and PNG capture. The [full report](BENCHMARKS.md) includes first-load costs, slower operations, WASM and external clients.
+
+Run `npm run bench` for the active backend or `BENCH_FIXTURE=flow npm run bench` for automatic height. Both print tables and write `build/bench.json`. Browser comparisons run only in tests.
 
 Vein 0.2 is available for evaluation. Use trusted inputs and crawl only sources you have permission to read.

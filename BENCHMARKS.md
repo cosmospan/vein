@@ -2,6 +2,93 @@
 
 Run `npm run bench` in a checkout with production dependencies. It prints trial tables and writes `build/bench.json`. The default runs three independent Vein processes. Use `VEIN_BACKEND=wasm` for the bundled module or `VEIN_BACKEND=native` after `npm run build:core`. An unavailable explicit choice fails.
 
+## Navigation and capture at `23e64b1`
+
+The [engine change](https://github.com/cosmospan/vein/compare/21ded4e...23e64b1) loads a smaller DOM and CSS module set, uses Node's HTTP clients with bounded decoding and delays font loading for short labels with fixed dimensions. PNG exports can reuse one private surface per worker. Reading a frame's canvas gives it exclusive ownership. The changes leave the Blood ABI and bundled binary intact.
+
+### Fixed height
+
+Native Vein rose from **217.0 to 648.6 pages/s** and reduced sampled peak process-tree RSS from **204.1 to 118.6 MiB** on this 997-page workload. All three native runs beat their paired baseline on both measures. Individual native results ranged from 310.5 to 650.3 pages/s. The spread matters when comparing the two Vein backends.
+
+| Engine | Cold ms | First load ms | p50 ms | p95 ms | Pages/s | Peak MiB |
+|---|---:|---:|---:|---:|---:|---:|
+| Vein native 21ded4e | 1467.8 | 103.6 | 3.19 | 10.11 | 217.0 | 204.1 |
+| Vein native 23e64b1 | 543.6 | 150.7 | 0.94 | 5.59 | 648.6 | 118.6 |
+| Vein WASM 23e64b1 | 445.9 | 100.8 | 0.96 | 3.75 | 669.0 | 117.2 |
+| Obscura 0.3.0 | 1115.9 | 58.5 | 24.48 | 56.27 | 33.9 | 206.8 |
+| Blood Browser 0.1.14 | 1049.7 | 29.6 | 11.52 | 31.61 | 68.6 | 223.1 |
+| Lightpanda nightly 13976 | 732.0 | 28.6 | 19.57 | 45.71 | 43.6 | 194.5 |
+
+[Fixed-height trials and operations](evidence/performance.json) · Three rounds per engine. Each page specifies `width:160px;height:32px` on a block link. The label fits inside a box whose dimensions are already known. Vein can verify this geometry without loading Canvas.
+
+### Automatic height
+
+The [second workload](evidence/flow.json) replaces `height:32px` with `line-height:32px`. The expected rectangle stays identical, and Vein has to measure text during navigation. Native throughput rose from **172.4 to 620.3 pages/s** and sampled peak RSS fell from **202.8 to 147.0 MiB**. Native results ranged from 356.1 to 1,259.2 pages/s. Each pair improved on both measures. Both external engines completed the cold check sooner than the updated native client. The first navigation now pays for initializing Canvas when it needs text.
+
+| Engine | Cold ms | First load ms | p50 ms | p95 ms | Pages/s | Peak MiB |
+|---|---:|---:|---:|---:|---:|---:|
+| Vein native 21ded4e | 1660.5 | 73.1 | 3.97 | 16.04 | 172.4 | 202.8 |
+| Vein native 23e64b1 | 1294.3 | 555.2 | 0.86 | 4.59 | 620.3 | 147.0 |
+| Vein WASM 23e64b1 | 1772.7 | 965.0 | 0.96 | 5.08 | 541.0 | 146.9 |
+| Obscura 0.3.0 | 1287.4 | 132.6 | 25.91 | 64.40 | 32.1 | 206.4 |
+| Blood Browser 0.1.14 | 933.5 | 50.2 | 12.22 | 33.42 | 65.4 | 222.5 |
+
+The check ran three rounds per participating client. Lightpanda nightly 13976 reported a height of 20 px on page 0 in the automatic-height pilot. It failed the required 32 px geometry check. To reproduce the failure, run `BENCH_ENGINES=lightpanda BENCH_FIXTURE=flow BENCH_PAGES=5 BENCH_RUNS=1 npm run bench`. Its fixed-height results above passed the same checks.
+
+### Full browsers
+
+[Two separate rounds](evidence/browsers.json) repeated the fixed-height test with Playwright Chromium and Firefox. Native Vein ran in the same sequence, once first and once last. Its two results were 1,136.6 and 606.7 pages/s. The table shows their midpoint. Keep this sample separate from the three-round results above.
+
+| Engine | Cold ms | First load ms | p50 ms | p95 ms | Pages/s | Peak MiB |
+|---|---:|---:|---:|---:|---:|---:|
+| Vein native 23e64b1 | 456.2 | 93.4 | 0.77 | 3.11 | 871.6 | 116.4 |
+| Chromium 161.0.8219.4 | 921.8 | 82.1 | 38.56 | 80.95 | 22.9 | 688.3 |
+| Firefox 162.0.1 | 4147.9 | 589.6 | 90.19 | 183.22 | 10.1 | 1174.2 |
+
+### Interpreting the results
+
+- Every timed navigation must return the correct text, next raw link and exact rectangle, including coordinates. A fresh process checks page 0 before the 997 sequential requests. Times and memory are medians across trials. Cold includes launch through the first check. First load starts after setup. p50 and p95 summarize warm page latency. Peak is sampled tree RSS through navigation, including startup.
+- Vein uses its in-process Node API. The other clients include Playwright, the engine process and protocol overhead. The figures compare complete clients. They cannot isolate renderer speed or engine-only memory. In the three-round fixed-height comparison, all three external clients had a faster first load after setup. Neither fixture measures page scripts, XHR, dynamic loading, screenshots or the paced CLI crawler.
+- Trials ran sequentially on a shared Linux x64 AMD EPYC 9V74 host, four-CPU quota, 16 GiB memory limit, Node 26.8.1, Playwright 1.66.1 and Blood 0.0.27. Order reverses each round. The [measurement details](#checked-loopback-navigation) describe the driver and RSS sampling limits. The tiny pages reuse styles and a local HTTP connection. Results can change materially with network latency, fonts, documents and host load.
+
+### Local operations
+
+The same three fixed-height workers per Vein build also ran the directory fixture. Each cell gives the median per-run p50 / p95 in milliseconds. The [operation definitions](#vein-operations-at-c4972a1) and iteration counts are unchanged.
+
+| Operation | Native 21ded4e | Native 23e64b1 | WASM 23e64b1 |
+|---|---:|---:|---:|
+| Parse HTML | 0.494 / 3.223 | 0.498 / 1.958 | 0.564 / 2.080 |
+| Static extraction | 0.750 / 3.068 | 0.666 / 1.261 | 0.787 / 2.348 |
+| Layout from DOM | 1.546 / 7.923 | 1.891 / 5.248 | 2.678 / 8.221 |
+| Observe | 0.019 / 0.048 | 0.025 / 0.138 | 0.053 / 0.152 |
+| Extract fields | 0.041 / 0.291 | 0.058 / 0.254 | 0.054 / 0.239 |
+| Paint rectangle | 0.097 / 0.270 | 0.131 / 0.552 | 0.431 / 1.598 |
+| Session to PNG | 32.428 / 58.150 | 15.249 / 29.864 | 18.563 / 39.104 |
+| Encode again | 6.456 / 9.552 | 5.564 / 7.948 | 5.768 / 11.279 |
+
+Fresh native capture improved from 32.43 to 15.25 ms at p50. With all operations included, sampled peak tree RSS fell from 305.9 to 231.0 MiB. Native layout from a parsed DOM rose from 1.55 to 1.89 ms at p50. The separate native CLI extraction took 530.8 ms through exit versus 448.1 ms previously, with peak RSS down from 67.8 to 59.9 MiB. The bundled WASM CLI took 428.5 ms and 57.3 MiB. Three trials cannot establish the cause of small differences.
+
+### Reproduce these trials
+
+Use the [verified test tools](#reproduce-optional-comparisons) on Linux. Run the harness at `23e64b1`. Use another checkout for the baseline. The recorded baseline used an archive of `21ded4e` with the same lockfile install and native library. The Blood sources were identical.
+
+~~~sh
+export BLOOD_CPU=generic
+npm ci --ignore-scripts
+npm run build:core
+git worktree add --detach ../vein-21ded4e 21ded4e
+(cd ../vein-21ded4e && npm ci --ignore-scripts && npm run build:core)
+export BENCH_BASE=../vein-21ded4e BENCH_REV=21ded4e BENCH_RUNS=3
+BENCH_ENGINES=base,vein,wasm,obscura,blood-browser,lightpanda \
+  BENCH_OUT=build/performance.json npm run bench
+BENCH_FIXTURE=flow BENCH_CORE=0 BENCH_CLI=0 \
+  BENCH_ENGINES=base,vein,wasm,obscura,blood-browser \
+  BENCH_OUT=build/flow.json npm run bench
+node_modules/.bin/playwright install chromium firefox
+BENCH_RUNS=2 BENCH_CORE=0 BENCH_CLI=0 BENCH_ENGINES=vein,chromium,firefox \
+  BENCH_OUT=build/browsers.json npm run bench
+~~~
+
 ## Initial comparison at `c4972a1`
 
 On this machine the median warm crawl moved from **114.8 to 236.9 pages/s** for native Vein. Sampled peak tree RSS through the crawl dropped from **262.4 to 197.9 MiB**. Both new backends took longer to start than the baseline. The native build had lower capture latency than WASM. Compare the [three-run JSON](evidence/comparison.json) and [additional browser runs](evidence/external.json) before extrapolating.

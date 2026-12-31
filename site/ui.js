@@ -106,6 +106,16 @@ function loadInspector() {
   document.head.append(script)
 }
 near('#engine', '100px', loadInspector)
+const fixtures = document.querySelectorAll('[data-fixture]')
+for (const button of fixtures) {
+  button.onclick = () => {
+    for (const option of fixtures) {
+      option.setAttribute('aria-pressed', String(option === button))
+      document.getElementById(option.getAttribute('aria-controls')).hidden = option !== button
+    }
+    document.querySelector('.charts.pending')?.classList.remove('pending')
+  }
+}
 document.querySelector('.charts').classList.add('pending')
 near('.charts', '0px', (el) => el.classList.remove('pending'))
 const byId = (id) => document.getElementById(id)

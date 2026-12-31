@@ -20,10 +20,53 @@ const highlighted = verify
   .replaceAll('>', '&gt;')
   .replace(/@export|\b(?:pub|fn|if|return|let|mut|for|in)\b/g, '<b>$&</b>')
   .replace(/\bi32\b|"vein_verify"/g, '<span>$&</span>')
-writeFileSync(
-  output + '/index.html',
-  read('site/index.html').replace('<!-- verify -->', () => highlighted),
-)
+// Render accessible, proportional bars from the exact reports offered for download.
+let home = read('site/index.html').replace('<!-- verify -->', () => highlighted)
+for (const [fixture, file] of [
+  ['fixed', 'performance'],
+  ['flow', 'flow'],
+]) {
+  const path = 'evidence/' + file + '.json'
+  const data = JSON.parse(read(path))
+  if (
+    data.fixture !== fixture ||
+    data.pages !== 997 ||
+    data.runs !== 3 ||
+    !data.revision.startsWith('23e64b1') ||
+    !home.includes(data.revision.slice(0, 7))
+  )
+    throw Error('Unexpected benchmark revision or fixture')
+  const builds = ['base', 'vein'].map((engine) => {
+    const row = data.summary.find((t) => t.engine === engine)
+    const trials = data.trials.filter((t) => t.engine === engine)
+    if (
+      row.completed !== data.runs ||
+      trials.length !== data.runs ||
+      trials.some((t) => t.backend !== 'native' || (engine === 'base' && t.version !== '21ded4e'))
+    )
+      throw Error('Incomplete native measurements')
+    return row
+  })
+  const figures = [
+    ['Warm throughput', 'pagesPerSecond', 0, 'pages/s'],
+    ['Page latency · p95', 'p95', 2, 'ms'],
+    ['Peak memory', 'crawlPeakMiB', 1, 'MiB'],
+  ].map(([title, field, precision, unit]) => {
+    const values = builds.map((row) => row[field])
+    if (!values.every((n) => Number.isFinite(n) && n > 0)) throw Error('Invalid benchmark value')
+    const delta = Math.round((values[1] / values[0] - 1) * 100)
+    const sign = delta < 0 ? '−' : delta > 0 ? '+' : ''
+    const bars = values.map(
+      (n) =>
+        `<div style="--value:${((100 * n) / Math.max(...values)).toFixed(2)}%">${n.toFixed(precision)} ${unit}</div>`,
+    )
+    return `<figure><figcaption>${title} <span>${sign}${Math.abs(delta)}%</span></figcaption>${bars.join('')}</figure>`
+  })
+  const chart = `<div class="charts" id="${fixture}-results"${fixture === 'flow' ? ' hidden' : ''}>${figures.join('')}</div>`
+  home = home.replace('<!-- chart ' + fixture + ' -->', chart)
+  cpSync(path, output + '/' + file + '.json')
+}
+writeFileSync(output + '/index.html', home)
 cpSync('build/inspect.js', output + '/inspect.js')
 cpSync('evidence/followup.json', output + '/measurements.json')
 const player = read('build/demo.html')
