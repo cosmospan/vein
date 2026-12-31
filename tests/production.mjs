@@ -26,6 +26,21 @@ try {
   const node = (...args) => execFileSync(process.execPath, args, { cwd, env, encoding: 'utf8' })
   const cmd = (...args) => JSON.parse(node('cli.mjs', ...args))
   assert.equal(cmd('doctor').backend, 'wasm')
+  // Static reads must work even when a native canvas module cannot be loaded.
+  const staticOnly = node(
+    '--input-type=module',
+    '-e',
+    `
+    import { registerHooks } from 'node:module'
+    registerHooks({ resolve(name,context,next) {
+      if (name==='@napi-rs/canvas'||name==='css-tree'||name==='koffi') throw Error('Unexpected '+name)
+      return next(name,context)
+    }})
+    process.argv=[process.execPath,'cli.mjs','extract','examples/directory.html','--job','examples/fields.json']
+    await import('./cli.mjs')
+  `,
+  )
+  assert.equal(JSON.parse(staticOnly).data.heading, 'Package index')
   const page = 'examples/directory.html'
   const result = cmd('run', page, '--job', 'examples/job.json', '--out', 'frame.png')
   assert.equal(result.action.status, 'verified')

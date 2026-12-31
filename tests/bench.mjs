@@ -1,6 +1,7 @@
 // Test-only loopback harness. Each trial owns a fresh Node process tree.
 import { createServer } from 'node:http'
-import { fork, execFileSync } from 'node:child_process'
+import assert from 'node:assert/strict'
+import { fork, spawn, execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { cpus, release, totalmem, availableParallelism } from 'node:os'
 import { once } from 'node:events'
@@ -87,6 +88,46 @@ const server = createServer((req, res) => {
 server.listen(0, '127.0.0.1')
 await once(server, 'listening')
 const base = 'http://127.0.0.1:' + server.address().port
+// Measure a fresh CLI separately, after shutting down the navigation
+// worker. Include process exit and validate the same local extraction.
+async function cliTrial(engine, backend) {
+  const root = engine === 'base' ? env.BENCH_BASE : '.'
+  const args = [
+    resolve(root, 'cli.mjs'),
+    'extract',
+    'examples/directory.html',
+    '--job',
+    'examples/fields.json',
+  ]
+  const start = performance.now()
+  const child = spawn(process.execPath, args, {
+    env: { ...env, VEIN_BACKEND: backend },
+    stdio: ['ignore', 'pipe', 'inherit'],
+    timeout: 30000,
+  })
+  let output = '',
+    peak = 0
+  child.stdout.setEncoding('utf8').on('data', (chunk) => {
+    output += chunk
+  })
+  const timer = setInterval(() => {
+    peak = Math.max(peak, tree(child.pid))
+  }, 50)
+  try {
+    const [code] = await once(child, 'close')
+    const ms = performance.now() - start
+    assert.equal(code, 0, 'CLI extraction failed')
+    const response = JSON.parse(output)
+    assert.equal(response.complete, true)
+    assert.equal(response.data.heading, 'Package index')
+    assert.deepEqual(response.data.names, ['Viewport', 'Waypoint', 'Ledger', 'Palette'])
+    if (response.backend) assert.equal(response.backend, backend)
+    return { ms, peakTreeMiB: peak || null }
+  } finally {
+    clearInterval(timer)
+  }
+}
+
 async function trial(engine, run) {
   const version = ['obscura', 'blood-browser', 'lightpanda'].includes(engine)
     ? execFileSync(engine, [engine === 'lightpanda' ? 'version' : '--version'], {
@@ -99,7 +140,11 @@ async function trial(engine, run) {
     env: {
       ...env,
       VEIN_BACKEND:
-        engine === 'wasm' ? 'wasm' : engine === 'vein' ? env.VEIN_BACKEND || 'auto' : 'native',
+        engine === 'wasm'
+          ? 'wasm'
+          : engine === 'vein'
+            ? env.VEIN_BACKEND || 'auto'
+            : env.BENCH_BASE_BACKEND || 'native',
       LIGHTPANDA_DISABLE_TELEMETRY: 'true',
     },
     timeout: 480000,
@@ -127,6 +172,7 @@ async function trial(engine, run) {
     engine,
     run,
     coldMs,
+    cli: result.backend && env.BENCH_CLI !== '0' ? await cliTrial(engine, result.backend) : undefined,
     coldPeakMiB: coldPeak || null,
     crawlPeakMiB: crawlPeak || null,
     peakTreeMiB: peak || null,
@@ -178,6 +224,8 @@ report.summary = engines.map((engine) => {
   return {
     engine,
     completed: trials.length,
+    cliMs: median(trials.map((t) => t.cli?.ms)),
+    cliPeakMiB: median(trials.map((t) => t.cli?.peakTreeMiB)),
     coldMs: median(trials.map((t) => t.coldMs)),
     pagesPerSecond: stat('perSec'),
     p50: stat('p50'),

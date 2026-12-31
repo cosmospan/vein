@@ -104,7 +104,7 @@ async function main() {
   if (cmd === 'render' && !v.out) throw Error('render requires --out')
   if (cmd !== 'run' && (job.click || job.expect)) throw Error('only run accepts actions')
   if (cmd === 'extract' && !v.out && !job.waitFor && !job.viewport) {
-    const { scrape } = await import('./lib/session.mjs')
+    const { scrape } = await import('./lib/source.mjs')
     const result = await scrape(source, job.fields)
     console.log(JSON.stringify(result))
     if (!result.complete) process.exitCode = 2

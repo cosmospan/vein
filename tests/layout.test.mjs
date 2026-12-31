@@ -323,3 +323,20 @@ test('column main-axis sizing, auto margins and cross alignment share the native
     ),
   )
 })
+
+test('forced WASM paints preserve caller buffers on errors and retain spare capacity', () => {
+  const pixels = new Uint32Array(32 * 32).fill(123)
+  const bad = Int32Array.of(0, 0, 10, 10, 0, 0, 0, 256)
+  const state = new Int32Array(13).fill(222),
+    damage = Uint32Array.of(9)
+  assert.equal(wasm.render(pixels, bad, state, damage, 32, 32, 0, 1), -4)
+  assert.ok(pixels.every((x) => x === 123))
+  assert.ok(state.every((x) => x === 222))
+  assert.equal(damage[0], 9)
+  const extra = new Uint32Array(32 * 32 + 1).fill(321)
+  bad[7] = 255
+  assert.equal(wasm.render(extra, bad, state, damage, 32, 32, 0xffffff, 1), 1)
+  assert.equal(extra.at(-1), 321)
+  assert.equal(extra[0], 0xff000000)
+  assert.equal(extra.at(-2), 0xffffffff)
+})
