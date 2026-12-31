@@ -1,31 +1,51 @@
 [![Vein — A browser engine for agents and humans](site/cover.png)](https://vein.cosmospan.com/)
 
-# Vein · Browser engine alpha
+# Vein 0.2 · development
 
-[Website](https://vein.cosmospan.com/) · [Interactive playground](https://vein.cosmospan.com/playground/) · [Engine release](https://github.com/cosmospan/vein/releases/tag/v0.1.0-alpha.2) · [Test report](TESTS.md)
+[Current test report](TESTS.md) · [Benchmark method and data](BENCHMARKS.md) · [Published alpha v0.1.0-alpha.2](https://github.com/cosmospan/vein/releases/tag/v0.1.0-alpha.2)
 
-Vein is an independent browser engine for agents and humans. Its rendering core is written in Blood and runs without an installed browser. Inspect a page, verify where a menu opened, or extract a dataset with field-level evidence. Blood handles layout, CPU box painting, hit testing and validation. A Node host supplies HTML and CSS parsing, text rendering and networking.
+Vein reads static HTML, computes boxes, verifies declarative popovers and returns structured data with evidence. Blood handles layout, box painting, hit testing and validation. Node supplies parsing, text measurement, glyphs and networking. Page JavaScript stays inert.
 
-**Try it first.** Open the [playground](https://vein.cosmospan.com/playground/), click **Categories**, then check how the menu follows its button when the viewport changes. The regression control checks an intentionally misplaced menu. The offline demo on the engine release runs entirely on your machine.
+These instructions target **this unreleased checkout**. The published alpha and [public site](https://vein.cosmospan.com/) have their own instructions. The npm package is private.
 
-This is an early engine with a limited HTML and CSS subset. Native page scripts stay inert. See [engine boundaries](#engine-boundary) before choosing a workload.
+## Start here
 
-## Use the CLI
-
-The tested setup is Apple Silicon, Node 26.8.1, Blood 0.0.27 and LLVM 22. Clone the engine source and build locally. Use a fresh output filename for each capture.
+Use Node 26 and npm in the repository root. A clean install uses the bundled Blood WebAssembly module. No compiler, browser download or system-wide install is required. Keep platform-specific optional npm dependencies enabled for Canvas.
 
 ~~~sh
-git clone --branch v0.1.0-alpha.2 --depth 1 https://github.com/cosmospan/vein.git
-cd vein
 npm ci --omit=dev --ignore-scripts --no-audit --no-fund
-npm run build:core
-node cli.mjs observe examples/directory.html
+node cli.mjs doctor
 node cli.mjs run examples/directory.html --job examples/job.json --out frame.png
-node cli.mjs extract examples/directory.html --job examples/fields.json
-node cli.mjs render examples/overlay.html --out anchor.png
 ~~~
 
-Use the launcher through Node. The CLI emits JSON. A nonzero exit indicates a command error (1) or an incomplete extraction, failed verification or unverified action (2). A deliberately paused crawl returns 0 with finished=false. Always inspect the action status separately from extraction completeness.
+Expect `"ok":true` and `"backend":"wasm"` from doctor in a clean checkout. The job opens Categories, verifies its right edge and 8 px gap, extracts four packages and saves a PNG. Look for `action.status` equal to `verified` and `complete` equal to `true`. Pick a fresh filename each time.
+
+~~~sh
+node cli.mjs --help
+node cli.mjs observe examples/directory.html --width 900 --height 800
+node cli.mjs extract examples/directory.html --job examples/fields.json
+node cli.mjs render examples/overlay.html --out anchor.png
+npm run bench
+~~~
+
+The CLI writes JSON to stdout and errors to stderr. Exit 1 indicates an error. Exit 2 indicates incomplete extraction or an unsuccessful or unverified action. A deliberately paused crawl returns 0 with `finished=false`. Always inspect action status separately from extraction completeness.
+
+### Node API
+
+~~~sh
+node --input-type=module <<'JS'
+import { backend, openSession, run } from './index.mjs'
+
+const page = await openSession('examples/directory.html', { width: 900, height: 800 })
+const button = page.observe().controls.find(c => c.actionable)
+const action = page.act(button.ref, { selector: '#menu', below: true, gap: 8 })
+console.log(backend, action.status, action.observed)
+const { data } = await run('examples/directory.html', { fields: { title: 'h1' } })
+console.log(data.title)
+JS
+~~~
+
+`Session(html, source, width, height)` takes HTML directly with `new`. `observe()` and `extract(fields)` share the current snapshot. An action that refreshes the scene invalidates earlier refs. `page.frame.png()` materializes pixels on first use. Save the old frame before acting to compare snapshots. `run(source, { viewport, fields, click, expect, capture: true })` returns a PNG buffer in `png` and the observation, including warnings. Viewports default to 1280 × 800 and accept integer dimensions from 1 to 4096. `scrape(source, fields)` and `crawl(source, fields, options)` are source-only shortcuts. See [examples/job.json](examples/job.json) for the job shape.
 
 ### Crawl and resume
 
@@ -42,7 +62,7 @@ Defaults are ten pages, depth three and links matched by a[href]. Set --pages, -
 
 A single string means one CSS match. A field object accepts selector, all and a limited attr such as href or datetime. The example schemas are in examples/. Missing, ambiguous, incomplete repeated values and field byte limits produce explicit errors. Evidence contains the snapshot ID, selector, requested attribute and matched indices. The top-level source and timestamp apply to all fields. A digest is an identifier, not an archived copy of the page.
 
-Static extract and crawl skip rendering, use DOM text content and may include hidden content. Scripts are inert. Inputs are UTF-8, up to 2 MiB, 100,000 parsed nodes and depth 80. An extraction has a 256 KiB value budget. Use trusted, authorized targets only. For example, this reads a public index without running JavaScript.
+Plain extract (without a viewport, capture or waitFor) and crawl skip rendering, use DOM text content and may include hidden content. Scripts are inert. Inputs are UTF-8, up to 4 MiB per document and 2 MiB per text node, 100,000 parsed nodes and depth 80. An extraction has a 256 KiB value budget. Use trusted, authorized targets only. For example, this reads a public index without running JavaScript.
 
 ~~~sh
 node cli.mjs extract https://www.w3.org/TR/ --job examples/headings.json
@@ -56,34 +76,65 @@ node cli.mjs mcp examples/directory.html
 
 The stdio MCP server is bound to one operator-selected page. Use absolute paths for the CLI and input when configuring a client. It does not give the agent a filesystem picker, arbitrary navigation or an evaluator.
 
+A typical client configuration uses absolute paths. Replace `/path/to/vein` twice.
+
+~~~json
+{
+  "mcpServers": {
+    "vein": {
+      "command": "node",
+      "args": ["/path/to/vein/cli.mjs", "mcp", "/path/to/vein/examples/directory.html"]
+    }
+  }
+}
+~~~
+
 1. Call observe with an empty object. Use the reference for the actionable Categories button.
 2. Call act with that ref and expect set to the object in examples/job.json. The status should be verified. The previous reference now returns stale_ref.
 3. Call extract with the fields object from the job. Check its snapshot against the action result.
 4. Call capture for a PNG from the same session.
 
-Native actions are limited to declarative button popovers. Center-point hit testing rejects covered and offscreen targets. Verification checks the requested target and, if requested, its edge alignment and vertical gap within one CSS pixel. No expectation gives an unverified status. This does not prove an arbitrary application transaction succeeded.
+Vein actions are limited to declarative button popovers. Center-point hit testing rejects covered and offscreen targets. Verification checks the requested target and, if requested, its edge alignment and vertical gap within one CSS pixel. No expectation gives an unverified status. This does not prove an arbitrary application transaction succeeded.
+
+### Backends and troubleshooting
+
+- `VEIN_BACKEND=auto` prefers a local shared library when present. A missing build selects `runtime/vein.wasm`. A broken or stale native build reports an error. Use `VEIN_BACKEND=wasm node cli.mjs doctor` to isolate it or rebuild and try `VEIN_BACKEND=native node cli.mjs doctor`.
+- Missing Canvas bindings usually mean the install omitted optional platform packages. Reinstall with `npm ci --include=optional --ignore-scripts` on the target machine.
+- `EEXIST` protects existing captures and checkpoints. Choose a new path or resume a matching checkpoint. On `stale_ref` call observe again. A missing field may require JavaScript. Inspect `warnings` and the original HTML.
+- The MCP command waits for a client on stdio. The doctor command prints a one-shot check instead.
 
 ## Engine boundary
 
 | Layer | Implemented here |
 |---|---|
-| Blood | Layout of a block stack, simplified row flex and equal-width grid, text wrapping, CPU box paint, tile damage, simple named CSS anchors, hit testing, verification, whitespace normalization, field validation and URL admission |
+| Blood | Layout of a block stack, wrapping row flex and fixed/fractional grid, text wrapping, CPU box paint, tile damage, simple named CSS anchors, hit testing, verification, whitespace normalization, field validation and URL admission |
 | Node host | CLI, MCP, network and file I/O, HTML parsing through parse5 and LinkeDOM, CSS parsing through css-tree, reduced cascade, text measurement and glyphs through Canvas, evidence, checkpoint orchestration |
-| Web demo | The same Blood exports compiled to WASM, with the browser supplying parsing and canvas APIs. A fixed example and three viewport widths are available. |
+| Web demo | The same Blood exports compiled to WASM, with the browser supplying parsing and canvas APIs. A fixed example and four viewport widths are available. |
 
 Vein always uses its own renderer. The comparison suite opens local fixtures independently in Chromium and Firefox.
 
-The native scene currently has a 4,096-node layout budget. Expect differences for inline flow, mixed text, margins, selectors, percentages, stacking, unsupported CSS, complex typography and scrolling. Images, media, external styles, JavaScript execution and a full web event loop are absent in the independent renderer. Some unsupported styles are ignored without a warning. The tile painter supports damage tracking, while this preview rebuilds each scene on input.
+### CSS coverage
+
+- Inline styles and style blocks support a subset of selectors, specificity, `!important`, `:root`, inherited case-sensitive custom properties and nested `var()` fallbacks. Media conditions cover screen/all, min/max/exact width or height (px, em, rem), orientation, conjunctions and comma lists.
+- Block flow uses integer CSS pixels, positive sibling margin collapse, padding, horizontal auto margins, content/border boxes and min/max constraints. Lengths include px, em, rem, viewport units, horizontal percentages through 100% and simple `calc(50% - 1rem)` widths. Rectangular `overflow:hidden` and `clip` apply to painting and hit tests.
+- Row flex supports shorthand, grow, scaled shrink, basis, wrapping, gaps, auto margins and alignment within and across lines. Grid uses row-major placement, implicit rows and up to 128 columns of px or fractional tracks, a whole-list numeric `repeat` and `minmax(0,1fr)`. Item justification and row alignment support common keywords.
+- Intrinsic sizes, inline flow, typography, stacking and rounded clipping are approximate. No column/reverse flex, grid spans, explicit grid rows, percentage heights, scrolling, external styles, image rendering, page scripting or event loop. Warnings flag many unsupported features. They are not a conformance check.
+
+Rendering caps scenes at 4,096 visited nodes and 65,536 words. The Blood ABI validates nesting, word ranges and track offsets, limits flex redistribution to 64 passes and rejects excessive paint work. Layout uses integer boxes and 1/64 px text advances. See [the layout implementation](src/layout.blood) and [record encoder](lib/geometry.mjs).
 
 ### Build and test
+
+For the native library use Blood 0.0.27, Clang 16+ and wasm-ld. The [Linux workflow](.github/workflows/development.yml) pins the archive checksum and sets `BLOOD_CPU=generic`. With a production install, `npm run build:core` builds both Blood targets. For the offline playground only, use a full install and `npm run playground`, then open `build/demo.html` locally. The mobile option applies an extra media rule visible in the source panel.
 
 ~~~sh
 npm ci --ignore-scripts --no-audit --no-fund
 npm run build
 npm test
+npm run test:wasm
+npm run test:production
 ~~~
 
-The core build produces a native static archive, shared library, C header and WebAssembly module. The full build adds the offline demo. The default tests skip browser comparisons. The full gate uses Playwright for comparisons and website checks. Set PLAYWRIGHT_BROWSERS_PATH if using a custom browser cache.
+The core build produces a native static archive, shared library, C header and WebAssembly module. The full build adds the offline demo. The default tests skip browser comparisons. After a Blood change, inspect the WASM imports, exports and parity results, then copy the reviewed build to `runtime/vein.wasm`. The full gate compares these files byte for byte and uses Playwright for comparisons and website checks. Set PLAYWRIGHT_BROWSERS_PATH if using a custom browser cache.
 
 ~~~sh
 ./node_modules/.bin/playwright install chromium --only-shell
@@ -91,10 +142,10 @@ The core build produces a native static archive, shared library, C header and We
 npm run gate
 ~~~
 
-Use trusted fixtures for browser comparisons. Crawl only sources you have permission to read, with appropriate site limits. This alpha has no robots.txt policy engine, anti-abuse service controls, secret store or hosted workers. Credentials should never be placed in sources or jobs.
+Use trusted fixtures for browser comparisons. Crawl only sources you have permission to read, with appropriate site limits. This development build has no robots.txt policy engine, anti-abuse service controls, secret store or hosted workers. Credentials should never be placed in sources or jobs.
 
 ### Release checks
 
 Run `npm run gate` on the candidate revision before creating an engine prerelease. The gate requires the external browser binaries and includes the static site tests. The public release workflow assembles the site from the committed WebAssembly module, tests it with Chromium and deploys only static assets to the existing Cloudflare project. The npm package remains private.
 
-The source is for evaluation. Production readiness, broad compatibility and performance advantages have yet to be demonstrated.
+The source is for evaluation. The [benchmark report](BENCHMARKS.md) describes specific workloads and their limitations.

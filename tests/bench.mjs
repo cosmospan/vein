@@ -40,6 +40,16 @@ function tree(pid) {
   }
   return rss / 1024
 }
+function revision() {
+  try {
+    return execFileSync('git', ['rev-parse', 'HEAD'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim()
+  } catch {
+    return null
+  }
+}
 const report = {
   machine: {
     node: process.version,
@@ -52,7 +62,7 @@ const report = {
     quota: read('/sys/fs/cgroup/cpu.max'),
     memoryLimit: read('/sys/fs/cgroup/memory.max'),
   },
-  revision: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
+  revision: revision(),
   pages,
   runs,
   engines,
@@ -94,7 +104,8 @@ async function trial(engine, run) {
     },
     timeout: 480000,
   })
-  let crawlPeak,
+  let coldPeak,
+    crawlPeak,
     peak = 0,
     coldMs,
     result
@@ -106,6 +117,7 @@ async function trial(engine, run) {
     if (m.ready) coldMs = performance.now() - start
     else if (!m.crawled) result = m
     sample()
+    if (m.ready) coldPeak = peak
     if (m.crawled) crawlPeak = peak
   })
   const [code] = await once(child, 'exit')
@@ -115,6 +127,7 @@ async function trial(engine, run) {
     engine,
     run,
     coldMs,
+    coldPeakMiB: coldPeak || null,
     crawlPeakMiB: crawlPeak || null,
     peakTreeMiB: peak || null,
     ...result,
@@ -135,8 +148,8 @@ try {
             Object.fromEntries(
               Object.entries({
                 ...r,
-                coldMs: t.coldMs,
-                treeMiB: r.name === 'crawl' ? t.crawlPeakMiB : t.peakTreeMiB,
+                coldMs: r.name === 'first' ? t.coldMs : null,
+                treeMiB: r.name === 'first' ? t.coldPeakMiB : r.name === 'crawl' ? t.crawlPeakMiB : null,
               }).map(([k, v]) => [k, typeof v === 'number' ? +v.toFixed(4) : v]),
             ),
           ),
@@ -153,4 +166,33 @@ try {
   server.closeAllConnections()
   server.close()
 }
+function median(values) {
+  if (!values.length || values.some((v) => v == null)) return null
+  values.sort((a, b) => a - b)
+  const mid = Math.floor(values.length / 2)
+  return (values[mid] + values[Math.floor((values.length - 1) / 2)]) / 2
+}
+report.summary = engines.map((engine) => {
+  const trials = report.trials.filter((t) => t.engine === engine && !t.error)
+  const stat = (key) => median(trials.map((t) => t.rows.find((row) => row.name === 'crawl')[key]))
+  return {
+    engine,
+    completed: trials.length,
+    coldMs: median(trials.map((t) => t.coldMs)),
+    pagesPerSecond: stat('perSec'),
+    p50: stat('p50'),
+    p95: stat('p95'),
+    crawlPeakMiB: median(trials.map((t) => t.crawlPeakMiB)),
+    peakTreeMiB: median(trials.map((t) => t.peakTreeMiB)),
+  }
+})
+writeFileSync(output, JSON.stringify(report, null, 2) + '\n')
+console.log('Median by engine · times in ms · sampled process tree RSS in MiB')
+console.table(
+  report.summary.map((row) =>
+    Object.fromEntries(
+      Object.entries(row).map(([k, v]) => [k, typeof v === 'number' ? +v.toFixed(2) : v]),
+    ),
+  ),
+)
 console.log('JSON', output, '· JS / dynamic scripts unsupported in Vein')

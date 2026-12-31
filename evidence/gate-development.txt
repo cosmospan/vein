@@ -1,0 +1,73 @@
+> vein-engine@0.2.0-dev.0 gate
+> sh gate.sh
+
+
+> vein-engine@0.2.0-dev.0 check
+> npm run build && npm test
+
+
+> vein-engine@0.2.0-dev.0 build
+> sh build.sh
+
+ok: check
+ok: 0 lint findings
+ok listed=0 picked=12 executed=0 passed=12 failed=0 skipped=0 refused=0 cached=12
+ok: built vein -> ../build/vein.a
+ok: built vein -> ../build/vein.so
+ok: built vein -> ../build/vein.wasm
+
+> vein-engine@0.2.0-dev.0 test
+> node --test --test-concurrency=1 tests/*.test.mjs
+
+✔ inline text, links and punctuation share a line and keep distinct hit boxes (29.640672ms)
+✔ positive margins collapse between blocks and stay inside padded containers (4.291386ms)
+✔ indexed selectors preserve cascade order, importance and hidden content (10.454432ms)
+✔ HTML normalization preserves entities, script text and implicit table rows (726.050883ms)
+✔ reused paint storage keeps prior captures intact and offscreen nodes queryable (121.841003ms)
+✔ custom properties inherit computed values, with nested fallbacks and local overrides (36.707069ms)
+✔ cyclic variables are invalid even through fallbacks, while other values still resolve (3.006801ms)
+✔ custom property chains have a bounded resolution depth (11.879916ms)
+✔ layout ABI rejects crossing subtrees, aliased, overlapping and invalid records (18.511303ms)
+✔ large flex rows and cumulative word offsets stay bounded on both backends (65.811413ms)
+✔ native and WASM match on weighted tracks, wrapping and raster damage (1.434852ms)
+✔ responsive units, media attributes, calc, constrained content and border boxes (69.993075ms)
+✔ flex redistribution uses unbounded bases, fractional factors and auto margins (10.548374ms)
+✔ rectangular overflow clips backgrounds, glyphs and hit targets without changing layout (63.311628ms)
+✔ unpainted frames survive DOM mutations, later actions and independent captures (169.228651ms)
+✔ unsupported CSS is reported, repeated variable expansion and tracks are bounded (1164.722766ms)
+✔ native CSS regression uses real HTML, named anchors and exact coordinates (33.002398ms)
+✔ native action changes painted pixels and invalidates previous references (85.203093ms)
+✔ wrong placement, wrong target, missing check and ambiguous control cannot pass (100.010359ms)
+✔ disabled, covered, offscreen and cross-document references (17.111449ms)
+✔ extraction retains field evidence and reports missing, blank and ambiguous values (12.824458ms)
+✔ grid layout, centered container and wrapping across viewports (24.904656ms)
+✔ malformed native records and input limits fail closed (229.739779ms)
+✔ native scripts stay inert, engine selection never silently changes (83.314417ms)
+✔ WASM agrees on anchor regression (2.098021ms)
+✔ scraping a document above the scene limit does not allocate a scene (211.54467ms)
+✔ compare delayed content with chromium (719.312161ms)
+✔ compare menu and registry geometry with chromium (535.276923ms)
+✔ compare delayed content with firefox (4271.627157ms)
+✔ compare menu and registry geometry with firefox (4948.655482ms)
+✔ offline Blood WASM interactive preview in chromium (1227.622034ms)
+✔ offline Blood WASM interactive preview in firefox (6419.250321ms)
+✔ responsive layout differential in chromium (741.668006ms)
+✔ responsive layout differential in firefox (5826.951765ms)
+✔ Vein rejects engine selection in API calls, CLI flags and job files (1607.625795ms)
+✔ native CLI verifies expected geometry, writes a PNG and rejects accidental overwrite (5476.169334ms)
+✔ stdio MCP client connects, clicks once, inspects evidence and captures the same scene (1646.310572ms)
+✔ crawl checkpoint survives process exit, loops and repeat resume (5048.008658ms)
+✔ file crawl keeps symlinks outside source root, respects page and depth budgets (36.844684ms)
+✔ network crawl reports redirects and failed pages without leaving the selected origin (1628.552117ms)
+✔ 1,000 local pages produce 1,000 unique records despite duplicate links (1692.485189ms)
+✔ doctor and Node entry point select Blood backends and honor scene dimensions (3858.903139ms)
+ℹ tests 42
+ℹ suites 0
+ℹ pass 42
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 55199.802974
+chromium http://127.0.0.1:36639 passed animation, reduced motion, six viewports, controls, navigation and WASM playground
+firefox http://127.0.0.1:36639 passed animation, reduced motion, six viewports, controls, navigation and WASM playground
