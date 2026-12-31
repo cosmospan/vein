@@ -33,6 +33,12 @@ jobs:
           chmod +x toolchain/blood
           toolchain/blood --version
           echo "$PWD/toolchain" >> "$GITHUB_PATH"
+          if ! test -x /usr/lib/llvm-18/bin/wasm-ld; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends lld-18
+          fi
+          export PATH="/usr/lib/llvm-18/bin:$PATH"
+          echo /usr/lib/llvm-18/bin >> "$GITHUB_PATH"
           clang --version
           wasm-ld --version
       - name: Build native and WebAssembly targets
