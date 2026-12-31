@@ -32,6 +32,7 @@ function bind(name, writable = []) {
   }
 }
 export const layout = bind('layout', [2, 3]),
+  layoutV2 = bind('layout_v2', [3, 4]),
   paint = bind('render', [0, 2, 3]),
   anchor = bind('anchor', [1]),
   hit = bind('hit'),
