@@ -49,5 +49,7 @@ jobs:
         run: |
           node_modules/.bin/playwright install --with-deps chromium firefox
           VEIN_REFERENCE=1 npm test
+          npm run test:wasm
+          npm run test:production
           node tools/site.mjs
           node tools/site-test.mjs

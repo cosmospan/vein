@@ -12,7 +12,9 @@
     "check": "npm run build && npm test",
     "bench": "node tests/bench.mjs",
     "doctor": "node cli.mjs doctor",
-    "test:wasm": "VEIN_BACKEND=wasm npm test"
+    "test:wasm": "VEIN_BACKEND=wasm npm test",
+    "test:production": "node tests/production.mjs",
+    "playground": "node demo/build.mjs --bundled"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",

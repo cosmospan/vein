@@ -2,6 +2,8 @@ import { build } from 'esbuild'
 import { resolve } from 'node:path'
 import fs from 'node:fs'
 const read = (p) => fs.readFileSync(p, 'utf8')
+fs.mkdirSync('build', { recursive: true })
+const modulePath = process.argv.includes('--bundled') ? 'runtime/vein.wasm' : 'build/vein.wasm'
 const out = await build({
   entryPoints: ['demo/app.mjs'],
   bundle: true,
@@ -10,7 +12,7 @@ const out = await build({
   write: false,
   define: {
     FIXTURE: JSON.stringify(read('examples/directory.html')),
-    BINARY: JSON.stringify(fs.readFileSync('build/vein.wasm').toString('base64')),
+    BINARY: JSON.stringify(fs.readFileSync(modulePath).toString('base64')),
   },
   plugins: [
     {

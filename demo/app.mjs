@@ -1,7 +1,22 @@
 import { render } from '../lib/render.mjs'
 import { boot, verify, clean, field } from './wasm.mjs'
 const $ = (id) => document.getElementById(id)
-const source = FIXTURE
+const source = FIXTURE.replace(
+  '</style>',
+  `
+@media (max-width: 600px) {
+  :root { --gutter: 16px }
+  main { padding: 18px var(--gutter) }
+  .brand { font-size: 18px }
+  .label { width: 120px }
+  .rule { margin: 8px 0 20px }
+  h1 { font-size: 22px; line-height: 28px; width: 170px }
+  button { flex: none; width: 140px }
+  .grid { grid-template-columns: 1fr; gap: var(--gutter) }
+  article { padding: 16px }
+}
+</style>`,
+)
 async function start() {
   await boot(Uint8Array.from(atob(BINARY), (c) => c.charCodeAt(0)))
   const doc = new DOMParser().parseFromString(source, 'text/html')
@@ -19,6 +34,11 @@ async function start() {
     $('frame').replaceChildren(frame.canvas)
     $('button').textContent = origin(box)
     $('menu').textContent = origin(menu)
+    $('columns').textContent =
+      getBox(doc.querySelectorAll('article')[1])[0] === getBox(doc.querySelector('article'))[0]
+        ? '1 column'
+        : '2 columns'
+    $('warnings').textContent = frame.warnings.join(' · ') || 'No layout warnings'
     $('number').textContent = String(++number)
     $('toggle').textContent = open ? 'Close Categories' : 'Open Categories'
     $('result').textContent = !menu
@@ -51,6 +71,24 @@ async function start() {
     $('result').textContent = mismatch === 0 ? 'Rejected · menu at (0, 0)' : 'Unexpected result'
   }
   $('source').textContent = source
+  $('save').onclick = () => {
+    const link = document.createElement('a')
+    link.download = 'vein-' + $('width').value + '.png'
+    link.href = frame.canvas.toDataURL('image/png')
+    link.click()
+  }
+  $('copy').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(source)
+      $('copy').textContent = 'Copied'
+    } catch {
+      const range = document.createRange()
+      range.selectNodeContents($('source'))
+      getSelection().removeAllRanges()
+      getSelection().addRange(range)
+      $('copy').textContent = 'Selected'
+    }
+  }
   const extract = (selector) => {
     const values = [...doc.querySelectorAll(selector)].map((n) => clean(n.textContent))
     if (

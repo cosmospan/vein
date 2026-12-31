@@ -60,6 +60,7 @@ test('stdio MCP client connects, clicks once, inspects evidence and captures the
       return JSON.parse(r.content[0].text)
     }
     const view = await call('observe')
+    assert.match(view.backend, /^(wasm|native)$/)
     const ref = view.controls[0].ref
     const click = await call('act', { ref, expect: { selector: '#menu', below: true, gap: 8 } })
     assert.equal(click.status, 'verified')
@@ -180,3 +181,20 @@ test(
     )
   },
 )
+
+test('doctor and Node entry point select Blood backends and honor scene dimensions', async () => {
+  const { backend, run } = await import('../index.mjs')
+  const info = await cmd('doctor')
+  assert.equal(info.ok, true)
+  assert.equal(info.backend, backend)
+  const view = await cmd('observe', page, '--width', '900', '--height', '600')
+  const r = await run(page, { viewport: { width: 900, height: 600 } })
+  assert.deepEqual(view.controls[0].box, r.controls[0].box)
+  assert.equal(r.controls[0].box[0], 744)
+  await assert.rejects(run(page, { viewport: { width: 4097, height: 1 } }))
+  const exec = promisify(execFile)
+  const invoke = (value) =>
+    exec(process.execPath, ['cli.mjs', 'doctor'], { env: { ...process.env, VEIN_BACKEND: value } })
+  assert.equal(JSON.parse((await invoke('wasm')).stdout).backend, 'wasm')
+  await assert.rejects(invoke('other'), /VEIN_BACKEND/)
+})

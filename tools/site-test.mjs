@@ -86,16 +86,40 @@ try {
       assert.match(await p.textContent('#example .copy'), /Copied|Selected/)
       await p.click('.actions a[href="#docs"]')
       await p.waitForURL('**/#docs')
+      for (const [guide, part] of [
+        ['node', 'index.mjs'],
+        ['mcp', 'cli.mjs mcp'],
+        ['release', 'build:core'],
+        ['shell', 'doctor'],
+      ]) {
+        await p.click('[data-guide="' + guide + '"]')
+        assert.ok((await p.textContent('#install .command')).includes(part))
+      }
       await p.click('.primary')
       await p.waitForURL('**/playground/')
       await p.click('#toggle')
       await p.locator('#result').filter({ hasText: 'Verified' }).waitFor({ timeout: 6000 })
       await p.selectOption('#width', '900')
       assert.equal(await p.textContent('#menu'), '636, 224')
+      await p.selectOption('#width', '390')
+      assert.equal(await p.textContent('#columns'), '1 column')
+      assert.match(await p.textContent('#result'), /Verified/)
+      assert.equal(await p.textContent('#warnings'), 'No layout warnings')
+      const download = p.waitForEvent('download')
+      await p.click('#save')
+      assert.equal((await download).suggestedFilename(), 'vein-390.png')
       await p.click('#regression')
       assert.match(await p.textContent('#result'), /Rejected/)
       await p.click('header a')
       await p.locator('#flow').waitFor()
+      await p.emulateMedia({ reducedMotion: 'no-preference' })
+      await p.locator('#motion[aria-label="Pause animation"]').waitFor()
+      const playing = await frame()
+      await p.waitForTimeout(350)
+      assert.notEqual(playing, await frame())
+      await p.screenshot({ path: 'build/' + driver.name() + '-home.png' })
+      await p.emulateMedia({ reducedMotion: 'reduce' })
+      await p.locator('#motion[aria-label="Play animation"]').waitFor()
       assert.deepEqual(errors, [])
       console.log(
         driver.name(),

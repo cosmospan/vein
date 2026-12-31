@@ -18,7 +18,7 @@ const snippets = {
     },
   ],
   crawl: [
-    'node cli.mjs crawl examples/directory.html \\\n  --job examples/fields.json',
+    'node cli.mjs crawl examples/directory.html --job examples/fields.json --checkpoint sample.checkpoint.json --batch 1\nnode cli.mjs crawl examples/directory.html --job examples/fields.json --checkpoint sample.checkpoint.json --resume',
     { finished: true, complete: true, skipped: { duplicate: 1, scope: 0, depth: 0, limit: 0 } },
   ],
 }
@@ -50,3 +50,43 @@ for (const b of document.querySelectorAll('.copy')) {
     setTimeout(() => (b.textContent = 'Copy'), 1800)
   }
 }
+
+const install = document.querySelector('#install .command')
+const guide = document.querySelector('#guide')
+const guides = {
+  shell: ['Shell', install.textContent, guide.textContent],
+  node: [
+    'Shell · Node ESM',
+    `node --input-type=module <<'JS'
+import { run } from './index.mjs'
+const result = await run('examples/directory.html', {
+  fields: { title: 'h1' }
+})
+console.log(result.backend, result.data.title)
+JS`,
+    'After installing, run this from the repository root. Expect the selected backend and “Package index”.',
+  ],
+  mcp: [
+    'Shell · stdio',
+    'node cli.mjs mcp examples/directory.html',
+    'Configure an MCP client to launch this command with absolute paths. Call observe, then act with the Categories ref and the expectation in examples/job.json. Call capture for a PNG.',
+  ],
+  release: [
+    'Shell · v0.1.0-alpha.2',
+    `git clone --branch v0.1.0-alpha.2 --depth 1 https://github.com/cosmospan/vein.git vein-alpha
+cd vein-alpha
+npm ci --omit=dev --ignore-scripts
+npm run build:core
+node cli.mjs observe examples/directory.html`,
+    'The published alpha has a separate installation. It requires Node 26, Blood 0.0.27 and LLVM with wasm-ld. The bundled Node runtime and doctor are in development.',
+  ],
+}
+const choices = document.querySelectorAll('[data-guide]')
+for (const button of choices)
+  button.onclick = () => {
+    const [kind, command, hint] = guides[button.dataset.guide]
+    for (const option of choices) option.setAttribute('aria-pressed', String(button === option))
+    document.querySelector('#example-kind').textContent = kind
+    install.textContent = command
+    guide.textContent = hint
+  }

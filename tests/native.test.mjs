@@ -111,7 +111,7 @@ test('native scripts stay inert, engine selection never silently changes', async
   await assert.rejects(run('examples/dynamic.html', { waitFor: 'h2' }), /unavailable/)
 })
 test('WASM agrees on anchor regression', async () => {
-  const { instance } = await WebAssembly.instantiate(await readFile('build/vein.wasm'), {})
+  const { instance } = await WebAssembly.instantiate(await readFile('runtime/vein.wasm'), {})
   const e = instance.exports
   e.__wasm_call_ctors?.()
   const a = e.blood_alloc(16, 16),

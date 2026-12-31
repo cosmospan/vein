@@ -1,10 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, existsSync } from 'node:fs'
 import { Session } from '../lib/session.mjs'
 import { layoutV2, paint } from '../lib/core.mjs'
 import { wasmBindings } from '../lib/abi.mjs'
-const wasm = wasmBindings(readFileSync('build/vein.wasm'))
+const wasm = wasmBindings(
+  readFileSync(existsSync('build/vein.wasm') ? 'build/vein.wasm' : 'runtime/vein.wasm'),
+)
 const rect = (s, key) => s.frame.elements.get(s.doc.querySelector(key)).box
 const scene = (css, w = 500, h = 300) =>
   new Session(
