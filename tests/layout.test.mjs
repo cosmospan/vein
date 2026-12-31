@@ -425,3 +425,46 @@ test('unsupported grid lines fall back to one automatic cell with a warning', ()
     ),
   )
 })
+
+test('implicit grid tracks validate their lengths and carry pixel fractions on both backends', () => {
+  const d = records(5)
+  d[1] = 2
+  d[2] = 101
+  d[3] = 103
+  d[14] = 2
+  d[15] = 3
+  d[23] = 2 << 23
+  const tracks = Int32Array.of(25000, 25000, 25000, 25000)
+  assert.deepEqual(
+    [...both(d, empty, tracks).b.slice(4)],
+    [0, 0, 51, 52, 51, 0, 50, 52, 0, 52, 51, 51, 51, 52, 50, 51],
+  )
+  for (const bad of [16385, 16386, 19999, 30001, 2147483647, -2147483648]) {
+    const copy = tracks.slice()
+    copy[0] = bad
+    assert.equal(both(d, empty, copy).code, -7)
+  }
+  assert.equal(both(d, empty, tracks.subarray(0, 3)).code, -7)
+  d[23] = 129 << 23
+  assert.equal(both(d, empty, new Int32Array(131)).code, -7)
+  d[23] = 2 << 23
+  d[3] = -1
+  assert.equal(both(d, empty, tracks).code, -7)
+  d[1] = 1
+  assert.equal(both(d, empty, tracks).code, -7)
+})
+
+test('implicit rows repeat only for occupied rows and unsupported patterns warn', () => {
+  const s = scene('main{display:grid;grid-template-rows:15px;grid-auto-rows:1rem 30px;gap:4px}')
+  assert.deepEqual(rect(s, 'main'), [0, 0, 500, 69])
+  assert.deepEqual(rect(s, 'div+div+div'), [0, 39, 500, 30])
+  assert.deepEqual(s.frame.warnings, [])
+  for (const v of ['1fr', '99%', 'repeat(3,12px)', 'auto 99999px', '10px '.repeat(129)]) {
+    const bad = scene('main{display:grid;grid-auto-rows:' + v + '}')
+    assert.ok(bad.frame.warnings.includes('unsupported grid-auto-rows'), v)
+  }
+  assert.deepEqual(
+    rect(new Session('<main style="display:grid;grid-auto-rows:20px"></main>'), 'main'),
+    [8, 8, 1264, 0],
+  )
+})

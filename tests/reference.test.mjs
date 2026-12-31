@@ -113,6 +113,12 @@ for (const [name, driver] of [
       for (const width of [360, 800]) {
         await page.setViewportSize({ width, height: 480 })
         for (const css of [
+          'main{display:grid;grid-template-columns:25% 1fr;grid-auto-rows:2rem 48px;gap:4px;padding:10px}div{height:auto}',
+          'main{display:grid;grid-template-columns:repeat(4,25%);width:333px;grid-template-rows:auto;height:60px}div{height:auto}',
+          'main{display:grid;grid-template-rows:15px;grid-auto-rows:25% 1fr;gap:3px;height:200px;padding:5px;box-sizing:border-box}div{height:auto}',
+          'main{display:grid;grid-template-rows:auto 40px;grid-auto-rows:auto 10px;gap:4px;height:180px}div{height:auto;min-height:10px}div+div+div{min-height:20px}',
+          'main{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:25% auto;grid-auto-rows:1fr;height:215px;gap:5px}div{height:auto;grid-column:1 / -1}div+div{min-height:12px}',
+
           'main{display:grid;grid-template-columns:3rem 1fr 2fr;gap:6px 10px}div{grid-column:span 2}div+div+div{grid-column:auto}div+div+div+div{grid-column:1 / -1}',
           'main{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}div{grid-column:2 / span 2}div+div{grid-column:auto}div+div+div{grid-column:span 2 / -1}div+div+div+div{grid-column:1}',
           'main{display:grid;grid-template-columns:repeat(4,40px);justify-content:space-between;column-gap:4px}div{grid-column:span 2}div+div+div{grid-column:-4 / -1;width:50%;justify-self:end}',
@@ -153,7 +159,7 @@ for (const [name, driver] of [
           const actual = [...s.doc.querySelectorAll('main,div')].map(
             (el) => s.frame.elements.get(el).box,
           )
-          assert.deepEqual(s.frame.warnings, [])
+          assert.deepEqual(s.frame.warnings, [], css + ' / ' + s.frame.warnings.join(', '))
           for (const [i, box] of expected.entries())
             assert.ok(
               box.every((v, k) => Math.abs(v - actual[i][k]) <= 1),
