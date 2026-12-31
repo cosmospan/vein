@@ -213,6 +213,8 @@ Use trusted fixtures for browser comparisons. Run `npm run gate` before an engin
 
 ## Website and README
 
+The public [developer guide](https://vein.cosmospan.com/docs/) combines the first example in the README with the sections in this file. Edit the Markdown sources to update the site. Keep section headings stable to preserve existing links.
+
 Run `npm run playground` followed by `node tools/site.mjs` to assemble the public site in `edge/build`. Run `node tools/site-test.mjs` to exercise the examples, charts, motion controls and playground in Chromium and Firefox.
 
 With the development dependencies and Playwright Chromium installed, `VEIN_BACKEND=wasm node tools/readme.mjs` regenerates both README images using the website's dot matrix and the sample job. See the [verification report](../TESTS.md) and [benchmark methodology](../BENCHMARKS.md) for test scope and measurements.

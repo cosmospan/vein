@@ -3,7 +3,7 @@
 <p align="center">
   <a href="https://vein.cosmospan.com/#engine"><strong>Run a live example</strong></a> &nbsp;·&nbsp;
   <a href="https://vein.cosmospan.com/playground/">Playground</a> &nbsp;·&nbsp;
-  <a href="docs/guide.md">Developer guide</a> &nbsp;·&nbsp;
+  <a href="https://vein.cosmospan.com/docs/">Developer guide</a> &nbsp;·&nbsp;
   <a href="BENCHMARKS.md">Benchmarks</a> &nbsp;·&nbsp;
   <a href="TESTS.md">Test report</a>
 </p>

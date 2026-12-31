@@ -1,3 +1,4 @@
+import { navigation } from './navigation.js'
 const snippets = {
   act: [
     'node cli.mjs run examples/directory.html \\\n  --job examples/job.json --out verification.png',
@@ -34,37 +35,6 @@ for (const b of list)
     )
   }
 list[0].click()
-for (const b of document.querySelectorAll('.copy')) {
-  const target = b.closest('.terminal').querySelector('.command')
-  new MutationObserver(() => {
-    clearTimeout(b.timer)
-    b.textContent = 'Copy'
-    delete b.dataset.done
-  }).observe(target, { childList: true })
-  b.onclick = async () => {
-    const cmd = target
-    const value = cmd.textContent
-    try {
-      await navigator.clipboard.writeText(value)
-      if (cmd.textContent !== value) return
-      b.textContent = 'Copied'
-    } catch {
-      if (cmd.textContent !== value) return
-      const range = document.createRange()
-      range.selectNodeContents(cmd)
-      getSelection().removeAllRanges()
-      getSelection().addRange(range)
-      b.textContent = 'Selected'
-    }
-    b.dataset.done = 'true'
-    clearTimeout(b.timer)
-    b.timer = setTimeout(() => {
-      b.textContent = 'Copy'
-      delete b.dataset.done
-    }, 1800)
-  }
-}
-
 const install = document.querySelector('#install .command')
 const guide = document.querySelector('#guide')
 const guides = {
@@ -110,22 +80,6 @@ for (const button of choices)
     guide.textContent = hint
   }
 
-const toggle = document.querySelector('#nav-toggle')
-const nav = document.querySelector('#nav')
-function menu(open) {
-  nav.classList.toggle('open', open)
-  toggle.setAttribute('aria-expanded', String(open))
-}
-toggle.onclick = () => menu(!nav.classList.contains('open'))
-document.addEventListener('click', (e) => {
-  if (!toggle.contains(e.target)) menu(false)
-})
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && nav.classList.contains('open')) {
-    menu(false)
-    toggle.focus()
-  }
-})
 for (const link of document.querySelectorAll('[data-jump]')) {
   link.onclick = () => document.querySelector('[data-example="' + link.dataset.jump + '"]').click()
 }
@@ -173,9 +127,6 @@ document
   .querySelectorAll('a[href="#docs"]:not([data-path])')
   .forEach((a) => (a.onclick = () => jumpGuide('shell')))
 
-const palette = byId('palette'),
-  query = byId('query'),
-  matches = byId('matches')
 const topics = [
   ['Run a CSS selector', 'engine', () => demo(false)],
   ['Install Vein · CLI quickstart', 'docs', () => jumpGuide('shell')],
@@ -200,60 +151,11 @@ const topics = [
     },
   ],
   ['Open the playground', '/playground/'],
-  ['Documentation · GitHub', 'https://github.com/cosmospan/vein#readme'],
+  ['Documentation · Developer guide', '/docs/'],
+  ['CSS coverage and layout limits', '/docs/#css-coverage'],
+  ['Crawl checkpoints and scope', '/docs/#crawl-and-resume'],
+  ['Field extraction and evidence', '/docs/#field-extraction'],
+  ['MCP configuration and tools', '/docs/#mcp'],
+  ['Node API reference', '/docs/#node-api'],
 ]
-function find() {
-  matches.replaceChildren()
-  for (const [label, section, action] of topics) {
-    if (
-      !query.value
-        .toLowerCase()
-        .trim()
-        .split(/\s+/)
-        .every((word) => label.toLowerCase().includes(word))
-    )
-      continue
-    const item = document.createElement('a')
-    item.href = section.startsWith('/') || section.startsWith('https:') ? section : '#' + section
-    item.textContent = label
-    item.onclick = () => {
-      palette.close()
-      action?.()
-    }
-    matches.append(item)
-  }
-  if (!matches.childElementCount) matches.textContent = 'No matches. Try “install” or “API”.'
-  matches.scrollTop = 0
-}
-function search() {
-  menu(false)
-  query.value = ''
-  find()
-  palette.showModal()
-  query.focus()
-}
-query.oninput = find
-byId('search').onclick = search
-if (/Mac|iPhone|iPad/.test(navigator.platform)) byId('search').querySelector('kbd').textContent = '⌘ K'
-document.addEventListener('keydown', (e) => {
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-    e.preventDefault()
-    if (palette.open) palette.close()
-    else search()
-  }
-})
-palette.onkeydown = (e) => {
-  if (e.key === 'Enter' && e.target === query) {
-    e.preventDefault()
-    matches.firstElementChild?.click()
-  }
-  if (['ArrowDown', 'ArrowUp'].includes(e.key)) {
-    e.preventDefault()
-    const options = [query, ...matches.children]
-    const next = options.indexOf(e.target) + (e.key === 'ArrowDown' ? 1 : -1)
-    options[(next + options.length) % options.length].focus()
-  }
-}
-palette.onclick = (e) => {
-  if (e.target === palette) palette.close()
-}
+navigation(topics)

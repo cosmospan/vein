@@ -3,6 +3,76 @@ import { chromium, firefox } from 'playwright'
 import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, resolve } from 'node:path'
+async function checkGuide(p) {
+  await p.click('#nav a[href="/docs/"]')
+  await p.waitForURL('**/docs/')
+  await p.evaluate(() => document.fonts.ready)
+  assert.equal(await p.title(), 'Developer guide · Vein')
+  assert.equal(await p.locator('#flow').count(), 0)
+  assert.equal(await p.locator('#quickstart img').evaluate((img) => img.naturalWidth), 1920)
+  const read = (file) => readFileSync(file, 'utf8')
+  const blocks = (text) => [...text.matchAll(/~~~(?:sh|json)\n([\s\S]*?)\n~~~/g)].map((m) => m[1])
+  const examples = [blocks(read('README.md'))[0], ...blocks(read('docs/guide.md'))]
+  assert.deepEqual(await p.locator('.manual .command').allTextContents(), examples)
+  assert.equal(await p.locator('button.copy').count(), examples.length)
+  assert.ok(
+    await p.evaluate(() =>
+      [...document.querySelectorAll('a[href^="#"]')].every((a) =>
+        document.getElementById(a.hash.slice(1)),
+      ),
+    ),
+  )
+  await p.click('#quickstart .copy')
+  await p
+    .locator('#quickstart .copy')
+    .filter({ hasText: /Copied|Selected/ })
+    .waitFor({ timeout: 3500 })
+  await p.keyboard.press('Control+k')
+  await p.fill('#query', 'no-such-section')
+  assert.match(await p.textContent('#matches'), /No matches/)
+  await p.press('#query', 'Escape')
+  assert.equal(await p.isVisible('#palette'), false)
+  await p.keyboard.press('Control+k')
+  await p.fill('#query', 'stale_ref')
+  assert.equal(await p.locator('#matches mark').first().textContent(), 'stale_ref')
+  await p.press('#query', 'Enter')
+  await p.waitForURL('**/docs/#backends-and-troubleshooting')
+  const current = (id) =>
+    p
+      .locator('.sections [aria-current="location"][href="#' + id + '"]')
+      .waitFor({ state: 'attached', timeout: 4000 })
+  await current('backends-and-troubleshooting')
+  await p.click('.sections a[href="#node-api"]')
+  await current('node-api')
+  for (const width of [320, 390, 768, 900, 1024, 1440]) {
+    await p.setViewportSize({ width, height: 840 })
+    if (width === 390) {
+      await p.click('.contents summary')
+      await p.click('.sections a[href="#mcp"]')
+      await current('mcp')
+      assert.equal(await p.locator('.contents').evaluate((el) => el.open), false)
+      assert.ok(
+        await p.evaluate(
+          () =>
+            document.querySelector('#mcp h2').getBoundingClientRect().top >
+            document.querySelector('.contents').getBoundingClientRect().bottom,
+        ),
+      )
+      await p.click('.contents summary')
+      await p.keyboard.press('Escape')
+      assert.equal(await p.locator('.contents').evaluate((el) => el.open), false)
+    }
+    assert.ok(
+      await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      'guide overflow ' + width,
+    )
+  }
+  await p.reload()
+  await current('mcp')
+  await p.click('header .brand')
+  await p.waitForURL((url) => url.pathname === '/')
+}
+
 const root = resolve('edge/build')
 const live = process.env.VEIN_LIVE
 const server = createServer((req, res) => {
@@ -227,9 +297,11 @@ try {
           String(delta).replace('-', '−') + '%',
         )
       }
+      await checkGuide(p)
       await p.click('#playground')
       await p.waitForURL('**/playground/')
       assert.equal(await p.locator('header .brand svg').count(), 1)
+      assert.equal(await p.getAttribute('header a[href="/docs/"]', 'href'), '/docs/')
       await p.click('#toggle')
       await p.locator('#result').filter({ hasText: 'Verified' }).waitFor({ timeout: 6000 })
       await p.selectOption('#width', '900')
@@ -296,7 +368,7 @@ try {
       console.log(
         driver.name(),
         base,
-        'passed animation, reduced motion, six viewports, controls, navigation and WASM playground',
+        'passed animation, reduced motion, six viewports, controls, navigation, documentation and WASM playground',
       )
     } finally {
       await b.close()

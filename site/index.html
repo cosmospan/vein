@@ -20,7 +20,7 @@
     <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/style.css" />
     <script src="/flow.js" defer></script>
-    <script src="/ui.js" defer></script>
+    <script src="/ui.js" type="module"></script>
   </head>
   <body id="top">
     <a class="skip" href="#engine">Skip to live demo</a>
@@ -32,6 +32,7 @@
           >
           <nav id="nav" aria-label="Main">
             <a href="#engine">Examples</a>
+            <a href="/docs/">Docs</a>
             <a href="#docs">Quickstart</a>
             <a href="#tests">Benchmarks</a>
             <a href="/playground/" id="playground"
@@ -435,6 +436,7 @@
               On a clean install, <code>doctor</code> reports <code>wasm</code>. The sample job verifies
               the menu position and writes <code>frame.png</code>.
             </p>
+            <a class="text-link" href="/docs/">Read the developer guide →</a>
           </div>
           <div class="terminal" id="install">
             <div class="choices" role="group" aria-label="Quickstart">
@@ -657,7 +659,7 @@ node cli.mjs run examples/directory.html \
             ><a href="#commands" data-jump="crawl">Crawling</a><a href="#tests">Benchmarks</a>
           </div>
           <div>
-            <b>Project</b><a href="https://github.com/cosmospan/vein#readme">Documentation</a
+            <b>Project</b><a href="/docs/">Documentation</a
             ><a href="https://github.com/cosmospan/vein/releases">Releases</a
             ><a href="https://github.com/cosmospan/vein/issues">Issues</a
             ><a href="https://blood-lang.org/"

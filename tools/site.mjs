@@ -1,4 +1,5 @@
 import { cpSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'
+import { buildGuide } from './guide.mjs'
 const read = (f) => readFileSync(f, 'utf8')
 const version = read('VERSION').trim()
 if (
@@ -34,8 +35,10 @@ const player = read('build/demo.html')
     '<style>',
     '<style>@font-face{font-family:Geist;src:url(/fonts/geist.woff2) format("woff2");font-weight:100 900;font-display:swap}',
   )
+  .replace('<!-- guide -->', '<a href="/docs/">Docs</a> · ')
   .replace('<title>', '<link rel="icon" href="/mark.svg"><title>')
 writeFileSync(output + '/playground/index.html', player)
+buildGuide(output, version)
 writeFileSync(output + '/version.json', JSON.stringify({ name: 'Vein Engine', version }))
 writeFileSync(
   output + '/robots.txt',
@@ -43,5 +46,5 @@ writeFileSync(
 )
 writeFileSync(
   output + '/sitemap.xml',
-  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://vein.cosmospan.com/</loc></url><url><loc>https://vein.cosmospan.com/playground/</loc></url></urlset>',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://vein.cosmospan.com/</loc></url><url><loc>https://vein.cosmospan.com/playground/</loc></url><url><loc>https://vein.cosmospan.com/docs/</loc></url></urlset>',
 )
