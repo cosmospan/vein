@@ -41,6 +41,7 @@ article + article { grid-column: auto; background: white }
   let open = false,
     frame,
     number = 0
+  if (matchMedia('(max-width: 620px)').matches) $('width').value = '390'
   const getBox = (el) => frame.elements.get(el)?.box
   function draw() {
     frame = render(doc, +$('width').value, 800, new Set(open ? ['menu'] : []))
@@ -55,13 +56,15 @@ article + article { grid-column: auto; background: white }
     $('card').textContent = getBox(cards[0])[2] + ' px'
     $('warnings').textContent = frame.warnings.join(' · ') || 'No layout warnings'
     $('number').textContent = String(++number)
+    $('toggle').setAttribute('aria-expanded', String(open))
     $('toggle').textContent = open ? 'Close Categories' : 'Open Categories'
+    const verified = menu && verify(new Int32Array(box), new Int32Array(menu), 8, 1, 1) === 1
     $('result').textContent = !menu
       ? 'Ready to open'
-      : verify(new Int32Array(box), new Int32Array(menu), 8, 1, 1) === 1
+      : verified
         ? 'Verified · 8 px below'
         : 'Unexpected position'
-    $('result').dataset.status = menu ? 'Checked' : 'Ready'
+    $('result').dataset.status = !menu ? 'Ready' : verified ? 'Checked' : 'Rejected'
     frame.canvas.onclick = (ev) => {
       const rect = frame.canvas.getBoundingClientRect()
       const x = ((ev.clientX - rect.left) * frame.canvas.width) / rect.width,

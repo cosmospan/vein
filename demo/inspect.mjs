@@ -82,14 +82,48 @@ function setupExample() {
     html: 'Input · examples/directory.html',
     code: 'Run in Bash from the repository root after installation.',
   }
+  let valid = false,
+    lastSelector
   function show(view) {
     for (const b of views) b.setAttribute('aria-pressed', String(b.dataset.view === view))
-    output.textContent = code[view]
+    const status = $('extract-status')
+    output.replaceChildren()
+    if (view === 'result' && code.result.startsWith('{')) {
+      // Highlight JSON strings without interpreting any extracted text as HTML.
+      const json = code.result
+      let start = 0
+      for (const token of json.matchAll(/"(?:[^"\\]|\\.)*"/g)) {
+        const span = document.createElement('span')
+        span.textContent = token[0]
+        output.append(json.slice(start, token.index), span)
+        start = token.index + token[0].length
+        span.className = json[start] === ':' ? 'prop' : 'str'
+      }
+      output.append(json.slice(start))
+    } else output.textContent = code[view]
     output.scrollTop = 0
-    $('extract-status').textContent = hints[view]
+    output.scrollLeft = 0
+    status.textContent = hints[view]
+    if (view === 'result') status.dataset.ok = String(valid)
+    else delete status.dataset.ok
+  }
+  selector.oninput = () => {
+    const query = selector.value.trim()
+    selector.removeAttribute('aria-invalid')
+    for (const preset of presets)
+      preset.setAttribute('aria-pressed', String(preset.dataset.selector === query))
+    if (query === lastSelector) {
+      show('result')
+      return
+    }
+    const status = $('extract-status')
+    delete status.dataset.ok
+    status.textContent = 'Press Enter or Run to update the result.'
   }
   function run() {
+    valid = false
     const query = selector.value.trim()
+    lastSelector = query
     const fields = { items: { selector: query, all: true } }
     for (const preset of presets)
       preset.setAttribute('aria-pressed', String(preset.dataset.selector === query))
@@ -108,6 +142,7 @@ function setupExample() {
       const { data, errors } = extract(source, fields, {})
       code.result = JSON.stringify({ data, errors }, null, 2)
       const n = data.items?.length
+      valid = !!n
       hints.result = n
         ? n + (n === 1 ? ' match' : ' matches') + ' · Validated by Blood'
         : 'No complete result · ' + errors.items
@@ -120,7 +155,14 @@ function setupExample() {
     }
     show('result')
   }
-  for (const b of views) b.onclick = () => show(b.dataset.view)
+  for (const b of views)
+    b.onclick = () => {
+      if (selector.value.trim() !== lastSelector && b.dataset.view !== 'html') {
+        if (!form.reportValidity()) return
+        run()
+      }
+      show(b.dataset.view)
+    }
   for (const b of presets)
     b.onclick = () => {
       selector.value = b.dataset.selector

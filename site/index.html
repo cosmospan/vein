@@ -6,9 +6,9 @@
     <title>Vein — A headless browser engine built with Blood</title>
     <meta
       name="description"
-      content="Vein renders static HTML, verifies element positions and extracts structured data. Run the Blood core through Node.js or WebAssembly."
+      content="Vein renders static HTML, verifies element positions and extracts structured data. Use the native or WebAssembly build of the Blood core from Node.js."
     />
-    <meta name="theme-color" content="#101112" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="canonical" href="https://vein.cosmospan.com/" />
     <meta property="og:title" content="Vein — A headless browser engine built with Blood" />
     <meta
@@ -22,17 +22,33 @@
     <script src="/flow.js" defer></script>
     <script src="/ui.js" defer></script>
   </head>
-  <body>
+  <body id="top">
     <a class="skip" href="#engine">Skip to live demo</a>
-    <div class="dark">
+    <div class="page">
       <header>
         <div class="wrap top">
           <a class="brand" href="/" aria-label="Vein home"
             ><img src="/mark.svg" alt="" width="35" height="39" />Vein</a
           >
           <nav id="nav" aria-label="Main">
-            <a href="#engine">Live demo</a><a href="#blood">Blood core</a><a href="#docs">Quickstart</a
-            ><a href="#tests">Benchmarks</a><a href="https://github.com/cosmospan/vein#readme">Docs</a>
+            <a href="#engine">Examples</a>
+            <a href="#docs">Quickstart</a>
+            <a href="#tests">Benchmarks</a>
+            <a href="/playground/" id="playground"
+              >Playground
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                aria-hidden="true"
+              >
+                <path d="M6 18 18 6M7 6h11v11" /></svg
+            ></a>
           </nav>
           <button
             id="search"
@@ -51,7 +67,7 @@
             >
               <circle cx="10" cy="10" r="7" />
               <path d="m15 15 6 6" /></svg
-            ><span>Search</span> <kbd>Ctrl K</kbd>
+            ><span>Search guides</span> <kbd>Ctrl K</kbd>
           </button>
           <a class="repo" href="https://github.com/cosmospan/vein/tree/development/rendering"
             ><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
@@ -110,76 +126,84 @@
       <main>
         <section class="hero wrap">
           <div class="intro">
-            <div class="eyebrow">
-              <svg
-                width="34"
-                height="20"
-                viewBox="0 0 34 20"
+            <a class="release" href="#docs"
+              ><i></i>Vein 0.2 <span>Development preview</span
+              ><svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="2"
+                stroke-linecap="round"
                 stroke-linejoin="round"
+                stroke-width="1.75"
                 aria-hidden="true"
               >
-                <path d="M0 11h9l4-9 6 16 4-10 2 3h9" /></svg
-              >Headless browser engine
-            </div>
-            <h1>HTML in.<br />Evidence <em>out.</em></h1>
+                <path d="m9 6 6 6-6 6" /></svg
+            ></a>
+            <h1>A browser engine<br />for <em>AI agents.</em></h1>
             <p>
-              Vein’s core is written in
-              <a class="blood-link" href="https://blood-lang.org/">Blood</a>. Render static HTML, verify
-              clicks, and extract structured data for AI agents.
+              Render static HTML, verify clicks and extract structured data. Vein runs on
+              <a class="blood-link" href="https://blood-lang.org/">Blood</a>, with native and WebAssembly
+              builds.
             </p>
             <div class="actions">
-              <button class="btn primary" id="try" aria-controls="workbench" aria-expanded="false">
-                <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
-                  <path d="M4 2 18 10 4 18z" /></svg
-                ><span>Run example</span>
-              </button>
-              <a class="btn" href="#docs"
-                ><svg
+              <a class="btn primary" href="#docs"
+                >Get started<svg
+                  width="18"
+                  height="18"
                   viewBox="0 0 24 24"
-                  width="20"
-                  height="20"
-                  aria-hidden="true"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="1.7"
-                  stroke-linejoin="round"
                   stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.75"
+                  aria-hidden="true"
                 >
-                  <path d="M3 5l7 7-7 7M12 19h9" /></svg
-                >Get started</a
+                  <path d="M5 12h14m-6-6 6 6-6 6" /></svg
+              ></a>
+              <a class="btn" id="try" href="#engine"
+                ><svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.75"
+                  aria-hidden="true"
+                >
+                  <path d="M6 4l13 8-13 8z" /></svg
+                >Run example</a
               >
-            </div>
-            <div class="paths">
-              <a href="/playground/" id="playground">Playground</a
-              ><a href="#docs" data-path="node">Node API</a><a href="#docs" data-path="mcp">MCP</a>
             </div>
           </div>
           <div class="art">
             <canvas
               id="flow"
-              width="740"
-              height="630"
+              width="680"
+              height="580"
               role="img"
-              aria-label="Exploded view of a browser page showing its source, layout boxes and rendered mountain scene"
+              aria-label="A continuous red curve woven from hundreds of fine rings"
             ></canvas>
             <div class="art-tools">
-              <button id="stack-view" aria-pressed="false">
+              <button id="stack-view" aria-pressed="false" title="Wireframe" aria-label="Wireframe">
                 <svg
+                  width="18"
+                  height="18"
                   viewBox="0 0 24 24"
-                  width="20"
-                  height="20"
-                  aria-hidden="true"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="1.7"
-                  stroke-linejoin="round"
                   stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.75"
+                  aria-hidden="true"
                 >
-                  <path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5" /></svg
-                ><span>Stack layers</span>
+                  <path
+                    d="M12 2 22 7.5v9L12 22 2 16.5v-9zM2 7.5 12 13l10-5.5M12 13v9M12 2v9l10 5.5M2 16.5 12 11"
+                  />
+                </svg>
               </button>
               <button id="motion" aria-label="Pause animation">
                 <svg
@@ -210,168 +234,127 @@
               </button>
             </div>
           </div>
-          <section id="workbench" class="terminal" hidden aria-label="Live extraction example">
-            <div class="bench-head">
-              <a href="https://github.com/cosmospan/vein/blob/main/examples/directory.html"
-                >directory.html ↗</a
-              ><span>Blood / WASM</span><button id="close-bench" aria-label="Close example">×</button>
-            </div>
-            <form id="extract-form">
-              <label for="selector">CSS selector</label>
-              <div>
-                <input
-                  type="text"
-                  id="selector"
-                  maxlength="256"
-                  autocomplete="off"
-                  spellcheck="false"
-                  value="article h2"
-                  required
-                /><button type="submit" disabled>Run ↵</button>
-              </div>
-              <div class="presets">
-                <button type="button" data-selector="article h2">article h2</button
-                ><button type="button" data-selector=".version">.version</button
-                ><button type="button" data-selector="h1">h1</button>
-              </div>
-            </form>
-            <div class="bench-tabs">
-              <button data-view="result" aria-pressed="true">JSON</button
-              ><button data-view="code" aria-pressed="false">Node.js</button
-              ><button data-view="html" aria-pressed="false">HTML</button
-              ><button class="copy" aria-label="Copy displayed text">Copy</button>
-            </div>
-            <pre class="command" tabindex="0">Loading WebAssembly…</pre>
-            <div id="extract-status" role="status">Local sample · examples/directory.html</div>
-          </section>
         </section>
-        <div class="rail">
-          <div class="wrap">
-            <a href="#engine"
-              ><svg
-                viewBox="0 0 24 24"
-                width="20"
-                height="20"
-                aria-hidden="true"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linejoin="round"
-                stroke-linecap="round"
-              >
-                <path d="M3 4h18v16H3zM3 9h18M7 6.5h.1M10 6.5h.1M9 9v11" />
-              </svg>
-              <div><b>Render</b><span>HTML to pixels</span></div>
+        <section class="wrap studio" id="engine" aria-label="Interactive examples">
+          <div class="studio-bar">
+            <div role="group" aria-label="Choose an example">
+              <button id="extract-tab" aria-controls="workbench" aria-pressed="true">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.75"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M8 3H6q-2 0-2 3v3q0 3-3 3 3 0 3 3v3q0 3 2 3h2M16 3h2q2 0 2 3v3q0 3 3 3-3 0-3 3v3q0 3-2 3h-2"
+                  /></svg
+                >Extract data
+              </button>
+              <button id="verify-tab" aria-controls="verification" aria-pressed="false">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.75"
+                  aria-hidden="true"
+                >
+                  <path d="M4 3l17 7-8 3-3 8zM14 14l6 6" /></svg
+                >Verify a click
+              </button>
+            </div>
+            <a href="/playground/"
+              >Open playground
               <svg
+                width="15"
+                height="15"
                 viewBox="0 0 24 24"
-                width="20"
-                height="20"
-                aria-hidden="true"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linejoin="round"
                 stroke-linecap="round"
-              >
-                <path d="M5 19 19 5M5 5h14v14" /></svg
-            ></a>
-            <a href="#commands" data-jump="act"
-              ><svg
-                viewBox="0 0 24 24"
-                width="20"
-                height="20"
+                stroke-linejoin="round"
+                stroke-width="1.75"
                 aria-hidden="true"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linejoin="round"
-                stroke-linecap="round"
               >
-                <path d="M4 8V4h4M16 4h4v4M4 16v4h4M10 10l12 4-5 2 4 5-1 1-5-5-2 5z" />
-              </svg>
-              <div><b>Verify</b><span>Menu position</span></div>
-              <svg
-                viewBox="0 0 24 24"
-                width="20"
-                height="20"
-                aria-hidden="true"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linejoin="round"
-                stroke-linecap="round"
-              >
-                <path d="M5 19 19 5M5 5h14v14" /></svg
-            ></a>
-            <a href="#commands" data-jump="extract"
-              ><svg
-                viewBox="0 0 24 24"
-                width="20"
-                height="20"
-                aria-hidden="true"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linejoin="round"
-                stroke-linecap="round"
-              >
-                <path
-                  d="M8 3H6Q4 3 4 6v3q0 3-3 3 3 0 3 3v3q0 3 2 3h2M16 3h2q2 0 2 3v3q0 3 3 3-3 0-3 3v3q0 3-2 3h-2M10 12h.1M14 12h.1"
-                />
-              </svg>
-              <div><b>Extract</b><span>Traceable JSON</span></div>
-              <svg
-                viewBox="0 0 24 24"
-                width="20"
-                height="20"
-                aria-hidden="true"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linejoin="round"
-                stroke-linecap="round"
-              >
-                <path d="M5 19 19 5M5 5h14v14" /></svg
-            ></a>
-            <a href="#commands" data-jump="crawl"
-              ><svg
-                viewBox="0 0 24 24"
-                width="20"
-                height="20"
-                aria-hidden="true"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linejoin="round"
-                stroke-linecap="round"
-              >
-                <path d="M3 3h6v6H3zM15 15h6v6h-6zM3 15h6v6H3zM6 9v6M6 12h10q2 0 2 3" />
-              </svg>
-              <div><b>Crawl</b><span>Resumable queues</span></div>
-              <svg
-                viewBox="0 0 24 24"
-                width="20"
-                height="20"
-                aria-hidden="true"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linejoin="round"
-                stroke-linecap="round"
-              >
-                <path d="M5 19 19 5M5 5h14v14" /></svg
+                <path d="M6 18 18 6M7 6h11v11" /></svg
             ></a>
           </div>
-        </div>
-        <div class="paper">
-          <section class="wrap block" id="engine">
-            <div class="eyebrow">01 / Live demo</div>
-            <h2>Verify menu placement.</h2>
-            <p>
-              Open Categories and adjust the menu offset. The check passes only when the right edges
-              align and the gap below the button is exactly 8 px.
-            </p>
-            <div class="inspector">
+          <div class="desk">
+            <div id="workbench">
+              <div class="editor">
+                <div class="file">
+                  <span><strong>JS</strong>Node.js</span
+                  ><a href="https://github.com/cosmospan/vein/blob/main/examples/directory.html"
+                    >directory.html
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="1.75"
+                      aria-hidden="true"
+                    >
+                      <path d="M6 18 18 6M7 6h11v11" /></svg
+                  ></a>
+                </div>
+                <form id="extract-form">
+                  <!-- prettier-ignore -->
+                  <code class="source"><span><b>import</b> { scrape } <b>from</b> <i>'./index.mjs'</i></span>
+<span></span><span><b>const</b> { data, errors } = <b>await</b> <u>scrape</u>(</span>
+<span>  <i>'examples/directory.html'</i>,</span>
+<span>  { items: {</span>
+<span>    selector: <i>"<input id="selector" maxlength="256" required aria-label="CSS selector" autocomplete="off" spellcheck="false" value="article h2">"</i>,</span>
+<span>    all: <strong>true</strong></span>
+<span>  } }</span>
+<span>)</span></code>
+                  <div class="editor-foot">
+                    <div class="presets">
+                      <button type="button" data-selector="article h2">article h2</button
+                      ><button type="button" data-selector=".version">.version</button
+                      ><button type="button" data-selector="h1">h1</button>
+                    </div>
+
+                    <button type="submit" class="run" disabled>
+                      <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="1.75"
+                        aria-hidden="true"
+                      >
+                        <path d="M6 4l13 8-13 8z" /></svg
+                      >Run
+                    </button>
+                  </div>
+                </form>
+              </div>
+              <div class="terminal response">
+                <div class="bench-tabs">
+                  <button data-view="result" aria-pressed="true">JSON output</button
+                  ><button data-view="code" aria-pressed="false">Shell</button
+                  ><button data-view="html" aria-pressed="false">HTML</button
+                  ><button class="copy" aria-label="Copy displayed text">Copy</button>
+                </div>
+                <pre class="command" tabindex="0">Loading WebAssembly…</pre>
+                <div id="extract-status" role="status">Local sample · examples/directory.html</div>
+              </div>
+            </div>
+            <div class="inspector" id="verification" hidden>
               <div class="window">
                 <div class="file">
                   <span class="dots">● ● ●</span>directory.html<span>1280 × 800</span>
@@ -382,6 +365,10 @@
                 <div class="file">
                   <a href="#blood">Blood / WASM</a><span id="state" role="status">Loading…</span>
                 </div>
+                <p>
+                  Open Categories and adjust the offset. The menu must align with the button’s right edge
+                  and sit exactly 8 px below it.
+                </p>
                 <dl>
                   <div>
                     <dt>Button origin</dt>
@@ -421,38 +408,12 @@
                 </div>
               </div>
             </div>
-          </section>
-          <section class="wrap block split" id="blood">
-            <div>
-              <div class="eyebrow">Inside the engine</div>
-              <h2>Written in Blood.</h2>
-              <p>
-                Vein uses
-                <a class="blood-link" href="https://blood-lang.org/">Blood</a> for layout, painting, hit
-                testing and verification. Node.js can load the native library or the bundled WebAssembly
-                module. The browser demo uses the same WebAssembly module.
-              </p>
-              <p>
-                The <code>verify</code> function compares the expected and measured menu coordinates.
-                With the tolerance set to zero, a 1 px difference on either axis returns <code>0</code>.
-              </p>
-              <a class="text-link" href="https://github.com/anomalyco/blood/tree/dev/docs/guide"
-                >Blood guide ↗</a
-              >
-            </div>
-            <div class="terminal">
-              <div class="file">
-                <a href="https://github.com/cosmospan/vein/blob/main/src/agent.blood">src/agent.blood</a
-                ><span>Blood 0.0.27</span>
-              </div>
-              <pre id="blood-source"><code><!-- verify --></code></pre>
-            </div>
-          </section>
-        </div>
+          </div>
+        </section>
         <section class="wrap block split" id="docs">
           <div>
-            <div class="eyebrow">02 / Quickstart</div>
-            <h2>Run Vein locally.</h2>
+            <div class="eyebrow">Quickstart</div>
+            <h2>Local setup</h2>
             <a class="version" href="https://github.com/cosmospan/vein/tree/development/rendering"
               >v0.2.0-dev.0
               <svg
@@ -501,8 +462,8 @@ node cli.mjs run examples/directory.html \
         </section>
         <section class="wrap block split" id="commands">
           <div>
-            <div class="eyebrow">03 / Workflows</div>
-            <h2>CLI workflows.</h2>
+            <div class="eyebrow">Command line</div>
+            <h2>Example jobs</h2>
             <div class="tools">
               <button data-example="act" aria-pressed="true">
                 <b>Verify an action</b
@@ -529,140 +490,196 @@ node cli.mjs run examples/directory.html \
           </div>
           <div class="terminal" id="example">
             <div class="file">
-              <span>TERMINAL</span><button class="copy" aria-label="Copy example command">Copy</button>
+              <span>Shell</span><button class="copy" aria-label="Copy example command">Copy</button>
             </div>
             <pre class="command"></pre>
-            <div class="file">SAMPLE OUTPUT · EXCERPT</div>
+            <div class="file">Output excerpt</div>
             <pre id="output" aria-live="polite"></pre>
           </div>
         </section>
-        <div class="paper">
-          <section class="wrap block" id="tests">
-            <div class="eyebrow">04 / Benchmarks</div>
-            <h2>WebAssembly performance.</h2>
-            <p>
-              The updated CLI extracts fields directly from the DOM without loading the renderer. Each
-              chart compares two Vein 0.2 development builds. Values are medians of four runs per build.
-            </p>
-            <div class="key"><span>Baseline</span><span>Updated build</span></div>
-            <div class="charts">
-              <figure>
-                <figcaption>CLI extraction time <span>−58%</span></figcaption>
-                <div>1,113 ms</div>
-                <div style="--value: 41.69%">464 ms</div>
-              </figure>
-              <figure>
-                <figcaption>CLI peak memory <span>−36%</span></figcaption>
-                <div>98.9 MiB</div>
-                <div style="--value: 64.31%">63.6 MiB</div>
-              </figure>
-              <figure>
-                <figcaption>Warm crawl throughput <span>−9%</span></figcaption>
-                <div>231 pages/s</div>
-                <div style="--value: 90.91%">210 pages/s</div>
-              </figure>
+        <div class="architecture">
+          <section class="wrap block split" id="blood">
+            <div>
+              <div class="eyebrow">Architecture</div>
+              <h2>Written in Blood</h2>
+              <p>
+                Vein uses
+                <a class="blood-link" href="https://blood-lang.org/">Blood</a> for layout, painting, hit
+                testing and verification. Node.js can load the native library or the bundled WebAssembly
+                module. The browser demo uses the same WebAssembly module.
+              </p>
+              <p>
+                The <a href="#engine" data-live="verify">click example</a> calls <code>verify</code> to
+                compare the expected and measured menu coordinates. With the tolerance set to zero, a 1
+                px difference on either axis returns <code>0</code>.
+              </p>
+              <a class="text-link" href="https://github.com/anomalyco/blood/tree/dev/docs/guide"
+                >Blood guide ↗</a
+              >
             </div>
-            <details class="help" id="measurement">
-              <summary>Benchmark methodology</summary>
-              <dl class="method">
-                <div>
-                  <dt>Environment</dt>
-                  <dd>
-                    Both builds used bundled WebAssembly and Node.js 26.8.1 on the same shared Linux x64
-                    host (AMD EPYC 9V74, four-CPU quota).
-                  </dd>
-                </div>
-                <div>
-                  <dt>CLI extraction</dt>
-                  <dd>
-                    Each run starts a fresh Node.js process and extracts the heading, package names and
-                    versions from <code>directory.html</code>. Timing starts at process launch and ends
-                    at exit.
-                  </dd>
-                </div>
-                <div>
-                  <dt>Peak memory</dt>
-                  <dd>
-                    The harness samples resident set size (RSS) across the CLI process tree every 50 ms
-                    and records the highest sample per run. Shorter spikes can go undetected.
-                  </dd>
-                </div>
-                <div>
-                  <dt>Warm crawl</dt>
-                  <dd>
-                    After one warm-up request, Vein loads 997 pages sequentially from a local HTTP
-                    server. Each page must match the expected link text, destination and bounding box.
-                  </dd>
-                </div>
-              </dl>
-              <div class="report-links">
-                <a class="text-link" href="/measurements.json" download>Download results (JSON)</a>
-                <a
-                  class="text-link"
-                  href="https://github.com/cosmospan/vein/blob/main/BENCHMARKS.md#static-extraction-and-layout-follow-up"
-                  >Build revisions and reproduction steps</a
-                >
+            <div class="terminal">
+              <div class="file">
+                <a href="https://github.com/cosmospan/vein/blob/main/src/agent.blood">src/agent.blood</a
+                ><span>Blood 0.0.27</span>
               </div>
-            </details>
-            <details class="help">
-              <summary>Run benchmarks locally</summary>
-              <p>
-                Run <code>npm run bench</code> from the repository root. The harness reports startup
-                time, navigation latency, throughput, memory use and PNG capture time. It writes the
-                results to <code>build/bench.json</code>.
-              </p>
-              <p>
-                The default run tests the active backend. Use
-                <code>VEIN_BACKEND=wasm npm run bench</code> to select the bundled module. Host load and
-                hardware affect the results.
-              </p>
-            </details>
-            <details class="help">
-              <summary>Rendering support</summary>
-              <p>
-                Vein renders static HTML and a subset of CSS. It supports declarative popovers and leaves
-                page scripts inactive. External stylesheets and images are unsupported.
-              </p>
-            </details>
-            <details class="help" id="troubleshoot">
-              <summary>Runtime diagnostics</summary>
-              <dl class="method">
-                <div>
-                  <dt>Backend selection</dt>
-                  <dd>
-                    Run <code>node cli.mjs doctor</code> to check the active backend. Set
-                    <code>VEIN_BACKEND=wasm</code> to use the bundled module even when a native build is
-                    present.
-                  </dd>
-                </div>
-                <div>
-                  <dt>File already exists</dt>
-                  <dd>
-                    Vein returns <code>EEXIST</code> to protect an existing capture. Supply a new
-                    filename with <code>--out</code>.
-                  </dd>
-                </div>
-                <div>
-                  <dt>Exit code 2</dt>
-                  <dd>
-                    A check or extraction was incomplete. Inspect <code>action.status</code>,
-                    <code>errors</code> and <code>warnings</code> in the JSON response.
-                  </dd>
-                </div>
-              </dl>
-            </details>
+              <pre id="blood-source"><code><!-- verify --></code></pre>
+            </div>
           </section>
         </div>
+        <section class="wrap block" id="tests">
+          <div class="eyebrow">Benchmarks</div>
+          <h2>WebAssembly performance</h2>
+          <p>
+            The updated CLI extracts fields directly from the DOM without loading the renderer. Each
+            chart compares two Vein 0.2 development builds. Values are medians of four runs per build.
+          </p>
+          <div class="key"><span>Baseline</span><span>Updated build</span></div>
+          <div class="charts">
+            <figure>
+              <figcaption>CLI extraction time <span>−58%</span></figcaption>
+              <div>1,113 ms</div>
+              <div style="--value: 41.69%">464 ms</div>
+            </figure>
+            <figure>
+              <figcaption>CLI peak memory <span>−36%</span></figcaption>
+              <div>98.9 MiB</div>
+              <div style="--value: 64.31%">63.6 MiB</div>
+            </figure>
+            <figure>
+              <figcaption>Warm crawl throughput <span>−9%</span></figcaption>
+              <div>231 pages/s</div>
+              <div style="--value: 90.91%">210 pages/s</div>
+            </figure>
+          </div>
+          <details class="help" id="measurement">
+            <summary>Benchmark methodology</summary>
+            <dl class="method">
+              <div>
+                <dt>Environment</dt>
+                <dd>
+                  Both builds used bundled WebAssembly and Node.js 26.8.1 on the same shared Linux x64
+                  host (AMD EPYC 9V74, four-CPU quota).
+                </dd>
+              </div>
+              <div>
+                <dt>CLI extraction</dt>
+                <dd>
+                  Each run starts a fresh Node.js process and extracts the heading, package names and
+                  versions from <code>directory.html</code>. Timing starts at process launch and ends at
+                  exit.
+                </dd>
+              </div>
+              <div>
+                <dt>Peak memory</dt>
+                <dd>
+                  The harness samples resident set size (RSS) across the CLI process tree every 50 ms and
+                  records the highest sample per run. Shorter spikes can go undetected.
+                </dd>
+              </div>
+              <div>
+                <dt>Warm crawl</dt>
+                <dd>
+                  After one warm-up request, Vein loads 997 pages sequentially from a local HTTP server.
+                  Each page must match the expected link text, destination and bounding box.
+                </dd>
+              </div>
+            </dl>
+            <div class="report-links">
+              <a class="text-link" href="/measurements.json" download>Download results (JSON)</a>
+              <a
+                class="text-link"
+                href="https://github.com/cosmospan/vein/blob/main/BENCHMARKS.md#static-extraction-and-layout-follow-up"
+                >Build revisions and reproduction steps</a
+              >
+            </div>
+          </details>
+          <details class="help">
+            <summary>Run benchmarks locally</summary>
+            <p>
+              Run <code>npm run bench</code> from the repository root. The harness reports startup time,
+              navigation latency, throughput, memory use and PNG capture time. It writes the results to
+              <code>build/bench.json</code>.
+            </p>
+            <p>
+              The default run tests the active backend. Use
+              <code>VEIN_BACKEND=wasm npm run bench</code> to select the bundled module. Host load and
+              hardware affect the results.
+            </p>
+          </details>
+          <details class="help">
+            <summary>Rendering support</summary>
+            <p>
+              Vein renders static HTML and a subset of CSS. It supports declarative popovers and leaves
+              page scripts inactive. External stylesheets and images are unsupported.
+            </p>
+          </details>
+          <details class="help" id="troubleshoot">
+            <summary>Runtime diagnostics</summary>
+            <dl class="method">
+              <div>
+                <dt>Backend selection</dt>
+                <dd>
+                  Run <code>node cli.mjs doctor</code> to check the active backend. Set
+                  <code>VEIN_BACKEND=wasm</code> to use the bundled module even when a native build is
+                  present.
+                </dd>
+              </div>
+              <div>
+                <dt>File already exists</dt>
+                <dd>
+                  Vein returns <code>EEXIST</code> to protect an existing capture. Supply a new filename
+                  with <code>--out</code>.
+                </dd>
+              </div>
+              <div>
+                <dt>Exit code 2</dt>
+                <dd>
+                  A check or extraction was incomplete. Inspect <code>action.status</code>,
+                  <code>errors</code> and <code>warnings</code> in the JSON response.
+                </dd>
+              </div>
+            </dl>
+          </details>
+        </section>
       </main>
       <footer>
-        <div class="wrap">
+        <div class="wrap foot">
           <a class="brand" href="/" aria-label="Vein home"
             ><img src="/mark.svg" alt="" width="35" height="39" />Vein</a
-          ><span>By Cosmospan</span><a href="https://blood-lang.org/">Built with Blood ↗</a
-          ><a href="https://github.com/cosmospan/vein/blob/main/BENCHMARKS.md">Benchmarks ↗</a
-          ><a href="https://github.com/cosmospan/vein/releases">Releases ↗</a
-          ><a href="https://github.com/cosmospan/vein/issues">Issues ↗</a>
+          >
+
+          <div>
+            <b>Developers</b><a href="#docs">Installation</a
+            ><a href="#docs" data-path="node">Node.js API</a
+            ><a href="#docs" data-path="mcp">MCP server</a><a href="/playground/">Playground</a>
+          </div>
+          <div>
+            <b>Engine</b><a href="#blood">Blood core</a
+            ><a href="#commands" data-jump="extract">Extraction</a
+            ><a href="#commands" data-jump="crawl">Crawling</a><a href="#tests">Benchmarks</a>
+          </div>
+          <div>
+            <b>Project</b><a href="https://github.com/cosmospan/vein#readme">Documentation</a
+            ><a href="https://github.com/cosmospan/vein/releases">Releases</a
+            ><a href="https://github.com/cosmospan/vein/issues">Issues</a
+            ><a href="https://blood-lang.org/"
+              >Blood
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.75"
+                aria-hidden="true"
+              >
+                <path d="M6 18 18 6M7 6h11v11" /></svg
+            ></a>
+          </div>
         </div>
+        <div class="wrap credit">Vein by Cosmospan <a href="#top">Back to top ↑</a></div>
       </footer>
     </div>
   </body>

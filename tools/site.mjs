@@ -27,8 +27,12 @@ cpSync('build/inspect.js', output + '/inspect.js')
 cpSync('evidence/followup.json', output + '/measurements.json')
 const player = read('build/demo.html')
   .replace(
-    /<b class="brand">[\s\S]*?<\/b>/,
+    /<b class="brand">[\s\S]*?<\/b\s*>/,
     '<a href="/" style="text-decoration:none" aria-label="Back to Vein">$&</a>',
+  )
+  .replace(
+    '<style>',
+    '<style>@font-face{font-family:Geist;src:url(/fonts/geist.woff2) format("woff2");font-weight:100 900;font-display:swap}',
   )
   .replace('<title>', '<link rel="icon" href="/mark.svg"><title>')
 writeFileSync(output + '/playground/index.html', player)

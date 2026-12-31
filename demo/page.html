@@ -1,39 +1,466 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vein · Engine preview</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#101112;color:#f8f7f2;accent-color:#dc0d2d;font:15px/1.5 system-ui,sans-serif}
-main{max-width:1380px;margin:auto;padding:0 4% 48px}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header{padding:24px 0 19px;border-bottom:1px solid #333438}
-header b{color:#f8f7f2;font-size:27px;letter-spacing:-1px;display:flex;gap:8px;align-items:center}header svg{width:30px;height:34px}header small a{color:#ff5669;text-underline-offset:4px}
-small{font:600 11px ui-monospace,monospace;letter-spacing:1px;color:#bbbbbe;text-transform:uppercase}
-h1{font-size:clamp(31px,3.6vw,48px);letter-spacing:-.038em;margin:26px 0 4px;line-height:1.2}
-h2{font-size:18px;margin:0 0 7px}p{color:#c0c1c5;margin:8px 0 18px;max-width:75ch}
-nav{justify-content:flex-start;gap:7px;margin:8px 0 18px}button,select{border:1px solid #49494c;border-radius:8px;padding:9px 12px;background:#1c1d1f;color:#f6f6f5;font:550 14px system-ui;cursor:pointer}
-button:hover,select:hover{background:#343436}button#toggle{background:#dc0d2d;border-color:#dc0d2d;color:white}button#toggle:hover{background:#c50b26}label{cursor:pointer}button:active{transform:scale(.98)}
-article{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:18px;align-items:start}
-#frame,aside{background:#1b1c1e;border:1px solid #38383c;border-radius:14px;overflow:hidden}
-#frame{box-shadow:0 4px 18px #24141207}
-canvas{display:block;width:100%;max-width:100%;height:auto;margin:auto}#frame:has(canvas[width="390"]){background:#f0eeee}canvas[width="390"]{max-width:390px}#copy{margin-top:12px}#frame,aside{min-width:0}
-aside{padding:19px;font-size:14px}
-#result{font-weight:650;color:#96efbf;background:#19362b;padding:9px 11px;border-radius:7px}
-dl{margin:12px 0 25px}dl div,#values div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #39393b}
-dt{color:#b8b9bf}#result[data-status="Rejected"]{color:#ff9fac;background:#510c1b}dd{margin:0}dd,#values span{font:12px ui-monospace,monospace}aside p{font-size:13px}
-details{margin-top:20px}summary{cursor:pointer;color:#ebebeb;font-weight:600}pre{max-height:410px;overflow:auto;font-size:13px;background:#1b1c1e;color:#eff6ff;padding:20px;border-radius:12px}
-@media(max-width:880px){article{grid-template-columns:1fr}main{padding:0 3% 30px}}
-</style></head><body>
-<main><header><b class="brand"><!-- mark -->Vein</b><small>0.2 development · <a href="https://blood-lang.org/">Blood</a> / WebAssembly</small></header>
-<h1>Inspect a rendered page</h1>
-<p>Open Categories to verify the 8 px gap below the button. Change the viewport or stack the toolbar to test alignment. Select Feature first card to span the grid at desktop widths.</p>
-<nav><button id="toggle">Open Categories</button><label><select id="width" aria-label="Page width"><option value="1280">1280 × 800</option><option value="1024">1024 × 800</option><option value="900">900 × 800</option><option value="390">390 × 800</option></select></label>
-<label><input id="stack" type="checkbox"> Stack toolbar</label>
-<label><input id="feature" type="checkbox"> Feature first card</label>
-<button id="regression">Check misplaced menu</button><button id="save">Save PNG</button></nav>
-<article><div id="frame" aria-label="Rendered sample package directory"></div>
-<aside><h2>Action check</h2><div id="result" role="status">Loading engine…</div>
-<dl><div><dt>Button origin</dt><dd id="button"></dd></div><div><dt>Menu origin</dt><dd id="menu"></dd></div><div><dt>Grid</dt><dd id="columns"></dd></div><div><dt>First card width</dt><dd id="card"></dd></div><div><dt>Frame</dt><dd id="number"></dd></div></dl>
-<h2>Extracted packages</h2><div id="values"></div><p>Package names and versions come from <code>article h2</code> and <code>.version</code>.</p><p id="warnings"></p></aside></article>
-<details><summary>View HTML and CSS</summary><button id="copy">Copy HTML</button><pre id="source"></pre></details>
-<p>The <a href="https://blood-lang.org/" style="color:#ff6574">Blood</a> core handles layout, box painting, hit testing and field validation in WebAssembly. The browser supplies the DOM, fonts and canvas. Select Check misplaced menu to test a menu at (0, 0) against the current button position.</p>
-</main><script>__SCRIPT__</script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Layout playground · Vein</title>
+    <style>
+      :root {
+        --red: #d5082b;
+        --edge: #e3e4e8;
+        --muted: #595c65;
+        --code: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #151619;
+        accent-color: var(--red);
+        font:
+          15px/1.5 Geist,
+          system-ui,
+          sans-serif;
+        letter-spacing: -0.012em;
+      }
+      main {
+        max-width: 1430px;
+        margin: auto;
+        padding: 0 5% 52px;
+      }
+      header,
+      .brand,
+      nav,
+      button,
+      label,
+      small,
+      #result,
+      dl div,
+      #values div {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      header,
+      dl div,
+      #values div {
+        justify-content: space-between;
+      }
+      header,
+      nav {
+        flex-wrap: wrap;
+      }
+      header {
+        padding: 18px 0;
+        border-bottom: 1px solid var(--edge);
+      }
+      .brand {
+        color: #151619;
+        font-size: 29px;
+        line-height: 1.3;
+        letter-spacing: -1.6px;
+      }
+      .brand svg {
+        width: 32px;
+        height: 36px;
+      }
+      small {
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 500;
+      }
+      small:before,
+      #result:before {
+        content: '';
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+      small:before {
+        color: var(--red);
+        box-shadow: 0 0 0 4px #ffedf0;
+        margin: 0 4px;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 4px;
+        text-decoration-color: #abaeb7;
+      }
+      a:hover {
+        color: var(--red);
+      }
+      h1 {
+        font-size: clamp(32px, 3.8vw, 49px);
+        letter-spacing: -0.057em;
+        margin: 36px 0 8px;
+        line-height: 1.1;
+        font-weight: 610;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 0 0 12px;
+        letter-spacing: -0.035em;
+        font-weight: 620;
+      }
+      p {
+        color: var(--muted);
+        margin: 8px 0 24px;
+        max-width: 86ch;
+        line-height: 1.6;
+      }
+      nav {
+        gap: 10px;
+        margin-bottom: 18px;
+        border-radius: 14px;
+        padding: 11px;
+        background: #f6f6f8;
+        border: 1px solid #ebecf0;
+      }
+      button,
+      select,
+      label {
+        height: 39px;
+        cursor: pointer;
+        border-radius: 8px;
+        padding: 0 13px;
+        font:
+          550 14px Geist,
+          system-ui,
+          sans-serif;
+        letter-spacing: -0.015em;
+      }
+      button,
+      select {
+        background: white;
+        border: 1px solid #d9dae0;
+        color: inherit;
+        box-shadow: 0 1px 2px #16172007;
+      }
+      select {
+        padding-right: 6px;
+      }
+      button:hover,
+      select:hover {
+        border-color: #a4a6ad;
+      }
+      label {
+        padding: 0 8px;
+      }
+      input {
+        margin: 0;
+        cursor: pointer;
+        width: 16px;
+        height: 16px;
+      }
+      label:has(:checked) {
+        background: #ffeaee;
+        color: #a90928;
+      }
+      #toggle {
+        background: var(--red);
+        border-color: #bd0726;
+        color: white;
+        min-width: 155px;
+        justify-content: center;
+      }
+      #toggle:hover {
+        background: #b70726;
+      }
+      #save {
+        margin-left: auto;
+      }
+      #regression {
+        width: 100%;
+        justify-content: center;
+        font-size: 13px;
+        margin: 14px 0 26px;
+      }
+      :focus-visible {
+        outline: 3px solid #387dd8;
+        outline-offset: 3px;
+      }
+      article {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 288px;
+        gap: 20px;
+        align-items: start;
+      }
+      .viewport,
+      aside {
+        background: white;
+        border: 1px solid var(--edge);
+        border-radius: 15px;
+        overflow: hidden;
+        min-width: 0;
+        box-shadow: 0 6px 20px #11121b06;
+      }
+      .bar {
+        font: 12px var(--code);
+        color: #656772;
+        padding: 14px 19px;
+        border-bottom: 1px solid var(--edge);
+      }
+      .bar span {
+        float: right;
+      }
+      #frame {
+        background: radial-gradient(#d5d6df 0.8px, transparent 1px) center/15px 15px #f6f7fa;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin: auto;
+      }
+      canvas[width='390'] {
+        max-width: 390px;
+        box-shadow: 0 0 22px #11121b0c;
+      }
+      aside {
+        padding: 21px;
+        font-size: 14px;
+      }
+      #result {
+        font-weight: 580;
+        color: #14694d;
+        background: #ebf9f3;
+        padding: 9px 12px;
+        border-radius: 8px;
+      }
+      #result[data-status='Ready'] {
+        color: #4d515b;
+        background: #f4f5f7;
+      }
+      #result[data-status='Rejected'] {
+        color: #b30723;
+        background: #fff0f3;
+      }
+      dl {
+        margin: 12px 0 0;
+      }
+      dl div,
+      #values div {
+        padding: 8px 0;
+        border-bottom: 1px solid var(--edge);
+      }
+      dt {
+        color: var(--muted);
+      }
+      dd {
+        margin: 0;
+      }
+      dd,
+      #values span,
+      code {
+        font: 13px var(--code);
+      }
+      aside p {
+        font-size: 13px;
+        margin: 12px 0 0;
+      }
+      details {
+        margin: 20px 0;
+        padding: 16px 20px;
+        border: 1px solid var(--edge);
+        border-radius: 12px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 580;
+      }
+      summary:hover {
+        color: var(--red);
+      }
+      #copy {
+        margin-top: 14px;
+      }
+      pre {
+        max-height: 410px;
+        overflow: auto;
+        font: 13px/1.6 var(--code);
+        background: #17181c;
+        color: #eff6ff;
+        padding: 20px;
+        border-radius: 12px;
+      }
+      @media (max-width: 950px) {
+        article {
+          grid-template-columns: 1fr;
+        }
+        main {
+          padding: 0 4% 30px;
+        }
+        aside {
+          display: grid;
+          gap: 22px;
+          grid-template-columns: 1fr 1fr;
+        }
+        #regression {
+          margin-bottom: 0;
+        }
+      }
+      @media (max-width: 620px) {
+        header {
+          padding: 15px 0;
+        }
+        .brand {
+          font-size: 25px;
+        }
+        .brand svg {
+          width: 27px;
+          height: 30px;
+        }
+        small {
+          font-size: 12px;
+        }
+        nav {
+          gap: 6px;
+          padding: 8px;
+        }
+        #toggle,
+        select {
+          flex: 1;
+          min-width: 0;
+        }
+        button,
+        select,
+        label {
+          font-size: 13px;
+          padding: 0 7px;
+        }
+        label {
+          width: 100%;
+        }
+        #save {
+          margin: 0;
+          width: 100%;
+          justify-content: center;
+        }
+        aside {
+          display: block;
+        }
+        #regression {
+          margin-bottom: 24px;
+        }
+        h1 {
+          margin-top: 24px;
+        }
+      }
+      @media (max-width: 370px) {
+        #toggle,
+        select {
+          flex-basis: 100%;
+        }
+        small {
+          font-size: 11px;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        button,
+        select,
+        label {
+          transition:
+            background 0.15s,
+            border-color 0.15s,
+            transform 0.15s;
+        }
+        button:active {
+          transform: scale(0.98);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <b class="brand"><!-- mark -->Vein</b
+        ><small>0.2 preview &nbsp; / &nbsp; <a href="https://blood-lang.org/">Blood</a> WASM</small>
+      </header>
+      <h1>Layout playground</h1>
+      <p>
+        Open Categories to check the 8 px gap below the button. Change the viewport or toolbar layout to
+        see how the menu and grid respond.
+      </p>
+      <nav aria-label="Layout controls">
+        <button id="toggle" aria-controls="frame" aria-expanded="false">Open Categories</button>
+        <select id="width" aria-label="Page width">
+          <option value="1280">1280 × 800</option>
+          <option value="1024">1024 × 800</option>
+          <option value="900">900 × 800</option>
+          <option value="390">390 × 800</option>
+        </select>
+        <label><input id="stack" type="checkbox" /> Stack toolbar</label>
+        <label><input id="feature" type="checkbox" /> Feature first card</label>
+        <button id="save">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" /></svg
+          >Save PNG
+        </button>
+      </nav>
+      <article>
+        <div class="viewport">
+          <div class="bar">
+            directory.html <span>Frame <b id="number"></b></span>
+          </div>
+          <div id="frame" role="img" aria-label="Rendered sample package directory"></div>
+        </div>
+        <aside>
+          <section>
+            <h2>Menu placement</h2>
+            <div id="result" role="status">Loading engine…</div>
+            <dl>
+              <div>
+                <dt>Button origin</dt>
+                <dd id="button"></dd>
+              </div>
+              <div>
+                <dt>Menu origin</dt>
+                <dd id="menu"></dd>
+              </div>
+              <div>
+                <dt>Grid</dt>
+                <dd id="columns"></dd>
+              </div>
+              <div>
+                <dt>First card width</dt>
+                <dd id="card"></dd>
+              </div>
+            </dl>
+            <button id="regression">Test menu at (0, 0)</button>
+          </section>
+          <section>
+            <h2>Extracted packages</h2>
+            <div id="values"></div>
+            <p>Names and versions match <code>article h2</code> and <code>.version</code>.</p>
+            <p id="warnings"></p>
+          </section>
+        </aside>
+      </article>
+      <details>
+        <summary>View HTML and CSS</summary>
+        <button id="copy">Copy HTML</button>
+        <pre id="source" tabindex="0"></pre>
+      </details>
+      <p>
+        The <a href="https://blood-lang.org/">Blood</a> core runs locally in WebAssembly. It computes
+        layout, paints boxes, tests clicks and validates fields. The browser supplies the DOM, fonts and
+        canvas.
+      </p>
+    </main>
+    <script>
+      __SCRIPT__
+    </script>
+  </body>
+</html>

@@ -155,25 +155,18 @@ near('#engine', '100px', loadInspector)
 document.querySelector('.charts').classList.add('pending')
 near('.charts', '0px', (el) => el.classList.remove('pending'))
 const byId = (id) => document.getElementById(id)
-const bench = byId('workbench')
-const launch = byId('try')
-function example(open) {
-  bench.hidden = !open
-  document.querySelector('.art').hidden = open
-  launch.setAttribute('aria-expanded', String(open))
-  launch.querySelector('span').textContent = open ? 'Show layers' : 'Run example'
-  if (open) {
-    loadInspector()
-    if (matchMedia('(pointer: fine)').matches) byId('selector').focus({ preventScroll: true })
-    else byId('close-bench').focus({ preventScroll: true })
-    bench.scrollIntoView({ block: 'nearest' })
-  } else launch.focus()
+
+function demo(verify) {
+  byId('workbench').hidden = verify
+  byId('verification').hidden = !verify
+  byId('extract-tab').setAttribute('aria-pressed', String(!verify))
+  byId('verify-tab').setAttribute('aria-pressed', String(verify))
+  loadInspector()
 }
-launch.onclick = () => example(bench.hidden)
-byId('close-bench').onclick = () => example(false)
-bench.onkeydown = (e) => {
-  if (e.key === 'Escape') example(false)
-}
+byId('verify-tab').onclick = () => demo(true)
+byId('extract-tab').onclick = () => demo(false)
+byId('try').onclick = () => demo(false)
+document.querySelector('[data-live]').onclick = () => demo(true)
 const jumpGuide = (name) => document.querySelector('[data-guide="' + name + '"]').click()
 for (const a of document.querySelectorAll('[data-path]')) a.onclick = () => jumpGuide(a.dataset.path)
 document
@@ -184,13 +177,13 @@ const palette = byId('palette'),
   query = byId('query'),
   matches = byId('matches')
 const topics = [
-  ['Run a CSS selector', 'workbench', () => example(true)],
+  ['Run a CSS selector', 'engine', () => demo(false)],
   ['Install Vein · CLI quickstart', 'docs', () => jumpGuide('shell')],
   ['Build native · Blood and LLVM', 'docs', () => jumpGuide('native')],
   ['Run the Node API', 'docs', () => jumpGuide('node')],
   ['Configure an MCP client', 'docs', () => jumpGuide('mcp')],
   ['Published alpha · install', 'docs', () => jumpGuide('release')],
-  ['Verify a click · live demo', 'engine'],
+  ['Verify a click · live demo', 'engine', () => demo(true)],
   ['Blood core and source code', 'blood'],
   [
     'Extract structured JSON',

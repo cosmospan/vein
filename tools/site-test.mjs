@@ -44,7 +44,7 @@ try {
       })
       await p.goto(base + '/', { waitUntil: 'load' })
       await p.evaluate(() => document.fonts.ready)
-      assert.match(await p.locator('h1').innerText(), /HTML in\.\s*Evidence out\./)
+      assert.match(await p.locator('h1').innerText(), /A browser engine\s*for AI agents\./)
       assert.equal(await p.getAttribute('.intro .blood-link', 'href'), 'https://blood-lang.org/')
       const source = await p.textContent('#blood-source code')
       assert.match(source, /pub fn verify/)
@@ -96,8 +96,12 @@ try {
         else if (selector === '.nothing') assert.equal((await result()).errors.items, 'missing')
         else assert.equal((await result()).data.items[2], 'EXTRACTION')
       }
-      await p.press('#selector', 'Escape')
+      await p.click('#verify-tab')
       assert.equal(await p.isVisible('#workbench'), false)
+      assert.equal(await p.isVisible('#verification'), true)
+      await p.click('#extract-tab')
+      assert.equal(await p.inputValue('#selector'), 'article .type')
+      assert.equal((await result()).data.items[2], 'EXTRACTION')
       await p.keyboard.press('Control+k')
       await p.fill('#query', 'mcp')
       await p.press('#query', 'Enter')
@@ -113,7 +117,7 @@ try {
         if (width === 390) {
           await p.click('#try')
           assert.ok(await p.locator('#workbench').evaluate((el) => el.scrollWidth <= el.clientWidth))
-          await p.click('#close-bench')
+          await p.click('#verify-tab')
           await p.click('#nav-toggle')
           assert.equal(await p.isVisible('#nav'), true)
           await p.keyboard.press('Escape')
@@ -253,6 +257,19 @@ try {
       assert.equal((await download).suggestedFilename(), 'vein-390.png')
       await p.click('#regression')
       assert.match(await p.textContent('#result'), /Rejected/)
+      for (const width of [320, 390, 768, 1024, 1440]) {
+        await p.setViewportSize({ width, height: 920 })
+        assert.ok(
+          await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+          'playground overflow ' + width,
+        )
+      }
+      await p.setViewportSize({ width: 390, height: 844 })
+      await p.reload()
+      await p.locator('#frame canvas').waitFor()
+      assert.equal(await p.inputValue('#width'), '390')
+      assert.equal(await p.textContent('#card'), '358 px')
+      await p.setViewportSize({ width: 1440, height: 920 })
       await p.click('header a')
       await p.locator('#flow').waitFor()
       await p.emulateMedia({ reducedMotion: 'no-preference' })

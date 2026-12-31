@@ -10,7 +10,7 @@ These instructions target **this unreleased checkout**. The published alpha and 
 
 ## Try it in your browser
 
-Choose **Run example** on the [homepage](https://vein.cosmospan.com/). Run `.version` to get all four package versions. Compare the **HTML** and **JSON** tabs, then copy the **Node.js** command to run from an installed checkout. The example uses the browser’s CSS selectors. The Node API uses LinkeDOM, so advanced selector support can differ. Both paths share [field validation](lib/fields.mjs) and Blood’s text and field checks.
+Choose **Run example** on the [homepage](https://vein.cosmospan.com/). Run `.version` to get all four package versions. Compare the **HTML** and **JSON output** tabs, then copy the **Shell** command to run from an installed checkout. The example uses the browser’s CSS selectors. The Node API uses LinkeDOM, so advanced selector support can differ. Both paths share [field validation](lib/fields.mjs) and Blood’s text and field checks.
 
 Open search with **Ctrl K** or **⌘ K** to jump to an installation guide or workflow. In the [playground](https://vein.cosmospan.com/playground/), change the viewport and save a PNG without installing anything.
 
