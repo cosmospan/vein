@@ -25,8 +25,9 @@ details{margin-top:20px}summary{cursor:pointer;color:#464754;font-weight:600}pre
 </style></head><body>
 <main><header><b>Vein</b><small>0.2 development · Blood / WebAssembly</small></header>
 <h1>Inspect a rendered page</h1>
-<p>Open Categories in the rendered page to test the menu position. Choose 390 px to switch to one column and see the menu follow its anchor.</p>
+<p>Open Categories in the rendered page to test the menu position. Choose 390 px for a single column. Stack the toolbar to move the button and check that the menu follows it.</p>
 <nav><button id="toggle">Open Categories</button><label><select id="width" aria-label="Page width"><option value="1280">1280 × 800</option><option value="1024">1024 × 800</option><option value="900">900 × 800</option><option value="390">390 × 800</option></select></label>
+<label><input id="stack" type="checkbox"> Stack toolbar</label>
 <button id="regression">Check misplaced menu</button><button id="save">Save PNG</button></nav>
 <article><div id="frame" aria-label="Rendered sample package directory"></div>
 <aside><h2>Action check</h2><div id="result" role="status">Loading engine…</div>

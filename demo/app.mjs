@@ -1,7 +1,7 @@
 import { render } from '../lib/render.mjs'
 import { boot, verify, clean, field } from './wasm.mjs'
 const $ = (id) => document.getElementById(id)
-const source = FIXTURE.replace(
+const original = FIXTURE.replace(
   '</style>',
   `
 @media (max-width: 600px) {
@@ -19,7 +19,13 @@ const source = FIXTURE.replace(
 )
 async function start() {
   await boot(Uint8Array.from(atob(BINARY), (c) => c.charCodeAt(0)))
-  const doc = new DOMParser().parseFromString(source, 'text/html')
+  const doc = new DOMParser().parseFromString(original, 'text/html')
+  const style = doc.querySelector('style')
+  const initial = style.textContent
+  const stacked = `
+.bar { flex-direction: column; align-items: flex-end; gap: 12px }
+.bar h1 { align-self: flex-start; max-width: 100% }
+`
   const control = doc.querySelector('button'),
     target = doc.querySelector('#menu')
   let open = false,
@@ -70,7 +76,14 @@ async function start() {
     const mismatch = verify(Int32Array.from(getBox(control)), new Int32Array([0, 0, 264, 146]), 8, 1, 1)
     $('result').textContent = mismatch === 0 ? 'Rejected · menu at (0, 0)' : 'Unexpected result'
   }
-  $('source').textContent = source
+  $('source').textContent = original
+  $('stack').onchange = () => {
+    const extra = $('stack').checked ? stacked : ''
+    style.textContent = initial + extra
+    $('source').textContent = original.replace('</style>', extra + '</style>')
+    $('copy').textContent = 'Copy HTML'
+    draw()
+  }
   $('save').onclick = () => {
     const link = document.createElement('a')
     link.download = 'vein-' + $('width').value + '.png'
@@ -79,7 +92,7 @@ async function start() {
   }
   $('copy').onclick = async () => {
     try {
-      await navigator.clipboard.writeText(source)
+      await navigator.clipboard.writeText($('source').textContent)
       $('copy').textContent = 'Copied'
     } catch {
       const range = document.createRange()
