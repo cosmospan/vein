@@ -10,6 +10,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { crawl } from '../lib/crawl.mjs'
 import { run } from '../lib/run.mjs'
+import { readSource, scope } from '../lib/source.mjs'
 const page = 'examples/directory.html'
 const cmd = async (...args) =>
   JSON.parse(
@@ -197,4 +198,32 @@ test('doctor and Node entry point select Blood backends and honor scene dimensio
     exec(process.execPath, ['cli.mjs', 'doctor'], { env: { ...process.env, VEIN_BACKEND: value } })
   assert.equal(JSON.parse((await invoke('wasm')).stdout).backend, 'wasm')
   await assert.rejects(invoke('other'), /VEIN_BACKEND/)
+})
+
+test('source reads preserve split UTF-8 and cancel oversized streams', async (t) => {
+  const url = new URL('https://example.invalid/')
+  const guard = await scope(url)
+  const input = Buffer.from('<h1>→</h1>')
+  let chunks = [input.subarray(0, 5), input.subarray(5)]
+  let cancelled = false
+  t.mock.method(globalThis, 'fetch', (_, options) => {
+    assert.equal(options.redirect, 'manual')
+    assert.ok(options.signal instanceof AbortSignal)
+    return new Response(
+      new ReadableStream({
+        start(controller) {
+          for (const chunk of chunks) controller.enqueue(chunk)
+          if (chunks[0].length < 1024) controller.close()
+        },
+        cancel() {
+          cancelled = true
+        },
+      }),
+      { headers: { 'content-type': 'text/html' } },
+    )
+  })
+  assert.equal(await readSource(url, guard), input.toString())
+  chunks = [Buffer.alloc(4194304), Buffer.alloc(1)]
+  await assert.rejects(readSource(url, guard), /document budget exceeded/)
+  assert.equal(cancelled, true)
 })

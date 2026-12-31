@@ -107,3 +107,15 @@ test('custom property chains have a bounded resolution depth', () => {
   const style = stylesheet(doc, new Set())
   assert.throws(() => style(doc.querySelector('div')), /CSS variable depth exceeded/)
 })
+
+test('frame resources ignore inert templates and rescan the current DOM', () => {
+  const s = new Session(`<template><style>main{width:40px}</style><script></script><img></template>
+    <style>main{width:60px}</style><main>Hello</main><template><style>main{width:80px}</style></template>`)
+  assert.deepEqual(s.frame.warnings, [])
+  assert.equal(rect(s, 'main')[2], 60)
+  s.doc.body.innerHTML =
+    '<section hidden><script></script><link rel="alternate StyleSheet"><style>main{width:70px}</style></section><main>Hello</main>'
+  s.refresh()
+  assert.equal(rect(s, 'main')[2], 70)
+  assert.deepEqual(s.frame.warnings, ['scripts inert in vein', 'external styles and media not rendered'])
+})
