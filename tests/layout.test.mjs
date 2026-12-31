@@ -240,3 +240,86 @@ test('unsupported CSS is reported, repeated variable expansion and tracks are bo
   ).join(';')
   assert.throws(() => scene('main{--x0:a;' + defs + '}'), /variable budget/)
 })
+
+test('explicit rows, trailing empty tracks, fractional rows and malformed grid ranges agree', () => {
+  const d = records(4)
+  d[1] = 2
+  d[3] = 150
+  d[23] = 3 << 11
+  d[26] = 5
+  const tracks = Int32Array.of(-100, 20, -100, -200)
+  const { code, b } = both(d, empty, tracks)
+  assert.equal(code, 150)
+  assert.deepEqual([...b.slice(4)], [0, 0, 800, 20, 0, 25, 800, 40, 0, 70, 800, 80])
+  assert.equal(both(d, empty, tracks.subarray(0, 3)).code, -7)
+  d[23] = 129 << 11
+  assert.equal(both(d, empty, new Int32Array(130)).code, -7)
+  d[1] = 0
+  d[23] = 1 << 11
+  assert.equal(both(d, empty, tracks).code, -7)
+  const s = scene(
+    'main{display:grid;grid-template-columns:50px repeat(2,1fr);grid-template-rows:2rem repeat(2,20px);gap:6px}',
+  )
+  assert.deepEqual(rect(s, 'main'), [0, 0, 500, 84])
+  assert.deepEqual(rect(s, 'div+div'), [56, 0, 219, 32])
+  assert.deepEqual(s.frame.warnings, [])
+  assert.deepEqual(
+    rect(new Session('<main style="display:grid;grid-template-rows:20px 30px;gap:4px"></main>'), 'main'),
+    [8, 8, 1264, 54],
+  )
+  for (const rows of ['repeat(200,1fr)', '10px repeat(0,1fr)', '2fr 1fr', 'repeat(2,repeat(2,1fr))']) {
+    const bad = scene('main{display:grid;grid-template-rows:' + rows + '}')
+    assert.ok(bad.frame.warnings.includes('unsupported grid-template-rows'), rows)
+  }
+})
+test('reverse flex preserves DOM order and visible hits for asymmetric margins', () => {
+  const s = new Session(
+    '<style>body{margin:0;display:flex;flex-flow:row-reverse wrap-reverse;width:220px;height:100px;gap:10px;align-items:flex-start}a{width:90px;height:20px;margin:2px 5px 3px 0}</style><a href="/a">A</a><a href="/b">B</a><a href="/c">C</a>',
+  )
+  const controls = s.observe().controls
+  assert.deepEqual(
+    controls.map((c) => c.name),
+    ['A', 'B', 'C'],
+  )
+  assert.deepEqual(
+    controls.map((c) => c.box),
+    [
+      [125, 77, 90, 20],
+      [20, 77, 90, 20],
+      [125, 22, 90, 20],
+    ],
+  )
+  assert.ok(s.frame.front(s.doc.querySelector('a')))
+})
+
+test('column main-axis sizing, auto margins and cross alignment share the native and WASM ABI', () => {
+  const d = records(4)
+  d[3] = 150
+  d[23] = 1 << 21
+  d[26] = 6
+  d[15] = 1
+  for (let i = 32; i < d.length; i += 32) {
+    d[i + 2] = 100
+    d[i + 3] = 30
+    d[i + 27] = 100
+    d[i + 31] = -1
+  }
+  d[57] = 38
+  const { code, b } = both(d)
+  assert.equal(code, 150)
+  assert.deepEqual([...b.slice(4)], [350, 0, 100, 38, 350, 44, 100, 50, 350, 100, 100, 50])
+  d[23] |= 1 << 19
+  assert.equal(both(d).b[5], 112)
+  d[23] |= 4
+  assert.equal(both(d).code, -5)
+  const s = scene(
+    'main{display:flex;flex-flow:column-reverse;height:180px;align-items:center;gap:5px}div{width:80px;height:30px}div+div+div{margin-bottom:auto;align-self:flex-end}',
+  )
+  assert.deepEqual(rect(s, 'div+div+div'), [420, 0, 80, 30])
+  assert.deepEqual(s.frame.warnings, [])
+  assert.ok(
+    scene('main{display:flex;flex-flow:column wrap}').frame.warnings.includes(
+      'unsupported column wrapping',
+    ),
+  )
+})

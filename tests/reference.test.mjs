@@ -113,6 +113,15 @@ for (const [name, driver] of [
       for (const width of [360, 800]) {
         await page.setViewportSize({ width, height: 480 })
         for (const css of [
+          'main{display:flex;flex-flow:row-reverse wrap-reverse;width:330px;height:160px;gap:5px 10px;align-items:flex-start}div{width:145px;margin:3px 5px 1px 0}div+div{align-self:flex-end}',
+          'main{display:flex;flex-direction:row-reverse;justify-content:flex-end;padding:4px 12px;gap:7px}div{width:42px}div+div+div+div{margin-right:auto}',
+          'main{display:grid;height:180px;grid-template-columns:1fr 2fr;grid-template-rows:40px repeat(2,1fr);gap:8px;place-items:center}div{width:50px}div+div{height:auto;place-self:stretch end}',
+          'main{display:grid;grid-template-columns:40px repeat(2,1fr);grid-template-rows:2rem;gap:6px;height:100px}div{height:auto}',
+          'main{display:grid;grid-template-columns:1fr 2fr;grid-template-rows:20px 30px 20px;align-content:space-between;gap:4px;height:140px}',
+          'main{display:flex;flex-direction:column;align-items:center;height:210px;padding:4px 6px;gap:10px}div{width:80px;flex:1 1 20px;max-height:30px}div+div{max-height:none;align-self:end}',
+          'main{display:flex;flex-flow:column-reverse;height:240px;justify-content:space-between;gap:6px}div{width:40px;margin:5px 2px}div+div{align-self:center}',
+          'main{display:flex;flex-direction:column;height:200px;gap:5px}div{width:40px}div+div+div+div{margin:auto 0 0 auto}',
+          'main{display:flex;flex-direction:column;height:90px;gap:2px}div{height:50px;min-height:0}div+div{height:30px}',
           'main{width:80vw;padding:1rem}div{height:10vh;width:calc(50% - 1em);padding:6px;max-height:40px} @media screen and (max-width:30em){div{box-sizing:border-box;width:90%}}',
           'main{display:flex;gap:6px;height:80px;align-items:center}div{flex:1 1 0;max-width:80px}div+div{max-width:none;flex-grow:2}div+div+div{align-self:flex-end;margin-left:auto}',
           'main{display:flex;flex-wrap:wrap;height:160px;gap:10px 8px;align-items:center}div{flex:0 0 160px}div+div{margin-left:auto}div+div+div{margin-top:auto}',
