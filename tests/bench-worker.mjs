@@ -1,0 +1,135 @@
+import { spawn } from 'node:child_process'
+import { readFileSync } from 'node:fs'
+import { createServer } from 'node:net'
+import { once } from 'node:events'
+import { resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { setTimeout as sleep } from 'node:timers/promises'
+import assert from 'node:assert/strict'
+const [engine, base, count] = process.argv.slice(2)
+const rows = []
+const now = () => performance.now()
+let browser, service, load, version, backend, core
+async function measure(name, n, fn) {
+  const samples = []
+  const start = now()
+  for (let i = 0; i < n; i++) {
+    const t = now()
+    const result = fn(i)
+    if (result?.then) await result
+    samples.push(now() - t)
+  }
+  const ms = now() - start
+  const rssMiB = process.memoryUsage().rss / 1048576
+  samples.sort((a, b) => a - b)
+  rows.push({
+    name,
+    n,
+    ms,
+    p50: samples[Math.ceil(n * 0.5) - 1],
+    p95: samples[Math.ceil(n * 0.95) - 1],
+    perSec: (n * 1000) / ms,
+    driverMiB: rssMiB,
+  })
+}
+async function vein() {
+  const root = engine === 'base' ? process.env.BENCH_BASE : '.'
+  if (!root) throw Error('Set BENCH_BASE to built baseline checkout')
+  const mod = (name) => import(pathToFileURL(resolve(root, 'lib', name + '.mjs')))
+  const { Session, parseDoc, staticPage, scope, readSource } = await mod('session')
+  backend = (await mod('core')).backend || 'native'
+  version =
+    engine === 'base' ? process.env.BENCH_REV || 'baseline' : readFileSync('VERSION', 'utf8').trim()
+  const guard = await scope(base)
+  load = async (url) => {
+    const s = new Session(await readSource(new URL(url), guard), url)
+    const a = s.doc.querySelector('a')
+    return [a.textContent, a.getAttribute('href'), ...s.frame.elements.get(a).box]
+  }
+  core = async () => {
+    const html = readFileSync('examples/directory.html', 'utf8')
+    const fields = { title: 'h1', names: { selector: 'article h2', all: true } }
+    const s = new Session(html)
+    const { render } = await mod('render')
+    const { paint } = await mod('core')
+    const pixels = new Uint32Array(1280 * 800),
+      cmd = Int32Array.of(5, 5, 700, 300, 10, 0, 0, 255),
+      state = new Int32Array(13),
+      damage = new Uint32Array(1000)
+    const ops = {
+      parse: () => parseDoc(html),
+      static: () => staticPage(html, 'fixture', fields),
+      layout: () => render(s.doc),
+      observe: () => s.observe(),
+      extract: () => s.extract(fields),
+      paint: () => assert.equal(paint(pixels, cmd, state, damage, 1280, 800, 0xffffff, 1), 1000),
+      capture: () => new Session(html).frame.png(),
+      encode: () => s.frame.png(),
+    }
+    for (const [key, fn] of Object.entries(ops)) {
+      for (let j = 0; j < 3; j++) fn()
+      await measure(key, ['capture', 'encode'].includes(key) ? 12 : 100, fn)
+    }
+  }
+}
+async function external() {
+  const { chromium, firefox } = await import('playwright')
+  if (engine === 'chromium' || engine === 'firefox') {
+    browser = await (engine === 'chromium' ? chromium : firefox).launch()
+    version = browser.version()
+  } else {
+    const args = new Map([
+      ['obscura', ['--allow-private-network']],
+      ['blood-browser', ['--cdp']],
+      ['lightpanda', []],
+    ]).get(engine)
+    if (!args) throw Error('Unknown engine ' + engine)
+    const portServer = createServer().listen(0, '127.0.0.1')
+    await once(portServer, 'listening')
+    const port = String(portServer.address().port)
+    portServer.close()
+    await once(portServer, 'close')
+    service = spawn(engine, ['serve', ...args, '--port', port], { stdio: ['ignore', 'ignore', 'pipe'] })
+    let log = ''
+    service.stderr.on('data', (chunk) => {
+      log = (log + chunk).slice(-1024)
+    })
+    const endpoint = 'http://127.0.0.1:' + port
+    for (let i = 0; i < 300; i++) {
+      if (service.exitCode !== null) throw Error(log)
+      try {
+        if ((await fetch(endpoint + '/json/version', { signal: AbortSignal.timeout(500) })).ok) break
+      } catch {}
+      await sleep(20)
+    }
+    browser = await chromium.connectOverCDP(endpoint, { timeout: 10000 })
+  }
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+  load = async (url) => {
+    await page.goto(url, { waitUntil: 'load', timeout: 10000 })
+    return page.evaluate(() => {
+      const a = document.querySelector('a')
+      const r = a.getBoundingClientRect()
+      return [a.textContent, a.getAttribute('href'), r.x, r.y, r.width, r.height]
+    })
+  }
+}
+try {
+  if (['vein', 'wasm', 'base'].includes(engine)) await vein()
+  else await external()
+  let next = '/0'
+  async function check(i) {
+    const actual = await load(base + next)
+    assert.deepEqual(actual, ['Record ' + i, '/' + (i + 1), 12, 12, 160, 32])
+    next = actual[1]
+  }
+  await measure('first', 1, () => check(0))
+  process.send({ ready: true })
+  await measure('crawl', +count, (i) => check(i + 1))
+  process.send({ crawled: true })
+  if (core && process.env.BENCH_CORE !== '0') await core()
+  process.send({ version, backend, rows })
+} finally {
+  await browser?.close().finally(() => service?.kill())
+  service?.kill()
+}

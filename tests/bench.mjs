@@ -1,0 +1,156 @@
+// Test-only loopback harness. Each trial owns a fresh Node process tree.
+import { createServer } from 'node:http'
+import { fork, execFileSync } from 'node:child_process'
+import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { cpus, release, totalmem, availableParallelism } from 'node:os'
+import { once } from 'node:events'
+import { resolve } from 'node:path'
+const env = process.env
+const engines = (env.BENCH_ENGINES || 'vein').split(',')
+const pages = Number(env.BENCH_PAGES || 997)
+const runs = Number(env.BENCH_RUNS || 3)
+if (![pages, runs].every(Number.isSafeInteger) || pages < 1 || pages > 997 || runs < 1 || runs > 20)
+  throw Error('Invalid pages or runs')
+const read = (path) => {
+  try {
+    return readFileSync(path, 'utf8').trim()
+  } catch {
+    return ''
+  }
+}
+// Some cloud kernels omit task/*/children. Reconstruct from parent PIDs.
+function tree(pid) {
+  if (process.platform !== 'linux') return 0
+  const links = new Map()
+  const sizes = new Map()
+  for (const key of readdirSync('/proc')) {
+    if (!/^\d+$/.test(key)) continue
+    const info = read('/proc/' + key + '/status')
+    const parent = Number(info.match(/PPid:\s+(\d+)/)?.[1])
+    if (!links.has(parent)) links.set(parent, [])
+    links.get(parent).push(+key)
+    sizes.set(+key, Number(info.match(/VmRSS:\s+(\d+)/)?.[1] || 0))
+  }
+  const stack = [pid]
+  let rss = 0
+  while (stack.length) {
+    const id = stack.pop()
+    rss += sizes.get(id) || 0
+    stack.push(...(links.get(id) || []))
+  }
+  return rss / 1024
+}
+const report = {
+  machine: {
+    node: process.version,
+    platform: process.platform,
+    arch: process.arch,
+    kernel: release(),
+    cpu: cpus()[0].model,
+    parallelism: availableParallelism(),
+    ramBytes: totalmem(),
+    quota: read('/sys/fs/cgroup/cpu.max'),
+    memoryLimit: read('/sys/fs/cgroup/memory.max'),
+  },
+  revision: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
+  pages,
+  runs,
+  engines,
+  unsupported: ['Vein JS + XHR + fetch', 'Vein dynamic scripts'],
+  trials: [],
+}
+const server = createServer((req, res) => {
+  const id = req.url.slice(1)
+  if (!/^\d+$/.test(id)) {
+    res.writeHead(404).end()
+    return
+  }
+  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' })
+  res.end(
+    '<!doctype html><style>body{margin:0}main{padding:12px}a{display:block;width:160px;height:32px}</style><main><a href="/' +
+      (+id + 1) +
+      '">Record ' +
+      id +
+      '</a></main>',
+  )
+})
+server.listen(0, '127.0.0.1')
+await once(server, 'listening')
+const base = 'http://127.0.0.1:' + server.address().port
+async function trial(engine, run) {
+  const version = ['obscura', 'blood-browser', 'lightpanda'].includes(engine)
+    ? execFileSync(engine, [engine === 'lightpanda' ? 'version' : '--version'], {
+        encoding: 'utf8',
+        env: { ...env, LIGHTPANDA_DISABLE_TELEMETRY: 'true' },
+      }).trim()
+    : ''
+  const start = performance.now()
+  const child = fork(new URL('./bench-worker.mjs', import.meta.url), [engine, base, String(pages)], {
+    env: {
+      ...env,
+      VEIN_BACKEND:
+        engine === 'wasm' ? 'wasm' : engine === 'vein' ? env.VEIN_BACKEND || 'auto' : 'native',
+      LIGHTPANDA_DISABLE_TELEMETRY: 'true',
+    },
+    timeout: 480000,
+  })
+  let crawlPeak,
+    peak = 0,
+    coldMs,
+    result
+  const sample = () => {
+    peak = Math.max(peak, tree(child.pid))
+  }
+  const timer = setInterval(sample, 150)
+  child.on('message', (m) => {
+    if (m.ready) coldMs = performance.now() - start
+    else if (!m.crawled) result = m
+    sample()
+    if (m.crawled) crawlPeak = peak
+  })
+  const [code] = await once(child, 'exit')
+  clearInterval(timer)
+  if (code || !result) throw Error(engine + ' failed or timed out')
+  return {
+    engine,
+    run,
+    coldMs,
+    crawlPeakMiB: crawlPeak || null,
+    peakTreeMiB: peak || null,
+    ...result,
+    version: version || result.version,
+  }
+}
+mkdirSync('build', { recursive: true })
+const output = resolve(env.BENCH_OUT || 'build/bench.json')
+try {
+  for (let run = 1; run <= runs; run++) {
+    for (const engine of run % 2 ? engines : [...engines].reverse()) {
+      try {
+        const t = await trial(engine, run)
+        report.trials.push(t)
+        console.log(engine, run, t.version, t.backend || '')
+        console.table(
+          t.rows.map((r) =>
+            Object.fromEntries(
+              Object.entries({
+                ...r,
+                coldMs: t.coldMs,
+                treeMiB: r.name === 'crawl' ? t.crawlPeakMiB : t.peakTreeMiB,
+              }).map(([k, v]) => [k, typeof v === 'number' ? +v.toFixed(4) : v]),
+            ),
+          ),
+        )
+      } catch (e) {
+        report.trials.push({ engine, run, error: e.message })
+        console.error(e.message)
+        process.exitCode = 1
+      }
+      writeFileSync(output, JSON.stringify(report, null, 2) + '\n')
+    }
+  }
+} finally {
+  server.closeAllConnections()
+  server.close()
+}
+console.log('JSON', output, '· JS / dynamic scripts unsupported in Vein')

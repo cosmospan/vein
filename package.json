@@ -9,7 +9,8 @@
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
     "render": "node cli.mjs render",
     "gate": "sh gate.sh",
-    "check": "npm run build && npm test"
+    "check": "npm run build && npm test",
+    "bench": "node tests/bench.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",
