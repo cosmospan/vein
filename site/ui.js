@@ -191,7 +191,7 @@ const topics = [
   ['Configure an MCP client', 'docs', () => jumpGuide('mcp')],
   ['Published alpha · install', 'docs', () => jumpGuide('release')],
   ['Verify a click · live demo', 'engine'],
-  ['Blood language and source code', 'blood'],
+  ['Blood core and source code', 'blood'],
   [
     'Extract structured JSON',
     'commands',
