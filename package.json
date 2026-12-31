@@ -1,7 +1,7 @@
 {
   "name": "vein-engine",
   "private": true,
-  "version": "0.1.0-alpha.2",
+  "version": "0.2.0-dev.0",
   "type": "module",
   "scripts": {
     "build": "sh build.sh",
@@ -10,7 +10,9 @@
     "render": "node cli.mjs render",
     "gate": "sh gate.sh",
     "check": "npm run build && npm test",
-    "bench": "node tests/bench.mjs"
+    "bench": "node tests/bench.mjs",
+    "doctor": "node cli.mjs doctor",
+    "test:wasm": "VEIN_BACKEND=wasm npm test"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",
@@ -28,5 +30,6 @@
     "esbuild": "0.28.2",
     "playwright": "1.66.1",
     "prettier": "3.10.3"
-  }
+  },
+  "exports": "./index.mjs"
 }

@@ -1,11 +1,58 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util'
 import { readFile, writeFile } from 'node:fs/promises'
-import { run, fields, config } from './lib/run.mjs'
-import { scrape } from './lib/session.mjs'
-import { crawl } from './lib/crawl.mjs'
-const help =
-  'vein observe|render|extract|run|crawl|mcp SOURCE [--job job.json] [--out frame.png] [--checkpoint state.json --resume --batch N --pages N --depth N --link SELECTOR]'
+import { version } from './lib/version.mjs'
+
+const help = `Vein v${version} · Blood layout and static HTML tools
+Usage   node cli.mjs COMMAND [SOURCE] [options]
+SOURCE  Local HTML path or HTTP(S) URL. Page scripts stay inert.
+
+  doctor                         Check the runtime and render a tiny PNG
+  observe SOURCE                 Inspect controls, geometry and warnings
+  render SOURCE --out FILE       Write a PNG to a new path
+  extract SOURCE --job FILE      Read fields from source DOM
+  run SOURCE --job FILE          Observe, act, verify and extract
+  crawl SOURCE --job FILE        Follow matching links in scope
+  mcp SOURCE                     Serve one page on stdio
+
+Scene options  --width N --height N (1–4096, default 1280 × 800)
+Capture        --out FILE with render, observe, run or extract
+Crawl          --pages N --depth N --batch N --link SELECTOR
+               --checkpoint FILE [--resume]
+Runtime        VEIN_BACKEND=auto|native|wasm (auto prefers a local build)
+Exit           0 success or paused, 1 error, 2 incomplete or unverified
+
+node cli.mjs doctor
+node cli.mjs run examples/directory.html --job examples/job.json
+node cli.mjs render examples/directory.html --width 390 --out mobile.png`
+
+async function doctor() {
+  const { backend, Session } = await import('./index.mjs')
+  const s = new Session(
+    '<style>body{margin:0}</style><div style="width:50%;height:8px;background:red"></div>',
+    'doctor',
+    32,
+    16,
+  )
+  if (
+    s.frame.elements.get(s.doc.querySelector('div')).box[2] !== 16 ||
+    s.frame.png().toString('ascii', 1, 4) !== 'PNG'
+  )
+    throw Error('Layout or PNG check failed')
+  console.log(
+    JSON.stringify({
+      ok: true,
+      version,
+      node: process.version,
+      platform: process.platform,
+      arch: process.arch,
+      backend,
+      layout: true,
+      png: true,
+      scripts: false,
+    }),
+  )
+}
 async function main() {
   const {
     values: v,
@@ -14,7 +61,7 @@ async function main() {
     allowPositionals: true,
     options: {
       ...Object.fromEntries(
-        ['out', 'job', 'checkpoint', 'batch', 'pages', 'depth', 'link'].map((k) => [
+        ['out', 'width', 'height', 'job', 'checkpoint', 'batch', 'pages', 'depth', 'link'].map((k) => [
           k,
           { type: 'string' },
         ]),
@@ -24,15 +71,24 @@ async function main() {
       version: { type: 'boolean' },
     },
   })
-  if (v.version) return console.log('vein 0.1.0-alpha.2')
-  if (v.help || cmd === 'help') return console.log(help)
+  if (v.version) return console.log('vein ' + version)
+  if (v.help || !cmd || cmd === 'help') return console.log(help)
+  if (cmd === 'doctor' && !source) return doctor()
   if (!source || extra.length || !['observe', 'render', 'extract', 'run', 'crawl', 'mcp'].includes(cmd))
     throw Error(help)
-  if (cmd === 'mcp') return (await import('./lib/mcp.mjs')).serve(source)
+  const { run, config, fields, viewport } = await import('./lib/run.mjs')
+  const view =
+    v.width !== undefined || v.height !== undefined
+      ? viewport.parse({ width: Number(v.width ?? 1280), height: Number(v.height ?? 800) })
+      : undefined
+  if (cmd === 'mcp') return (await import('./lib/mcp.mjs')).serve(source, view)
   const job = v.job ? config.parse(JSON.parse(await readFile(v.job, 'utf8'))) : {}
+  if (view) job.viewport = view
   if (['extract', 'crawl'].includes(cmd)) fields.parse(job.fields)
   if (cmd === 'crawl') {
-    if (job.click || job.expect || job.waitFor || v.out) throw Error('crawl accepts static fields only')
+    const { crawl } = await import('./lib/crawl.mjs')
+    if (job.viewport || job.click || job.expect || job.waitFor || v.out)
+      throw Error('crawl accepts static fields only')
     const result = await crawl(source, job.fields, {
       checkpoint: v.checkpoint,
       resume: v.resume,
@@ -47,7 +103,8 @@ async function main() {
   }
   if (cmd === 'render' && !v.out) throw Error('render requires --out')
   if (cmd !== 'run' && (job.click || job.expect)) throw Error('only run accepts actions')
-  if (cmd === 'extract' && !v.out && !job.waitFor) {
+  if (cmd === 'extract' && !v.out && !job.waitFor && !job.viewport) {
+    const { scrape } = await import('./lib/session.mjs')
     const result = await scrape(source, job.fields)
     console.log(JSON.stringify(result))
     if (!result.complete) process.exitCode = 2
@@ -60,6 +117,12 @@ async function main() {
     process.exitCode = 2
 }
 main().catch((e) => {
-  console.error(JSON.stringify({ error: e.message }))
+  const hint =
+    e.code === 'EEXIST'
+      ? 'Choose a new output or checkpoint path.'
+      : e.code === 'ERR_MODULE_NOT_FOUND'
+        ? 'Run npm ci --omit=dev --ignore-scripts.'
+        : undefined
+  console.error(JSON.stringify({ error: e.message, hint }))
   process.exitCode = 1
 })
