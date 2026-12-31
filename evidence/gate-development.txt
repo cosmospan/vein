@@ -11,7 +11,7 @@
 
 ok: check
 ok: 0 lint findings
-ok listed=0 picked=15 executed=0 passed=15 failed=0 skipped=0 refused=0 cached=15
+ok listed=0 picked=19 executed=0 passed=19 failed=0 skipped=0 refused=0 cached=19
 ok: built vein -> ../build/vein.a
 ok: built vein -> ../build/vein.so
 ok: built vein -> ../build/vein.wasm
@@ -19,61 +19,66 @@ ok: built vein -> ../build/vein.wasm
 > vein-engine@0.2.0-dev.0 test
 > node --test --test-concurrency=1 tests/*.test.mjs
 
-✔ inline text, links and punctuation share a line and keep distinct hit boxes (26.674765ms)
-✔ positive margins collapse between blocks and stay inside padded containers (3.186437ms)
-✔ indexed selectors preserve cascade order, importance and hidden content (9.842525ms)
-✔ HTML normalization preserves entities, script text and implicit table rows (378.849917ms)
-✔ reused paint storage keeps prior captures intact and offscreen nodes queryable (33.478589ms)
-✔ custom properties inherit computed values, with nested fallbacks and local overrides (15.652997ms)
-✔ cyclic variables are invalid even through fallbacks, while other values still resolve (2.74649ms)
-✔ custom property chains have a bounded resolution depth (4.00729ms)
-✔ frame resources ignore inert templates and rescan the current DOM (8.36611ms)
-✔ layout ABI rejects crossing subtrees, aliased, overlapping and invalid records (4.971252ms)
-✔ large flex rows and cumulative word offsets stay bounded on both backends (53.958717ms)
-✔ native and WASM match on weighted tracks, wrapping and raster damage (2.340818ms)
-✔ responsive units, media attributes, calc, constrained content and border boxes (58.707366ms)
-✔ flex redistribution uses unbounded bases, fractional factors and auto margins (5.610135ms)
-✔ rectangular overflow clips backgrounds, glyphs and hit targets without changing layout (13.7541ms)
-✔ unpainted frames survive DOM mutations, later actions and independent captures (94.321814ms)
-✔ unsupported CSS is reported, repeated variable expansion and tracks are bounded (643.625784ms)
-✔ explicit rows, trailing empty tracks, fractional rows and malformed grid ranges agree (12.143056ms)
-✔ reverse flex preserves DOM order and visible hits for asymmetric margins (4.24103ms)
-✔ column main-axis sizing, auto margins and cross alignment share the native and WASM ABI (8.518666ms)
-✔ forced WASM paints preserve caller buffers on errors and retain spare capacity (4.397086ms)
-✔ native CSS regression uses real HTML, named anchors and exact coordinates (51.111053ms)
-✔ native action changes painted pixels and invalidates previous references (125.612329ms)
-✔ wrong placement, wrong target, missing check and ambiguous control cannot pass (48.36228ms)
-✔ disabled, covered, offscreen and cross-document references (10.47251ms)
-✔ extraction retains field evidence and reports missing, blank and ambiguous values (17.850487ms)
-✔ grid layout, centered container and wrapping across viewports (25.176755ms)
-✔ malformed native records and input limits fail closed (297.664591ms)
-✔ native scripts stay inert, engine selection never silently changes (68.742158ms)
-✔ WASM agrees on anchor regression (2.954512ms)
-✔ scraping a document above the scene limit does not allocate a scene (240.736764ms)
-✔ compare delayed content with chromium (737.440236ms)
-✔ compare menu and registry geometry with chromium (657.116725ms)
-✔ compare delayed content with firefox (4136.059147ms)
-✔ compare menu and registry geometry with firefox (4200.459337ms)
-✔ offline Blood WASM interactive preview in chromium (933.813737ms)
-✔ offline Blood WASM interactive preview in firefox (5795.725983ms)
-✔ responsive layout differential in chromium (1402.615609ms)
-✔ responsive layout differential in firefox (6437.657292ms)
-✔ Vein rejects engine selection in API calls, CLI flags and job files (628.312011ms)
-✔ native CLI verifies expected geometry, writes a PNG and rejects accidental overwrite (4786.816641ms)
-✔ stdio MCP client connects, clicks once, inspects evidence and captures the same scene (1768.677522ms)
-✔ crawl checkpoint survives process exit, loops and repeat resume (1728.304522ms)
-✔ file crawl keeps symlinks outside source root, respects page and depth budgets (59.150413ms)
-✔ network crawl reports redirects and failed pages without leaving the selected origin (1648.795046ms)
-✔ 1,000 local pages produce 1,000 unique records despite duplicate links (2837.227216ms)
-✔ doctor and Node entry point select Blood backends and honor scene dimensions (5180.03908ms)
-✔ source reads preserve split UTF-8 and cancel oversized streams (5.275492ms)
-ℹ tests 48
+✔ inline text, links and punctuation share a line and keep distinct hit boxes (31.624561ms)
+✔ positive margins collapse between blocks and stay inside padded containers (3.469981ms)
+✔ indexed selectors preserve cascade order, importance and hidden content (8.091009ms)
+✔ HTML normalization preserves entities, script text and implicit table rows (329.649548ms)
+✔ reused paint storage keeps prior captures intact and offscreen nodes queryable (42.666925ms)
+✔ custom properties inherit computed values, with nested fallbacks and local overrides (12.589095ms)
+✔ cyclic variables are invalid even through fallbacks, while other values still resolve (2.09583ms)
+✔ custom property chains have a bounded resolution depth (4.894259ms)
+✔ frame resources ignore inert templates and rescan the current DOM (7.208658ms)
+✔ layout ABI rejects crossing subtrees, aliased, overlapping and invalid records (12.175282ms)
+✔ large flex rows and cumulative word offsets stay bounded on both backends (75.200613ms)
+✔ native and WASM match on weighted tracks, wrapping and raster damage (20.362211ms)
+✔ responsive units, media attributes, calc, constrained content and border boxes (80.376407ms)
+✔ flex redistribution uses unbounded bases, fractional factors and auto margins (12.636723ms)
+✔ rectangular overflow clips backgrounds, glyphs and hit targets without changing layout (23.498069ms)
+✔ unpainted frames survive DOM mutations, later actions and independent captures (135.375187ms)
+✔ unsupported CSS is reported, repeated variable expansion and tracks are bounded (642.586217ms)
+✔ explicit rows, trailing empty tracks, fractional rows and malformed grid ranges agree (11.809546ms)
+✔ reverse flex preserves DOM order and visible hits for asymmetric margins (4.157979ms)
+✔ column main-axis sizing, auto margins and cross alignment share the native and WASM ABI (5.23956ms)
+✔ forced WASM paints preserve caller buffers on errors and retain spare capacity (0.469517ms)
+✔ grid column placement is bounded by the direct parent on both ABIs (1.713603ms)
+✔ nested grids keep independent placement, hit bounds and paint inside spanned tracks (35.240724ms)
+✔ unsupported grid lines fall back to one automatic cell with a warning (23.49228ms)
+✔ implicit grid tracks validate their lengths and carry pixel fractions on both backends (1.196605ms)
+✔ implicit rows repeat only for occupied rows and unsupported patterns warn (9.278729ms)
+✔ native CSS regression uses real HTML, named anchors and exact coordinates (30.108777ms)
+✔ native action changes painted pixels and invalidates previous references (97.851761ms)
+✔ wrong placement, wrong target, missing check and ambiguous control cannot pass (79.852297ms)
+✔ disabled, covered, offscreen and cross-document references (13.568718ms)
+✔ extraction retains field evidence and reports missing, blank and ambiguous values (22.163387ms)
+✔ grid layout, centered container and wrapping across viewports (41.663058ms)
+✔ malformed native records and input limits fail closed (313.672409ms)
+✔ native scripts stay inert, engine selection never silently changes (93.372852ms)
+✔ WASM agrees on anchor regression (3.09703ms)
+✔ scraping a document above the scene limit does not allocate a scene (244.846457ms)
+✔ compare delayed content with chromium (702.366901ms)
+✔ compare menu and registry geometry with chromium (815.511231ms)
+✔ compare delayed content with firefox (5244.787115ms)
+✔ compare menu and registry geometry with firefox (4883.404081ms)
+✔ offline Blood WASM interactive preview in chromium (1150.292807ms)
+✔ offline Blood WASM interactive preview in firefox (5956.897195ms)
+✔ responsive layout differential in chromium (2029.757321ms)
+✔ responsive layout differential in firefox (8590.566511ms)
+✔ Vein rejects engine selection in API calls, CLI flags and job files (1167.256549ms)
+✔ native CLI verifies expected geometry, writes a PNG and rejects accidental overwrite (3899.769638ms)
+✔ stdio MCP client connects, clicks once, inspects evidence and captures the same scene (1156.798384ms)
+✔ crawl checkpoint survives process exit, loops and repeat resume (1703.734984ms)
+✔ file crawl keeps symlinks outside source root, respects page and depth budgets (31.861471ms)
+✔ network crawl reports redirects and failed pages without leaving the selected origin (1600.646197ms)
+✔ 1,000 local pages produce 1,000 unique records despite duplicate links (3464.014234ms)
+✔ doctor and Node entry point select Blood backends and honor scene dimensions (4820.443601ms)
+✔ source reads preserve split UTF-8 and cancel oversized streams (5.456937ms)
+ℹ tests 53
 ℹ suites 0
-ℹ pass 48
+ℹ pass 53
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 49971.36553
-chromium http://127.0.0.1:34877 passed animation, reduced motion, six viewports, controls, navigation and WASM playground
-firefox http://127.0.0.1:34877 passed animation, reduced motion, six viewports, controls, navigation and WASM playground
+ℹ duration_ms 55923.484653
+chromium http://127.0.0.1:33539 passed animation, reduced motion, six viewports, controls, navigation and WASM playground
+firefox http://127.0.0.1:33539 passed animation, reduced motion, six viewports, controls, navigation and WASM playground
