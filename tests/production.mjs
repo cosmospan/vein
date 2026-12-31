@@ -2,7 +2,7 @@
 import { cpSync, mkdtempSync, rmSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import assert from 'node:assert/strict'
 const cwd = mkdtempSync(join(tmpdir(), 'vein-production-'))
 const env = { ...process.env, VEIN_BACKEND: 'auto', NODE_PATH: '' }
@@ -44,6 +44,32 @@ try {
     'examples/fields.json',
   )
   assert.equal(JSON.parse(staticOnly).data.heading, 'Package index')
+  const layout = '#width=390&stack=1&feature=1&menu='
+  const replay = (...args) => node('examples/replay.mjs', ...args)
+  const mobile = JSON.parse(replay(layout + 'open', '--out', 'mobile.png'))
+  assert.equal(mobile.backend, 'wasm')
+  assert.equal(mobile.action.status, 'verified')
+  assert.deepEqual(mobile.action.observed, [110, 187, 264, 146])
+  assert.equal(mobile.data.packages.length, 4)
+  const png = readFileSync(join(cwd, 'mobile.png'))
+  assert.equal(png.readUInt32BE(16), 390)
+  assert.equal(png.readUInt32BE(20), 800)
+  const reject = (args, code) => {
+    const run = spawnSync(process.execPath, ['examples/replay.mjs', ...args], {
+      cwd,
+      env,
+      encoding: 'utf8',
+    })
+    assert.equal(run.status, code, run.stderr)
+    return run
+  }
+  const failed = reject(['https://vein.cosmospan.com/playground/' + layout + 'origin'], 2)
+  const action = JSON.parse(failed.stdout).action
+  assert.equal(action.status, 'placement_mismatch')
+  assert.deepEqual(action.observed, [0, 0, 264, 146])
+  assert.match(reject([layout + 'origin', '--out', 'mobile.png'], 1).stderr, /EEXIST/)
+  assert.deepEqual(readFileSync(join(cwd, 'mobile.png')), png)
+  assert.match(reject(['https://invalid.example/' + layout + 'open'], 1).stderr, /Usage/)
   const page = 'examples/directory.html'
   const result = cmd('run', page, '--job', 'examples/job.json', '--out', 'frame.png')
   assert.equal(result.action.status, 'verified')
@@ -58,7 +84,7 @@ try {
     ).trim(),
     'Package index',
   )
-  console.log('Production-only install passed WASM doctor, API, action, capture and crawl')
+  console.log('Production-only install passed WASM doctor, API, action, capture, replay and crawl')
 } finally {
   rmSync(cwd, { recursive: true, force: true })
 }

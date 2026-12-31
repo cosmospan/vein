@@ -89,6 +89,12 @@ for (const [name, driver] of [
       assert.match(await p.locator('#result').textContent(), /Verified/)
       assert.equal(await p.locator('#menu').textContent(), '636, 224')
       await p.click('#regression')
+      assert.equal(await p.textContent('#menu'), '0, 0')
+      assert.equal(await p.textContent('#command'), 'node examples/replay.mjs "#width=900&menu=origin"')
+      assert.equal(
+        await p.textContent('#link'),
+        'https://vein.cosmospan.com/playground/#width=900&menu=origin',
+      )
       assert.match(await p.locator('#result').textContent(), /Rejected/)
       await p.click('#toggle')
       assert.equal(await p.locator('#menu').textContent(), 'Closed')

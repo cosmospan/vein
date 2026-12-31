@@ -1,49 +1,92 @@
 import { render } from '../lib/render.mjs'
 import { boot, verify, clean, field } from './wasm.mjs'
+import { layoutHTML, layoutHash, parseLayout, playground } from '../examples/layout.mjs'
 const $ = (id) => document.getElementById(id)
-const original = FIXTURE.replace(
-  '</style>',
-  `
-@media (max-width: 600px) {
-  :root { --gutter: 16px }
-  main { padding: 18px var(--gutter) }
-  .brand { font-size: 18px }
-  .label { width: 120px }
-  .rule { margin: 8px 0 20px }
-  h1 { font-size: 22px; line-height: 28px; width: 170px }
-  button { flex: none; width: 140px }
-  .grid { grid-template-columns: 1fr; gap: var(--gutter) }
-  article { padding: 16px }
+function copyButton(id, target, fallback) {
+  const button = $(id)
+  const label = button.textContent
+  let timer
+  button.onclick = async () => {
+    const value = target.textContent
+    try {
+      await navigator.clipboard.writeText(value)
+      if (target.textContent !== value) return
+      button.textContent = 'Copied'
+    } catch {
+      if (target.textContent !== value) return
+      fallback?.()
+      const range = document.createRange()
+      range.selectNodeContents(target)
+      getSelection().removeAllRanges()
+      getSelection().addRange(range)
+      button.textContent = 'Selected'
+    }
+    clearTimeout(timer)
+    timer = setTimeout(() => (button.textContent = label), 1800)
+  }
+  return () => {
+    button.textContent = label
+    clearTimeout(timer)
+  }
 }
-</style>`,
-)
+
 async function start() {
   await boot(Uint8Array.from(atob(BINARY), (c) => c.charCodeAt(0)))
-  const doc = new DOMParser().parseFromString(original, 'text/html')
-  const style = doc.querySelector('style')
-  const initial = style.textContent
-  const stacked = `
-.bar { flex-direction: column; align-items: flex-end; gap: 12px }
-.bar h1 { align-self: flex-start; max-width: 100% }
-`
-  const featured = `
-article { grid-column: 1 / -1; background: #fce5eb }
-article + article { grid-column: auto; background: white }
-@media (min-width: 601px) {
-  .grid { grid-template-columns: repeat(3, 1fr); grid-auto-rows: auto }
-  article { padding: 18px }
-  article p { height: auto }
-}
-`
-  const cards = [...doc.querySelectorAll('article')]
-  const control = doc.querySelector('button'),
-    target = doc.querySelector('#menu')
-  let open = false,
+  const resetHTML = copyButton('copy', $('source'))
+  const resetCommand = copyButton('copy-command', $('command'))
+  const resetLink = copyButton('share', $('link'), () => {
+    $('link').hidden = false
+  })
+  let menuMode,
     frame,
-    number = 0
-  if (matchMedia('(max-width: 620px)').matches) $('width').value = '390'
+    number = 0,
+    doc
+  function restore() {
+    $('notice').textContent = ''
+    let settings
+    if (location.hash) {
+      try {
+        settings = parseLayout(location.hash)
+      } catch {
+        $('notice').textContent = 'Invalid playground link. Showing the default layout.'
+      }
+    }
+    $('width').value = String(settings?.width ?? (matchMedia('(max-width: 620px)').matches ? 390 : 1280))
+    $('stack').checked = settings?.stack ?? false
+    $('feature').checked = settings?.feature ?? false
+    menuMode = settings?.menu ?? 'closed'
+    draw(false)
+  }
   const getBox = (el) => frame.elements.get(el)?.box
-  function draw() {
+  function draw(update = true) {
+    const settings = {
+      width: +$('width').value,
+      menu: menuMode,
+      stack: $('stack').checked,
+      feature: $('feature').checked,
+    }
+    const open = menuMode !== 'closed'
+    const hash = layoutHash(settings)
+    const source = layoutHTML(FIXTURE, settings)
+    if (update) {
+      $('notice').textContent = ''
+      if (location.protocol === 'https:' || location.protocol === 'http:')
+        history.replaceState(null, '', hash)
+    }
+    $('link').textContent = playground + hash
+    $('link').hidden = true
+    $('command').textContent = 'node examples/replay.mjs "' + hash + '"'
+    resetLink()
+    resetCommand()
+    if (source !== $('source').textContent) {
+      doc = new DOMParser().parseFromString(source, 'text/html')
+      $('source').textContent = source
+      resetHTML()
+    }
+    const cards = [...doc.querySelectorAll('article')]
+    const control = doc.querySelector('button'),
+      target = doc.querySelector('#menu')
+    $('regression').textContent = menuMode === 'origin' ? 'Restore anchor' : 'Test menu at (0, 0)'
     frame = render(doc, +$('width').value, 800, new Set(open ? ['menu'] : []))
     const box = getBox(control),
       menu = getBox(target)
@@ -63,7 +106,7 @@ article + article { grid-column: auto; background: white }
       ? 'Ready to open'
       : verified
         ? 'Verified · 8 px below'
-        : 'Unexpected position'
+        : 'Rejected · menu at (' + origin(menu) + ')'
     $('result').dataset.status = !menu ? 'Ready' : verified ? 'Checked' : 'Rejected'
     frame.canvas.onclick = (ev) => {
       const rect = frame.canvas.getBoundingClientRect()
@@ -80,41 +123,22 @@ article + article { grid-column: auto; background: white }
     }
   }
   function toggle() {
-    open = !open
+    menuMode = menuMode === 'closed' ? 'open' : 'closed'
     draw()
   }
   $('toggle').onclick = toggle
-  $('width').onchange = draw
+  $('width').onchange = $('stack').onchange = $('feature').onchange = () => draw()
   $('regression').onclick = () => {
-    $('result').dataset.status = 'Rejected'
-    const mismatch = verify(Int32Array.from(getBox(control)), new Int32Array([0, 0, 264, 146]), 8, 1, 1)
-    $('result').textContent = mismatch === 0 ? 'Rejected · menu at (0, 0)' : 'Unexpected result'
-  }
-  $('source').textContent = original
-  $('stack').onchange = $('feature').onchange = () => {
-    const extra = ($('stack').checked ? stacked : '') + ($('feature').checked ? featured : '')
-    style.textContent = initial + extra
-    $('source').textContent = original.replace('</style>', extra + '</style>')
-    $('copy').textContent = 'Copy HTML'
+    menuMode = menuMode === 'origin' ? 'open' : 'origin'
     draw()
   }
+  window.addEventListener('hashchange', restore)
+  restore()
   $('save').onclick = () => {
     const link = document.createElement('a')
     link.download = 'vein-' + $('width').value + '.png'
     link.href = frame.canvas.toDataURL('image/png')
     link.click()
-  }
-  $('copy').onclick = async () => {
-    try {
-      await navigator.clipboard.writeText($('source').textContent)
-      $('copy').textContent = 'Copied'
-    } catch {
-      const range = document.createRange()
-      range.selectNodeContents($('source'))
-      getSelection().removeAllRanges()
-      getSelection().addRange(range)
-      $('copy').textContent = 'Selected'
-    }
   }
   const extract = (selector) => {
     const values = [...doc.querySelectorAll(selector)].map((n) => clean(n.textContent))
@@ -136,7 +160,6 @@ article + article { grid-column: auto; background: white }
     row.append(name, v)
     $('values').append(row)
   })
-  draw()
 }
 start().catch((e) => {
   $('result').textContent = e.message

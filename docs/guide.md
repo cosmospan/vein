@@ -1,8 +1,26 @@
 # Vein developer guide
 
-[Quickstart](../README.md#verify-your-first-click) · [CLI](#cli) · [Node API](#node-api) · [MCP](#mcp) · [Crawling](#crawl-and-resume) · [CSS](#css-coverage) · [Build](#build-and-test) · [Diagnostics](#backends-and-troubleshooting)
+[Quickstart](../README.md#verify-your-first-click) · [Playground](#playground-replay) · [CLI](#cli) · [Node API](#node-api) · [MCP](#mcp) · [Crawling](#crawl-and-resume) · [CSS](#css-coverage) · [Build](#build-and-test) · [Diagnostics](#backends-and-troubleshooting)
 
 These instructions target the **0.2 development checkout**. Run commands from the repository root using Node.js 26. For a different version, follow the documentation at its [release tag](https://github.com/cosmospan/vein/releases).
+
+## Playground replay
+
+[Open the mobile example](https://vein.cosmospan.com/playground/#width=390&stack=1&feature=1&menu=open) to inspect a 390 px layout with a stacked toolbar. The Categories menu sits 8 px below the button. Select **Test menu at (0, 0)** to move the menu to the top left. The preview, HTML and placement check update together. **Restore anchor** returns the menu to the button.
+
+**Copy link** saves the viewport, toolbar, first card and menu settings in the URL. **Copy command** gives you a local replay for that layout. From the checkout, run the example with a fresh output filename.
+
+~~~sh
+node examples/replay.mjs "#width=390&stack=1&feature=1&menu=open" --out mobile.png
+~~~
+
+The [replay script](../examples/replay.mjs) accepts the quoted fragment or the complete public playground link. It reads the fixture in your checkout and makes no network request. The JSON includes the backend, button bounds, action result and extracted fields. Browser and system fonts can differ, so compare the reported geometry before comparing pixels.
+
+| Menu setting | Action result | Exit on successful extraction |
+| --- | --- | --- |
+| Closed (default) | `null` | 0 |
+| `menu=open` | `verified` for the anchored menu | 0 |
+| [`menu=origin`](https://vein.cosmospan.com/playground/#width=390&stack=1&feature=1&menu=origin) | `placement_mismatch` at the page origin | 2 |
 
 ## CLI
 

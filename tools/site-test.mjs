@@ -69,6 +69,20 @@ async function checkGuide(p) {
   }
   await p.reload()
   await current('mcp')
+  const example = p.locator('#playground-replay a[href*="menu=open"]')
+  assert.equal(await example.getAttribute('href'), '/playground/#width=390&stack=1&feature=1&menu=open')
+  await example.click()
+  await p.locator('#result[data-status="Checked"]').waitFor({ timeout: 5000 })
+  assert.equal(await p.textContent('#menu'), '110, 187')
+  await p.evaluate(() => {
+    location.hash = 'width=390&width=900'
+  })
+  await p
+    .locator('#notice')
+    .filter({ hasText: /Invalid/ })
+    .waitFor({ timeout: 3500 })
+  assert.equal(await p.inputValue('#width'), '1280')
+  assert.equal(await p.textContent('#command'), 'node examples/replay.mjs "#width=1280"')
   await p.click('header .brand')
   await p.waitForURL((url) => url.pathname === '/')
 }
@@ -331,6 +345,40 @@ try {
         .locator('#copy')
         .filter({ hasText: /Copied|Selected/ })
         .waitFor({ timeout: 3500 })
+      const hash = '#width=390&stack=1&feature=1&menu=open'
+      assert.equal(new URL(p.url()).hash, hash)
+      assert.equal(await p.textContent('#command'), 'node examples/replay.mjs "' + hash + '"')
+      assert.equal(await p.textContent('#link'), 'https://vein.cosmospan.com/playground/' + hash)
+      for (const id of ['#share', '#copy-command']) {
+        await p.click(id)
+        await p
+          .locator(id)
+          .filter({ hasText: /Copied|Selected/ })
+          .waitFor({ timeout: 3500 })
+      }
+      const anchored = await p.textContent('#source')
+      const originPixel = () =>
+        p
+          .locator('#frame canvas')
+          .evaluate((c) => [...c.getContext('2d').getImageData(14, 14, 1, 1).data])
+      assert.deepEqual(await originPixel(), [244, 245, 247, 255])
+      await p.click('#regression')
+      assert.equal(await p.textContent('#menu'), '0, 0')
+      assert.match(await p.textContent('#source'), /#menu \{ top: 0;/)
+      assert.doesNotMatch(await p.textContent('#source'), /position-anchor:/)
+      assert.deepEqual(await originPixel(), [23, 32, 44, 255])
+      await p.reload()
+      await p.locator('#result[data-status="Rejected"]').waitFor({ timeout: 5000 })
+      assert.equal(await p.textContent('#menu'), '0, 0')
+      assert.equal(await p.inputValue('#width'), '390')
+      assert.ok(await p.isChecked('#stack'))
+      assert.ok(await p.isChecked('#feature'))
+      assert.deepEqual(await originPixel(), [23, 32, 44, 255])
+      await p.click('#regression')
+      assert.equal(await p.textContent('#source'), anchored)
+      assert.match(await p.textContent('#result'), /Verified/)
+      assert.equal(await p.textContent('#menu'), '110, 187')
+      assert.deepEqual(await originPixel(), [244, 245, 247, 255])
       await p.uncheck('#feature')
       assert.match(await p.textContent('#source'), /flex-direction: column/)
       await p.uncheck('#stack')

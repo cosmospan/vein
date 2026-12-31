@@ -59,6 +59,7 @@ The first line lists **Viewport**, **Waypoint**, **Ledger**, and **Palette**. Th
 
 | Task | Entry point | Guide |
 | --- | --- | --- |
+| Reproduce a [mobile layout](https://vein.cosmospan.com/playground/#width=390&stack=1&feature=1&menu=open) | `node examples/replay.mjs "#width=390&stack=1&feature=1&menu=open"` | [Playground replay](docs/guide.md#playground-replay) |
 | Inspect a page or save a PNG | `node cli.mjs --help` | [CLI commands](docs/guide.md#cli) |
 | Keep a session across actions | `openSession()` | [Node API](docs/guide.md#node-api) |
 | Give an agent access to one page | `node cli.mjs mcp examples/directory.html` | [MCP configuration](docs/guide.md#mcp) |

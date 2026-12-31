@@ -208,6 +208,48 @@
       #save {
         margin-left: auto;
       }
+      .replay {
+        margin-top: 26px;
+      }
+      .replay p {
+        margin-bottom: 14px;
+      }
+      .terminal {
+        background: #17181c;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 12px 14px 12px 20px;
+      }
+      .terminal pre {
+        color: #eff6ff;
+        padding: 0;
+        margin: 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .terminal button {
+        color: white;
+        background: #28292e;
+        border-color: #46474c;
+        height: 34px;
+        font-size: 13px;
+      }
+      .terminal button:hover {
+        border-color: #aaa;
+      }
+      #link {
+        user-select: all;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      #notice:not(:empty) {
+        margin: 0 0 14px;
+        color: var(--red);
+      }
       #regression {
         width: 100%;
         justify-content: center;
@@ -381,9 +423,10 @@
         label {
           width: 100%;
         }
-        #save {
+        #save,
+        #share {
           margin: 0;
-          width: 100%;
+          flex: 1 0 40%;
           justify-content: center;
         }
         aside {
@@ -465,7 +508,10 @@
             <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" /></svg
           >Save PNG
         </button>
+        <button id="share" title="Copy a public playground link with these settings">Copy link</button>
       </nav>
+      <div id="notice" role="status"></div>
+      <pre hidden id="link" tabindex="0"></pre>
       <article>
         <div class="viewport">
           <div class="bar">
@@ -505,6 +551,17 @@
           </section>
         </aside>
       </article>
+      <section class="replay" aria-labelledby="replay-title">
+        <h2 id="replay-title">Replay in Node.js</h2>
+        <p>
+          Run this command from your Vein checkout to inspect the same layout. Add
+          <code>--out frame.png</code> to save a capture.
+        </p>
+        <div class="terminal">
+          <pre id="command" tabindex="0"></pre>
+          <button id="copy-command">Copy command</button>
+        </div>
+      </section>
       <details>
         <summary>View HTML and CSS</summary>
         <button id="copy">Copy HTML</button>
