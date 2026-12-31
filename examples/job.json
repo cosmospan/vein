@@ -1,0 +1,10 @@
+{
+  "click": "button",
+  "expect": { "selector": "#menu", "below": true, "gap": 8, "edge": "right" },
+  "fields": {
+    "title": "h1",
+    "packages": { "selector": "article h2", "all": true },
+    "versions": { "selector": ".version", "all": true },
+    "archive": { "selector": "a", "attr": "href" }
+  }
+}

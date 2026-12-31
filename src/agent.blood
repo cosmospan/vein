@@ -1,0 +1,98 @@
+namespace vein
+
+// Absolute box records, in paint order. Width/height may be zero for hidden
+// controls. JS passes only local integer geometry, never process pointers.
+priv fn sane(b:[i32]) -> bool {
+    if b.len() != 4 { return false }
+    for v in b { if v < -1000000 || v > 1000000 { return false } }
+    b[2] > 0 && b[3] > 0
+}
+
+/// Align menu below a named anchor. Either edge may be aligned. A caller
+/// can request verification against a measured box from a different engine.
+@export("vein_anchor")
+pub fn anchor(a:[i32], mut panel:[i32], gap:i32, right:i32) -> i32 {
+    if !sane(a) || !sane(panel) || gap < -16384 || gap > 16384 { return -1 }
+    panel[0] = a[0] + if right == 1 { a[2]-panel[2] } else { 0 }
+    panel[1] = a[1]+a[3]+gap
+    0
+}
+
+@export("vein_verify")
+pub fn verify(a:[i32], panel:[i32], gap:i32, right:i32, tolerance:i32) -> i32 {
+    if !sane(panel) || tolerance < 0 || tolerance > 1024 { return -1 }
+    let target = [0i32,0,panel[2],panel[3]]
+    if anchor(a,mut target,gap,right) != 0 { return -1 }
+    for j in 0u64..2 {
+        let d = target[j] - panel[j]
+        if d > tolerance || d < -tolerance { return 0 }
+    }
+    1
+}
+
+/// Return the frontmost box at a point, or -1. Zero-sized boxes do not hit.
+@export("vein_hit")
+pub fn hit(boxes:[i32], x:i32, y:i32) -> i32 {
+    if boxes.len()%4 != 0 || boxes.len() > 32768 { return -1 }
+    let i = boxes.len()
+    while i > 0 {
+        i -= 4
+        let b = boxes[i..i+4]
+        if sane(b) && x >= b[0] && x < b[0]+b[2] && y >= b[1] && y < b[1]+b[3] {
+            return (i/4).to_i32()
+        }
+    }
+    -1
+}
+
+// Collapse HTML whitespace in extracted UTF-8 text without altering
+// non-ASCII bytes (including NBSP). The result never exceeds input size.
+@export("vein_text")
+pub fn normalize(bytes:[u8], mut out:[u8]) -> i32 {
+    if bytes.len() > 4194304 || out.len() < bytes.len() { return -1 }
+    let n = 0u64
+    let pending = false
+    for c in bytes {
+        if c == 9 || c == 10 || c == 12 || c == 13 || c == 32 {
+            pending = n > 0
+        } else {
+            if pending { out[n] = 32; n += 1; pending = false }
+            out[n] = c
+            n += 1
+        }
+    }
+    n.to_i32()
+}
+
+// Decide how to interpret a postcondition. Dispatch is distinct from
+// verification, especially if a browser exits after an action.
+@export("vein_verdict")
+pub fn verdict(dispatched:i32, expected:i32, visible:i32, placed:i32) -> i32 {
+    if dispatched == 0 { return 0 }
+    if expected == 0 { return 1 }
+    if visible == 0 { return 2 }
+    if placed != 1 { return 3 }
+    4
+}
+
+test "a misplaced menu fails even when present" {
+    let button = [827i32,261,109,32]
+    let panel = [0i32,0,400,279]
+    assert verify(button,panel,4,1,1) == 0
+    assert anchor(button,mut panel,4,1) == 0
+    assert panel[0] == 536 && panel[1] == 297
+    assert verify(button,panel,4,1,1) == 1
+    assert verdict(1,1,1,0) == 3
+    assert verdict(1,0,1,1) == 1
+}
+test "occlusion and half open bounds" {
+    let rects = [0i32,0,100,30,10,10,40,10]
+    assert hit(rects,15,15) == 1
+    assert hit(rects,50,15) == 0
+    assert hit(rects,100,15) == -1
+}
+test "preserve utf8 when cleaning whitespace" {
+    let out = Vec.filled(32,0u8)
+    assert normalize(std.bytes.of_str("  A \n β  "),mut out) == 4
+    assert out[0] == 65 && out[1] == 32 && out[2] == 206 && out[3] == 178
+}

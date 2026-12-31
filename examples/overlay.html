@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>Overlay positioning test</title>
+<style>
+body{margin:0;font:16px system-ui;color:#181b1c}
+button{position:absolute;left:827px;top:261px;width:109px;height:32px;border:none;background:#147141;color:white;border-radius:6px;anchor-name:--control}
+#panel{box-sizing:border-box;position:fixed;width:400px;height:280px;border:1px solid #bfc8cc;border-radius:10px;padding:22px;background:white;box-shadow:0 5px 20px #10284018}
+[data-mode=anchor]{position-anchor:--control;top:calc(anchor(bottom) + 4px);right:anchor(right)}
+[data-mode=pixels]{top:297px;left:536px}
+[data-mode=shift]{left:0;top:0;transform:translate(536px,297px)}
+</style>
+<button>Code</button><div id="panel" data-mode="anchor">Clone repository</div>

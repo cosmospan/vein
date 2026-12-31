@@ -1,0 +1,37 @@
+ok: check
+ok: 0 lint findings
+ok listed=0 picked=8 executed=8 passed=8 failed=0 skipped=0 refused=0
+ok: built vein -> ../build/vein.a
+ok: built vein -> ../build/vein.dylib
+ok: built vein -> ../build/vein.wasm
+✔ native CSS regression uses real HTML, named anchors and exact coordinates (121.841833ms)
+✔ native action changes painted pixels and invalidates previous references (171.82125ms)
+✔ wrong placement, wrong target, missing check and ambiguous control cannot pass (57.662459ms)
+✔ disabled, covered, offscreen and cross-document references (11.156125ms)
+✔ extraction retains field evidence and reports missing, blank and ambiguous values (15.962375ms)
+✔ grid layout, centered container and wrapping across viewports (19.532125ms)
+✔ malformed native records and input limits fail closed (1.349459ms)
+✔ native scripts stay inert, engine selection never silently changes (7.90975ms)
+✔ WASM agrees on anchor regression (1.07675ms)
+✔ scraping a document above the scene limit does not allocate a scene (74.222042ms)
+✔ compare delayed content with chromium (1727.930041ms)
+✔ compare menu and registry geometry with chromium (444.850459ms)
+✔ compare delayed content with firefox (4606.810458ms)
+✔ compare menu and registry geometry with firefox (4864.483458ms)
+✔ offline Blood WASM interactive preview in chromium (1090.257958ms)
+✔ offline Blood WASM interactive preview in firefox (4888.061542ms)
+✔ Vein rejects engine selection in API calls, CLI flags and job files (1756.677208ms)
+✔ native CLI verifies expected geometry, writes a PNG and rejects accidental overwrite (3750.584542ms)
+✔ stdio MCP client connects, clicks once, inspects evidence and captures the same scene (1597.981917ms)
+✔ crawl checkpoint survives process exit, loops and repeat resume (1663.032333ms)
+✔ file crawl keeps symlinks outside source root, respects page and depth budgets (14.702584ms)
+✔ network crawl reports redirects and failed pages without leaving the selected origin (1542.219292ms)
+✔ 1,000 local pages produce 1,000 unique records despite duplicate links (823.088583ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33880.883708

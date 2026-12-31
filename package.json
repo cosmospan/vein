@@ -1,0 +1,31 @@
+{
+  "name": "vein-engine",
+  "private": true,
+  "version": "0.1.0-alpha.2",
+  "type": "module",
+  "scripts": {
+    "build": "sh build.sh",
+    "build:core": "sh build.sh --core",
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "render": "node cli.mjs render",
+    "gate": "sh gate.sh",
+    "check": "npm run build && npm test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@napi-rs/canvas": "1.2.1",
+    "css-tree": "3.1.0",
+    "koffi": "3.6.0",
+    "linkedom": "0.18.15",
+    "parse5": "7.3.0",
+    "zod": "4.6.7"
+  },
+  "bin": {
+    "vein": "cli.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.66.1",
+    "prettier": "3.10.3"
+  }
+}

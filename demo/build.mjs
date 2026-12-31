@@ -1,0 +1,39 @@
+import { build } from 'esbuild'
+import { resolve } from 'node:path'
+import fs from 'node:fs'
+const read = (p) => fs.readFileSync(p, 'utf8')
+const out = await build({
+  entryPoints: ['demo/app.mjs'],
+  bundle: true,
+  platform: 'browser',
+  minify: true,
+  write: false,
+  define: {
+    FIXTURE: JSON.stringify(read('examples/directory.html')),
+    BINARY: JSON.stringify(fs.readFileSync('build/vein.wasm').toString('base64')),
+  },
+  plugins: [
+    {
+      name: 'demo-host',
+      setup(plugin) {
+        plugin.onResolve({ filter: /^\.\/core\.mjs$/ }, () => ({ path: resolve('demo/wasm.mjs') }))
+        plugin.onResolve({ filter: /^@napi-rs\/canvas$/ }, () => ({ path: resolve('demo/canvas.mjs') }))
+      },
+    },
+  ],
+})
+const notices = ['css-tree', 'mdn-data', 'source-map-js']
+  .map((n) => n + '\n' + read('node_modules/' + n + '/LICENSE'))
+  .join('\n\n')
+fs.writeFileSync(
+  'build/demo.html',
+  read('demo/page.html')
+    .replace(
+      '</main>',
+      () =>
+        '<details><summary>Third-party notices</summary><pre>' +
+        notices.replaceAll('&', '&amp;').replaceAll('<', '&lt;') +
+        '</pre></details></main>',
+    )
+    .replace('__SCRIPT__', () => out.outputFiles[0].text.replaceAll(/<\/script/gi, '<\\/script')),
+)

@@ -1,0 +1,157 @@
+namespace vein
+
+// Preorder records store the exclusive index of the subtree in word zero.
+// Coordinates are local to each parent. This avoids a second subtree walk
+// when a flex or grid row has to align children after measuring their height.
+priv const NODE: u64 = 24
+
+priv fn resolve(raw:i32, available:i32) -> i32 {
+    if raw == -1 { return available }
+    if raw < -1 { return (available.to_i64()*(-raw-2).to_i64()/10000).to_i32() }
+    raw
+}
+
+priv fn wrap(d:[i32], i:u64, widths:[i32], mut pos:[i32], room:i32) -> i32 {
+    let first = d[i+16].to_u64()
+    let end = first + d[i+17].to_u64()
+    let line = d[i+18]
+    let x = 0i32
+    let y = 0i32
+    let begin = first
+    for k in first..end+1 {
+        let last = k == end
+        let gap = if k == begin { 0 } else { d[i+19] }
+        if last || (k != begin && x + gap + widths[k] > room*64) {
+            let free = std.num.max(0,room*64-x)
+            let offset = if d[i+15] == 1 { free/2 } else if d[i+15] == 2 { free } else { 0 }
+            if offset != 0 {
+                for j in begin..k { pos[2*j] += offset }
+            }
+            begin = k
+            x = 0
+            y += line
+        }
+        if !last {
+            if k != begin { x += gap }
+            pos[2*k] = x
+            pos[2*k+1] = y
+            x += widths[k]
+        }
+    }
+    if end == first { 0 } else { y }
+}
+
+priv fn place(d:[i32], widths:[i32], mut boxes:[i32], mut pos:[i32], id:u64, available:i32, depth:u64) -> i32 {
+    if depth > 96 { return -1 }
+    let i = id*NODE
+    let mode = d[i+1]
+    let end = d[i].to_u64()
+    let width = std.num.min(available,d[i+4])
+    let inner = std.num.max(0,width-d[i+10]-d[i+12])
+    let gap = d[i+13]
+    let h = 0i32
+    boxes[id*4+2] = width
+    if mode == 3 {
+        h = wrap(d,i,widths,mut pos,inner)
+    } else {
+        let child = id+1
+        let columns = if mode == 2 { d[i+14] } else { 1 }
+        let fixed = 0i32
+        let autos = 0i32
+        let count = 0i32
+        if mode == 1 {
+            let k = child
+            while k < end {
+                let a = k*NODE
+                if d[a+2] == -1 { autos += 1 } else { fixed += resolve(d[a+2],inner) }
+                fixed += d[a+6]+d[a+8]
+                count += 1
+                k = d[a].to_u64()
+            }
+            columns = std.num.max(1,count)
+        }
+        let row_space = std.num.max(0,inner-gap*(columns-1)-fixed)
+        let lane = row_space/std.num.max(1,if mode == 1 { autos } else { columns })
+        let distributed = mode == 1 && autos == 0 && d[i+21] == 1 && columns > 1
+        let extra = if distributed { row_space/(columns-1) } else { 0 }
+        while child < end {
+            let row = child
+            let tallest = 0i32
+            let col = 0i32
+            let cursor = 0i32
+            if mode == 1 && autos == 0 {
+                if d[i+21] == 2 { cursor = row_space/2 }
+                if d[i+21] == 3 { cursor = row_space }
+            }
+            while col < columns && child < end {
+                let a = child*NODE
+                if d[a].to_u64() > end { return -1 }
+                let slot = if mode == 2 { lane } else { inner }
+                let space = std.num.max(0,slot-d[a+8]-d[a+6])
+                let auto_w = if mode == 1 { lane } else { space }
+                let raw = if d[a+2] == -1 { auto_w } else { resolve(d[a+2],slot) }
+                let w = std.num.min(raw,d[a+4])
+                let margin = if d[a+20] == 1 { std.num.max(0,(space-w)/2) } else { 0 }
+                boxes[4*child] = d[i+12]+cursor+d[a+8]+margin
+                boxes[4*child+1] = d[i+9]+h+d[a+5]
+                let height = place(d,widths,mut boxes,mut pos,child,w,depth+1)
+                if height < 0 { return -1 }
+                tallest = std.num.max(tallest,height+d[a+5]+d[a+7])
+                if mode == 2 { cursor += lane+gap }
+                else { cursor += w+d[a+8]+d[a+6]+gap+extra }
+                child = d[a].to_u64()
+                col += 1
+            }
+            if mode != 0 {
+                let size = if mode == 1 { std.num.max(tallest,d[i+3]-d[i+9]-d[i+11]) } else { tallest }
+                let k = row
+                while k < child {
+                    let a = k*NODE
+                    let delta = size-boxes[4*k+3]-d[a+5]-d[a+7]
+                    if d[i+15] == 1 { boxes[4*k+1] += delta/2 }
+                    else if d[i+15] == 2 { boxes[4*k+1] += delta }
+                    else if d[i+15] == 3 && d[a+3] == -1 { boxes[4*k+3] += delta }
+                    k = d[a].to_u64()
+                }
+            }
+            h += tallest
+            if child < end { h += gap }
+        }
+    }
+    let height = std.num.max(d[i+22],if d[i+3] < 0 { h+d[i+9]+d[i+11] } else { d[i+3] })
+    boxes[id*4+3] = height
+    height
+}
+
+/// Geometry in integer CSS pixels. Glyph advances and horizontal positions
+/// are in 1/64 pixels. Reject malformed records before recursive layout.
+@export("vein_layout")
+pub fn layout(d:[i32], widths:[i32], mut boxes:[i32], mut pos:[i32], viewport:i32) -> i32 {
+    let n = d.len()/NODE
+    if viewport < 1 || viewport > 8192 || n == 0 || n > 8192 || n*NODE != d.len() { return -1 }
+    if widths.len() > 65536 || boxes.len() < n*4 || pos.len() < 2*widths.len() || d[0] != n.to_i32() { return -2 }
+    for k in 0u64..n {
+        let i = k*NODE
+        if d[i] <= k.to_i32() || d[i] > n.to_i32() || d[i+1] < 0 || d[i+1] > 3 { return -3 }
+        if d[i+2] < -10002 || d[i+2] > 16384 || d[i+3] < -1 || d[i+3] > 16384 { return -3 }
+        for j in 4u64..16 {
+            if d[i+j] < 0 || d[i+j] > 16384 { return -3 }
+        }
+        if d[i+14] < 1 || d[i+14] > 128 || d[i+16] < 0 || d[i+17] < 0 ||
+            d[i+16].to_u64()+d[i+17].to_u64() > widths.len() { return -4 }
+        if d[i+18] < 1 || d[i+18] > 1024 || d[i+19] < 0 || d[i+19] > 65536 || d[i+22] < 0 || d[i+22] > 16384 { return -5 }
+    }
+    for w in widths { if w < 0 || w > 16777216 { return -6 } }
+    boxes[0] = 0
+    boxes[1] = 0
+    place(d,widths,mut boxes,mut pos,0,viewport,0)
+}
+
+test "line breaking preserves fractional advances and centers lines" {
+    let d = [1i32,3,-1,-1,800,0,0,0,0,0,0,0,0,0,1,1,0,3,20,256,0,0,0,0]
+    let w = [2560i32,2560,2560]
+    let boxes = Vec.filled(4,0i32)
+    let pos = Vec.filled(6,0i32)
+    assert layout(d,w,mut boxes,mut pos,100) == 40
+    assert pos[0] == 512 && pos[4] == 1920 && pos[5] == 20
+}

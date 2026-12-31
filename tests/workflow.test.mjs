@@ -1,0 +1,182 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtemp, writeFile, readFile, rm, symlink } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
+import { createServer } from 'node:http'
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
+import { crawl } from '../lib/crawl.mjs'
+import { run } from '../lib/run.mjs'
+const page = 'examples/directory.html'
+const cmd = async (...args) =>
+  JSON.parse(
+    (await promisify(execFile)(process.execPath, ['cli.mjs', ...args], { timeout: 18000 })).stdout,
+  )
+async function work(t) {
+  const dir = await mkdtemp(join(tmpdir(), 'vein-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  return dir
+}
+test('Vein rejects engine selection in API calls, CLI flags and job files', async (t) => {
+  const missing = 'examples/does-not-exist.html'
+  await assert.rejects(run(missing, {}, 'chromium'), /engine selection is unsupported/)
+  await assert.rejects(cmd('observe', missing, '--engine', 'firefox'), /Unknown option.*engine/i)
+  const job = join(await work(t), 'invalid.json')
+  await writeFile(job, JSON.stringify({ engine: 'chromium', fields: { heading: 'h1' } }))
+  await assert.rejects(cmd('extract', missing, '--job', job), /unrecognized_keys/)
+  const { stdout } = await promisify(execFile)(process.execPath, ['cli.mjs', '--help'])
+  assert.doesNotMatch(stdout, /--engine/)
+})
+test('native CLI verifies expected geometry, writes a PNG and rejects accidental overwrite', async (t) => {
+  const path = join(await work(t), 'frame.png')
+  const r = await cmd('run', page, '--job', 'examples/job.json', '--out', path)
+  assert.equal(r.action.status, 'verified')
+  assert.equal((await readFile(path)).subarray(1, 4).toString(), 'PNG')
+  await assert.rejects(cmd('render', page, '--out', path), /EEXIST/)
+  const observation = await cmd('observe', page)
+  assert.equal(observation.controls[0].name, 'Categories')
+  assert.equal((await cmd('extract', page, '--job', 'examples/fields.json')).data.names.length, 4)
+})
+test('stdio MCP client connects, clicks once, inspects evidence and captures the same scene', async () => {
+  const c = new Client({ name: 'vein-test', version: '1.0.0' })
+  const transport = new StdioClientTransport({
+    command: process.execPath,
+    args: [resolve('cli.mjs'), 'mcp', page],
+  })
+  try {
+    await c.connect(transport)
+    assert.deepEqual((await c.listTools()).tools.map((x) => x.name).sort(), [
+      'act',
+      'capture',
+      'extract',
+      'observe',
+    ])
+    const call = async (name, args = {}) => {
+      const r = await c.callTool({ name, arguments: args })
+      assert.ok(!r.isError, r.content[0].text)
+      return JSON.parse(r.content[0].text)
+    }
+    const view = await call('observe')
+    const ref = view.controls[0].ref
+    const click = await call('act', { ref, expect: { selector: '#menu', below: true, gap: 8 } })
+    assert.equal(click.status, 'verified')
+    assert.equal((await call('act', { ref })).status, 'stale_ref')
+    const result = await call('extract', { fields: { category: '#menu h3' } })
+    assert.equal(result.data.category, 'Categories')
+    assert.equal(result.snapshot, click.snapshot)
+    const img = await c.callTool({ name: 'capture', arguments: {} })
+    assert.equal(img.content[0].mimeType, 'image/png')
+    assert.ok(img.content[0].data.startsWith('iVBOR'))
+  } finally {
+    await c.close()
+  }
+})
+test('crawl checkpoint survives process exit, loops and repeat resume', async (t) => {
+  const checkpoint = join(await work(t), 'state.json')
+  const a = ['crawl', page, '--job', 'examples/fields.json', '--checkpoint', checkpoint]
+  const first = await cmd(...a, '--batch', '1')
+  assert.equal(first.records.length, 1)
+  assert.equal(first.finished, false)
+  const end = await cmd(...a, '--resume')
+  assert.equal(end.records.length, 2)
+  assert.equal(end.complete, true)
+  assert.equal(end.skipped.duplicate, 1)
+  assert.equal(end.records[1].data.names[0], 'Signal')
+  assert.deepEqual(await cmd(...a, '--resume'), end)
+  await assert.rejects(cmd(...a, '--resume', '--depth', '2'), /mismatch/)
+})
+test('file crawl keeps symlinks outside source root, respects page and depth budgets', async (t) => {
+  const dir = await work(t)
+  await symlink(resolve(page), join(dir, 'other.html'))
+  const start = join(dir, 'start.html')
+  await writeFile(
+    start,
+    '<h1>A</h1><a href="other.html">outside</a><a href="b.html">B</a><a href="b.html#news">also B</a>',
+  )
+  await writeFile(join(dir, 'b.html'), '<h1>B</h1>')
+  const first = await crawl(start, { h: 'h1' }, { pages: 1 })
+  assert.equal(first.records.length, 1)
+  assert.equal(first.skipped.scope, 1)
+  assert.equal(first.skipped.limit, 2)
+  assert.equal(first.complete, false)
+  const second = await crawl(start, { h: 'h1' }, { depth: 0 })
+  assert.equal(second.skipped.depth, 2)
+  const end = await crawl(start, { h: 'h1' })
+  assert.deepEqual(
+    end.records.map((r) => r.data.h),
+    ['A', 'B'],
+  )
+  assert.equal(end.skipped.duplicate, 1)
+})
+test('network crawl reports redirects and failed pages without leaving the selected origin', async (t) => {
+  const requests = []
+  const server = createServer((req, res) => {
+    requests.push(req.url)
+    if (req.url === '/redirect') {
+      res.writeHead(302, { location: '/unwanted' })
+      res.end()
+      return
+    }
+    if (req.url === '/fail') {
+      res.writeHead(503)
+      res.end()
+      return
+    }
+    res.writeHead(200, { 'content-type': 'text/html' })
+    res.end(
+      req.url === '/'
+        ? '<h1>Index</h1><a href="/b">B</a><a href="/redirect">C</a><a href="/fail">D</a><a href="https://example.invalid/">remote</a>'
+        : '<h1>Detail</h1>',
+    )
+  })
+  await new Promise((r) => server.listen(0, '127.0.0.1', r))
+  t.after(() => server.close())
+  const url = 'http://127.0.0.1:' + server.address().port + '/'
+  const data = await crawl(url, { h: 'h1' })
+  assert.deepEqual(requests, ['/', '/b', '/redirect', '/fail'])
+  assert.equal(data.complete, false)
+  assert.equal(data.skipped.scope, 1)
+  assert.equal(data.failures.length, 2)
+  assert.deepEqual(
+    data.records.map((r) => r.data.h),
+    ['Index', 'Detail'],
+  )
+})
+test(
+  '1,000 local pages produce 1,000 unique records despite duplicate links',
+  { timeout: 90000 },
+  async (t) => {
+    const dir = await work(t)
+    const link = (i) => '<a href="' + i + '.html">Next</a><a href="' + i + '.html#id">Same</a>'
+    const count = 1000
+    for (let i = 0; i < count; i += 25) {
+      await Promise.all(
+        Array.from({ length: 25 }, (_, j) => {
+          const k = i + j
+          return writeFile(
+            join(dir, k + '.html'),
+            '<h1>Record ' +
+              k +
+              '</h1>' +
+              [2 * k + 1, 2 * k + 2]
+                .filter((x) => x < count)
+                .map(link)
+                .join('') +
+              link(0),
+          )
+        }),
+      )
+    }
+    const result = await crawl(join(dir, '0.html'), { title: 'h1' }, { pages: count, depth: 10 })
+    assert.equal(result.complete, true)
+    assert.equal(result.records.length, count)
+    assert.equal(result.skipped.duplicate, 2999)
+    assert.deepEqual(
+      result.records.map((r) => r.data.title),
+      Array.from({ length: count }, (_, i) => 'Record ' + i),
+    )
+  },
+)

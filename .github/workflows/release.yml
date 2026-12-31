@@ -1,0 +1,54 @@
+name: Test and deploy Vein Engine
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: vein-production
+  cancel-in-progress: false
+jobs:
+  site:
+    if: github.event.repository.private == false && startsWith(github.ref, 'refs/tags/v') && github.repository == 'cosmospan/vein'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - name: Confirm published version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
+          test "$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft)" = false
+      - name: Assemble and test the static site
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          mkdir -p build
+          cp runtime/vein.wasm build/vein.wasm
+          node demo/build.mjs
+          node tools/site.mjs
+          node_modules/.bin/playwright install --with-deps chromium
+          node tools/site-test.mjs
+      - name: Install pinned deployment tool
+        run: npm install --prefix "$RUNNER_TEMP/vein-cf" --no-fund --no-audit cf@1.1.0
+      - name: Publish static assets
+        working-directory: edge/ci
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          "$RUNNER_TEMP/vein-cf/node_modules/.bin/cf" deploy ../build
+      - name: Check the public version
+        run: |
+          for attempt in {1..12}; do
+            if curl -fsS --max-time 12 "https://vein.cosmospan.com/version.json?run=$GITHUB_RUN_ID" | jq -e --arg v "$(cat VERSION)" '.version==$v'; then exit 0; fi
+            sleep 5
+          done
+          exit 1
