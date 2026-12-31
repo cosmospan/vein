@@ -1,0 +1,47 @@
+name: Vein development build
+on:
+  push:
+    branches: [development/rendering]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: vein-development-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  linux:
+    if: github.event.repository.private == false && github.repository == 'cosmospan/vein'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      BLOOD_CPU: generic
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - name: Fetch verified Blood 0.0.27 toolchain
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --location --retry 3 -o blood.tar.gz https://github.com/anomalyco/blood/releases/download/v0.0.27/blood-0.0.27-linux-x86_64.tar.gz
+          echo 'cf8ed8424b7a6bf28425c3464ba9f4d4c005bd0a3c424a14df612ece0e28878a  blood.tar.gz' | sha256sum -c -
+          mkdir toolchain
+          tar xzf blood.tar.gz -C toolchain
+          chmod +x toolchain/blood
+          toolchain/blood --version
+          echo "$PWD/toolchain" >> "$GITHUB_PATH"
+          clang --version
+          wasm-ld --version
+      - name: Build native and WebAssembly targets
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+      - name: Check engine, agent workflows and reference geometry
+        run: |
+          node_modules/.bin/playwright install --with-deps chromium firefox
+          VEIN_REFERENCE=1 npm test
+          node tools/site.mjs
+          node tools/site-test.mjs
