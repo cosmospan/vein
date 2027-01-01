@@ -121,6 +121,23 @@ BENCH_READER_ALT=build/vein-reader-lite BENCH_BLOOD=1 npm run bench:reader
 
 The optional comparison expects a verified `blood-browser` executable on PATH. Omit either environment variable to skip that client. The harness writes `build/reader-bench.json`.
 
+## Checked navigation at `587ad3f`
+
+[Three runs per client](evidence/navigation-587ad3f.json) followed 997 consecutive loopback links after a separate first navigation. Each navigation checked the label, next href and all four rectangle coordinates. The fixture contains a fixed-size link. No PNG, script execution or external resource loads are involved. All 12 runs passed.
+
+| Client | Cold first page | Warm pages/s | Warm p50 / p95 | Crawl peak tree RSS |
+| --- | ---: | ---: | ---: | ---: |
+| Vein native | 328 ms | 942.7 | 0.59 / 3.31 ms | 106.5 MiB |
+| Vein WASM | 413 ms | 1,038.0 | 0.59 / 2.94 ms | 100.4 MiB |
+| Blood Browser 0.1.14 | 1,094 ms | 84.6 | 9.87 / 24.30 ms | 218.7 MiB |
+| Obscura 0.3.0 | 804 ms | 41.9 | 21.49 / 39.94 ms | 208.4 MiB |
+
+These are medians on a shared Linux x64 AMD EPYC 9V74 host with a four-CPU quota and Node 26.8.1. Cold time includes worker startup and the first verified response. Vein runs in-process. The other clients include Playwright and CDP in both timings and RSS. Those costs limit what the results say about engine speed. The test uses a separate loopback driver and leaves production crawl pacing unchanged. The upstream 933-page crawl and scripting benchmarks remain unscored.
+
+~~~sh
+BENCH_CORE=0 BENCH_CLI=0 BENCH_ENGINES=vein,wasm,blood-browser,obscura npm run bench
+~~~
+
 ## Checked navigation at `dee2463`
 
 [Three runs per engine](evidence/navigation-dee2463.json) on the same cloud machine followed 997 consecutive loopback links per run after a separate first navigation. Each page had to return the expected text, relative destination and rectangle. The table shows medians of the trial results.

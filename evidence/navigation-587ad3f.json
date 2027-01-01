@@ -1,0 +1,449 @@
+{
+  "machine": {
+    "node": "v26.8.1",
+    "platform": "linux",
+    "arch": "x64",
+    "kernel": "6.18.64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "parallelism": 4,
+    "ramBytes": 18882637824,
+    "quota": "400000 100000",
+    "memoryLimit": "17179869184"
+  },
+  "revision": "587ad3f3efc5b55a425466285f22f2b14b4241ac",
+  "pages": 997,
+  "fixture": "fixed",
+  "runs": 3,
+  "engines": [
+    "vein",
+    "wasm",
+    "blood-browser",
+    "obscura"
+  ],
+  "unsupported": [
+    "Vein JS + XHR + fetch",
+    "Vein dynamic scripts"
+  ],
+  "trials": [
+    {
+      "engine": "vein",
+      "run": 1,
+      "coldMs": 327.217427,
+      "coldPeakMiB": 63.6640625,
+      "crawlPeakMiB": 102.10546875,
+      "peakTreeMiB": 102.17578125,
+      "version": "0.2.0-beta.1",
+      "backend": "native",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 65.394038,
+          "p50": 65.38871099999997,
+          "p95": 65.38871099999997,
+          "perSec": 15.29191392034852,
+          "driverMiB": 62.8671875
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 1292.72246,
+          "p50": 0.7182829999999285,
+          "p95": 4.111547999999971,
+          "perSec": 771.2405646607239,
+          "driverMiB": 101.4453125
+        }
+      ]
+    },
+    {
+      "engine": "wasm",
+      "run": 1,
+      "coldMs": 316.8113370000001,
+      "coldPeakMiB": 62.58203125,
+      "crawlPeakMiB": 99.828125,
+      "peakTreeMiB": 99.828125,
+      "version": "0.2.0-beta.1",
+      "backend": "wasm",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 59.23870100000002,
+          "p50": 59.233813,
+          "p95": 59.233813,
+          "perSec": 16.8808563172241,
+          "driverMiB": 61.69140625
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 1160.026796,
+          "p50": 0.7179620000000568,
+          "p95": 2.9365960000000086,
+          "perSec": 859.4629050275835,
+          "driverMiB": 99.44140625
+        }
+      ]
+    },
+    {
+      "engine": "blood-browser",
+      "run": 1,
+      "coldMs": 1093.952323,
+      "coldPeakMiB": 150.98046875,
+      "crawlPeakMiB": 217.94921875,
+      "peakTreeMiB": 221.05078125,
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 53.047788999999966,
+          "p50": 53.044194999999945,
+          "p95": 53.044194999999945,
+          "perSec": 18.850927038636815,
+          "driverMiB": 100.58984375
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 12066.388841,
+          "p50": 10.216711000000942,
+          "p95": 24.3000090000005,
+          "perSec": 82.62621179688205,
+          "driverMiB": 165.96484375
+        }
+      ],
+      "version": "blood-browser 0.1.14"
+    },
+    {
+      "engine": "obscura",
+      "run": 1,
+      "coldMs": 674.6801339999984,
+      "coldPeakMiB": 144.78515625,
+      "crawlPeakMiB": 206.796875,
+      "peakTreeMiB": 206.8125,
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 71.89445699999999,
+          "p50": 71.89095200000008,
+          "p95": 71.89095200000008,
+          "perSec": 13.909278151999954,
+          "driverMiB": 103.23046875
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 23142.701141,
+          "p50": 21.42390399999931,
+          "p95": 39.45473399999992,
+          "perSec": 43.080537311770314,
+          "driverMiB": 164.34375
+        }
+      ],
+      "version": "obscura 0.3.0"
+    },
+    {
+      "engine": "obscura",
+      "run": 2,
+      "coldMs": 899.7929609999992,
+      "coldPeakMiB": 143.98828125,
+      "crawlPeakMiB": 209.390625,
+      "peakTreeMiB": 209.390625,
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 32.76742300000001,
+          "p50": 32.76429800000005,
+          "p95": 32.76429800000005,
+          "perSec": 30.518115507588124,
+          "driverMiB": 101.8125
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 25408.826121000002,
+          "p50": 22.968916999998328,
+          "p95": 45.0519970000023,
+          "perSec": 39.23833376843785,
+          "driverMiB": 165.9375
+        }
+      ],
+      "version": "obscura 0.3.0"
+    },
+    {
+      "engine": "blood-browser",
+      "run": 2,
+      "coldMs": 1109.416022999998,
+      "coldPeakMiB": 151.84375,
+      "crawlPeakMiB": 219.828125,
+      "peakTreeMiB": 221.9375,
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 52.318422000000055,
+          "p50": 52.31524800000011,
+          "p95": 52.31524800000011,
+          "perSec": 19.113726327602137,
+          "driverMiB": 100.85546875
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 11790.18666,
+          "p50": 9.860293999998248,
+          "p95": 24.77800500000012,
+          "perSec": 84.56185035496291,
+          "driverMiB": 167.35546875
+        }
+      ],
+      "version": "blood-browser 0.1.14"
+    },
+    {
+      "engine": "wasm",
+      "run": 2,
+      "coldMs": 412.9441569999908,
+      "coldPeakMiB": 62.73046875,
+      "crawlPeakMiB": 100.41796875,
+      "peakTreeMiB": 100.41796875,
+      "version": "0.2.0-beta.1",
+      "backend": "wasm",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 79.522536,
+          "p50": 79.51514400000002,
+          "p95": 79.51514400000002,
+          "perSec": 12.575051680947398,
+          "driverMiB": 61.6875
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 960.464546,
+          "p50": 0.5920530000000781,
+          "p95": 2.6407720000001973,
+          "perSec": 1038.039357259107,
+          "driverMiB": 99.8828125
+        }
+      ]
+    },
+    {
+      "engine": "vein",
+      "run": 2,
+      "coldMs": 335.2575660000002,
+      "coldPeakMiB": 63.8203125,
+      "crawlPeakMiB": 106.5,
+      "peakTreeMiB": 106.5,
+      "version": "0.2.0-beta.1",
+      "backend": "native",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 92.15143900000001,
+          "p50": 92.14527000000001,
+          "p95": 92.14527000000001,
+          "perSec": 10.8517024894207,
+          "driverMiB": 63.15234375
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 868.5959990000001,
+          "p50": 0.5565689999999677,
+          "p95": 2.4850569999999834,
+          "perSec": 1147.8293719379658,
+          "driverMiB": 105.77734375
+        }
+      ]
+    },
+    {
+      "engine": "vein",
+      "run": 3,
+      "coldMs": 328.0565239999996,
+      "coldPeakMiB": 63.09765625,
+      "crawlPeakMiB": 107.12109375,
+      "peakTreeMiB": 107.12109375,
+      "version": "0.2.0-beta.1",
+      "backend": "native",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 60.368232000000035,
+          "p50": 60.361951999999974,
+          "p95": 60.361951999999974,
+          "perSec": 16.56500392458072,
+          "driverMiB": 62.05859375
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 1057.5999809999998,
+          "p50": 0.5929840000000013,
+          "p95": 3.305847999999969,
+          "perSec": 942.7004707935979,
+          "driverMiB": 106.5078125
+        }
+      ]
+    },
+    {
+      "engine": "wasm",
+      "run": 3,
+      "coldMs": 500.37984799999685,
+      "coldPeakMiB": 62.82421875,
+      "crawlPeakMiB": 103.9921875,
+      "peakTreeMiB": 103.9921875,
+      "version": "0.2.0-beta.1",
+      "backend": "wasm",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 74.89963999999998,
+          "p50": 74.89413200000001,
+          "p95": 74.89413200000001,
+          "perSec": 13.351199017778995,
+          "driverMiB": 62.09765625
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 932.496492,
+          "p50": 0.5715020000000095,
+          "p95": 2.935226000000057,
+          "perSec": 1069.1729229582988,
+          "driverMiB": 104.359375
+        }
+      ]
+    },
+    {
+      "engine": "blood-browser",
+      "run": 3,
+      "coldMs": 828.1217609999876,
+      "coldPeakMiB": 152.140625,
+      "crawlPeakMiB": 218.703125,
+      "peakTreeMiB": 222.109375,
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 48.171696,
+          "p50": 48.168132000000014,
+          "p95": 48.168132000000014,
+          "perSec": 20.759078110930535,
+          "driverMiB": 100.703125
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 10925.329475999999,
+          "p50": 9.874181000001045,
+          "p95": 19.21045200000026,
+          "perSec": 91.25582914365557,
+          "driverMiB": 166.328125
+        }
+      ],
+      "version": "blood-browser 0.1.14"
+    },
+    {
+      "engine": "obscura",
+      "run": 3,
+      "coldMs": 804.39940200001,
+      "coldPeakMiB": 147.11328125,
+      "crawlPeakMiB": 208.3828125,
+      "peakTreeMiB": 208.3828125,
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 61.25536199999999,
+          "p50": 61.24987299999998,
+          "p95": 61.24987299999998,
+          "perSec": 16.3251014662194,
+          "driverMiB": 105.46875
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 23806.71436,
+          "p50": 21.48754000000008,
+          "p95": 39.94325200000094,
+          "perSec": 41.87894158444466,
+          "driverMiB": 165.71875
+        }
+      ],
+      "version": "obscura 0.3.0"
+    }
+  ],
+  "summary": [
+    {
+      "engine": "vein",
+      "completed": 3,
+      "cliMs": null,
+      "cliPeakMiB": null,
+      "coldMs": 328.0565239999996,
+      "freshResizeMs": null,
+      "reflowMs": null,
+      "firstMs": 65.394038,
+      "coldPeakMiB": 63.6640625,
+      "pagesPerSecond": 942.7004707935979,
+      "p50": 0.5929840000000013,
+      "p95": 3.305847999999969,
+      "crawlPeakMiB": 106.5,
+      "peakTreeMiB": 106.5
+    },
+    {
+      "engine": "wasm",
+      "completed": 3,
+      "cliMs": null,
+      "cliPeakMiB": null,
+      "coldMs": 412.9441569999908,
+      "freshResizeMs": null,
+      "reflowMs": null,
+      "firstMs": 74.89963999999998,
+      "coldPeakMiB": 62.73046875,
+      "pagesPerSecond": 1038.039357259107,
+      "p50": 0.5920530000000781,
+      "p95": 2.935226000000057,
+      "crawlPeakMiB": 100.41796875,
+      "peakTreeMiB": 100.41796875
+    },
+    {
+      "engine": "blood-browser",
+      "completed": 3,
+      "cliMs": null,
+      "cliPeakMiB": null,
+      "coldMs": 1093.952323,
+      "freshResizeMs": null,
+      "reflowMs": null,
+      "firstMs": 52.318422000000055,
+      "coldPeakMiB": 151.84375,
+      "pagesPerSecond": 84.56185035496291,
+      "p50": 9.874181000001045,
+      "p95": 24.3000090000005,
+      "crawlPeakMiB": 218.703125,
+      "peakTreeMiB": 221.9375
+    },
+    {
+      "engine": "obscura",
+      "completed": 3,
+      "cliMs": null,
+      "cliPeakMiB": null,
+      "coldMs": 804.39940200001,
+      "freshResizeMs": null,
+      "reflowMs": null,
+      "firstMs": 61.25536199999999,
+      "coldPeakMiB": 144.78515625,
+      "pagesPerSecond": 41.87894158444466,
+      "p50": 21.48754000000008,
+      "p95": 39.94325200000094,
+      "crawlPeakMiB": 208.3828125,
+      "peakTreeMiB": 208.3828125
+    }
+  ]
+}

@@ -10,7 +10,7 @@ Use [Blood Browser's benchmark definitions](https://github.com/context-dot-dev/b
 
 | Workload | What remains open |
 | --- | --- |
-| Public Puppeteer script and 933-page crawl | Both script timers, script PSS, crawl time, CPU time and PSS. [Vein's 997-page loopback crawl](BENCHMARKS.md#checked-navigation-at-dee2463) uses a different workload and driver. |
+| Public Puppeteer script and 933-page crawl | Both script timers, script PSS, crawl time, CPU time and PSS. [Vein's 997-page loopback crawl](BENCHMARKS.md#checked-navigation-at-587ad3f) uses a different workload and driver. |
 | 240-page replay | Markdown throughput with scripts on and off, peak memory, HTML throughput, CPU per page, peak memory and failures. The original recordings are unavailable publicly. Scripts are unsupported in Vein. |
 | Startup and rendering | Cold time to PNG and PSS, warm latency over 32 pages, concurrent PNG and Markdown throughput at 16, and output correctness. [Cold startup and PSS](BENCHMARKS.md#cold-cli-startup) trail Blood Browser. The [warm static service](BENCHMARKS.md#warm-http-service) led on throughput and used more memory. The upstream page mix remains unverified. |
 | Checkout automation | New-context CDP and WebDriver session timings, including the checkout. Vein currently lacks these interfaces. |
