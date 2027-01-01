@@ -212,6 +212,25 @@ test('non-breaking spaces between inline fragments remain visible', () => {
   assert.ok(x('&nbsp;&nbsp;') > x(' '))
 })
 
+test('reused descriptors isolate calc offsets, leaf modes, warnings and previously held frames', () => {
+  const html = (body) => '<style>main{width:60%;line-height:20px}section{width:50%}</style>' + body
+  const original = new Session(html('<main>Before</main>'))
+  const expected = original.frame.png()
+  for (let i = 0; i < 5; i++) {
+    const computed = new Session('<main style="width:calc(60% - 30px)"></main>')
+    assert.equal(computed.frame.elements.get(computed.doc.querySelector('main')).box[2], 728)
+    for (const content of ['Text', '<section>Child</section>', 'Text with more words']) {
+      const s = new Session(html('<main>' + content + '</main>'))
+      const main = s.doc.querySelector('main')
+      assert.equal(s.frame.elements.get(main).box[2], 758)
+      assert.equal(s.frame.elements.get(main).box[3], 20)
+    }
+    const unsupported = new Session('<style>main{align-items:baseline}</style><main></main>')
+    assert.ok(unsupported.frame.warnings.includes('unsupported align-items'))
+  }
+  assert.deepEqual(original.frame.png(), expected)
+})
+
 test('scalar ambiguity takes precedence over output limits', () => {
   const s = new Session(
     '<div hidden>' + 'X'.repeat(262145) + '</div><div hidden>Second</div><h1>Hi</h1>',
