@@ -4,7 +4,7 @@ The source checkout stays private to npm. The public package uses the `vein` CLI
 
 ## Prepare a beta
 
-Use Node.js 26, the [Blood toolchain](guide.md#native-and-webassembly-tests) and the locked dependency tree. Update the version in `VERSION`, the npm manifest and lockfile, `src/package.blood`, the homepage and examples together. Review the WASM before replacing the bundled file if it changed.
+Use Node.js 26, the [Blood toolchain](guide.md#native-and-webassembly-tests) and the locked dependency tree. For a byte-identical rebuild use Debian 13 with Clang and LLD 19.1.7, matching the Linux release gate. Update the version in `VERSION`, the npm manifest and lockfile, `src/package.blood`, the homepage and examples together. Review the WASM before replacing the bundled file if it changed.
 
 ~~~sh
 npm ci --ignore-scripts --no-audit --no-fund
