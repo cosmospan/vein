@@ -11,16 +11,17 @@ const [engine, base, count] = process.argv.slice(2)
 const rows = []
 const now = () => performance.now()
 let browser, service, load, version, backend, core
-async function measure(name, n, fn) {
+async function measure(name, n, fn, prepare) {
   const samples = []
   const start = now()
   for (let i = 0; i < n; i++) {
+    const input = prepare?.(i)
     const t = now()
-    const result = fn(i)
+    const result = fn(i, input)
     if (result?.then) await result
     samples.push(now() - t)
   }
-  const ms = now() - start
+  const ms = prepare ? samples.reduce((sum, value) => sum + value, 0) : now() - start
   const rssMiB = process.memoryUsage().rss / 1048576
   samples.sort((a, b) => a - b)
   rows.push({
@@ -105,6 +106,14 @@ async function vein() {
       resize(1, session)
       resize(2, session)
     })
+    // Separately sample the first viewport change of independent sessions
+    // in a warm worker. Exclude setup, include every control assertion.
+    await measure(
+      'freshResize',
+      16,
+      (_, session) => resize(0, session),
+      () => new Session(catalog),
+    )
   }
 }
 async function external() {

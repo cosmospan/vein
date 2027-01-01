@@ -152,6 +152,66 @@ test('control truncation is reported only when a control is omitted', () => {
   }
 })
 
+test('tag plans preserve viewport units, inheritance, inline overrides and warnings', () => {
+  const css =
+    '<style>html{font-size:20px}section{font-size:150%}p{width:2em;height:2rem}aside{width:5ch}</style>'
+  for (const [root, inline, w, h] of [
+    ['', '', 60, 40],
+    ['', 'font-size:12px', 24, 40],
+    ['font-size:10px', '', 30, 20],
+    ['', '', 60, 40],
+  ]) {
+    const s = new Session(
+      '<html style="' +
+        root +
+        '">' +
+        css +
+        '<section style="' +
+        inline +
+        '"><p>Label</p><aside></aside></section></html>',
+    )
+    assert.deepEqual(s.frame.elements.get(s.doc.querySelector('p')).box.slice(2), [w, h])
+    assert.ok(s.frame.warnings.includes('unsupported horizontal length'))
+  }
+  for (const size of [400, 800, 400]) {
+    const s = new Session('<style>div{width:10vw}</style><div></div>', 'example', size, 300)
+    assert.equal(s.frame.elements.get(s.doc.querySelector('div')).box[2], size / 10)
+  }
+})
+
+test('repeated descriptors preserve margins, nested grid offsets, wrapping and pixels', () => {
+  const css =
+    '<style>p{font-size:14px;line-height:20px;background:#eeeeee}section{display:grid;grid-template-columns:1fr 2fr}a{display:block}</style>'
+  const rows = Array.from(
+    { length: 40 },
+    (_, i) =>
+      '<p>' +
+      ('Line ' + i + ' ').repeat((i % 4) + 1) +
+      '</p><section><a href="#">' +
+      i +
+      '</a><p>Longer label</p></section>',
+  ).join('')
+  const cached = new Session(css + rows, 'test', 180, 700)
+  // An inline declaration on every node makes each computed style distinct.
+  const independent = new Session(
+    css + rows.replace(/<(p|section|a)\b/g, '<$1 style="opacity:1"'),
+    'test',
+    180,
+    700,
+  )
+  const boxes = (s) => Array.from(s.frame.elements.values(), (item) => item.box)
+  assert.deepEqual(boxes(cached), boxes(independent))
+  assert.ok(cached.frame.png().equals(independent.frame.png()))
+})
+
+test('non-breaking spaces between inline fragments remain visible', () => {
+  const x = (text) => {
+    const s = new Session('<span>left</span>' + text + '<a href="#">right</a>')
+    return s.observe().controls[0].box[0]
+  }
+  assert.ok(x('&nbsp;&nbsp;') > x(' '))
+})
+
 test('scalar ambiguity takes precedence over output limits', () => {
   const s = new Session(
     '<div hidden>' + 'X'.repeat(262145) + '</div><div hidden>Second</div><h1>Hi</h1>',
