@@ -1,0 +1,157 @@
+import fs from 'node:fs'
+import { createServer } from 'node:http'
+import { once } from 'node:events'
+import { spawn, execFileSync, execFile } from 'node:child_process'
+import { cpus } from 'node:os'
+import { promisify } from 'node:util'
+// Public startup fixture from context-dot-dev/blood-browser, bench/main.mjs.
+// Standalone CLI wall time to a complete PNG. No browser service or CDP.
+import assert from 'node:assert/strict'
+import { createCanvas, loadImage } from '@napi-rs/canvas'
+import { chromium } from 'playwright'
+import { hash } from 'node:crypto'
+const html =
+  '<!doctype html><meta charset=utf-8><title>Local news</title><h1>Local news</h1><p>The library opens at nine on Monday.</p>'
+const dir = fs.mkdtempSync('build/local-news-')
+console.log(dir)
+const server = createServer((req, res) =>
+  res.writeHead(200, { 'content-type': 'text/html', 'cache-control': 'no-store' }).end(html),
+)
+server.listen(0, '127.0.0.1')
+await once(server, 'listening')
+const url = 'http://127.0.0.1:' + server.address().port + '/small'
+const clients = { reader: 'build/vein-reader' }
+if (process.env.BENCH_READER_ALT) clients.alternate = process.env.BENCH_READER_ALT
+if (process.env.BENCH_BLOOD === '1') clients['blood-browser'] = 'blood-browser'
+const engines = Object.keys(clients)
+const stats = {
+  html,
+  width: 800,
+  height: 600,
+  revision: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
+  node: process.version,
+  cpu: cpus()[0].model,
+  platform: process.platform,
+  blood: clients['blood-browser']
+    ? execFileSync('blood-browser', ['--version'], { encoding: 'utf8' }).trim()
+    : undefined,
+  check: {},
+  trials: [],
+}
+async function referenceImage() {
+  const browser = await chromium.launch()
+  try {
+    stats.chrome = browser.version()
+    const page = await browser.newPage({ viewport: { width: 800, height: 600 } })
+    await page.goto(url)
+    assert.equal(await page.title(), 'Local news')
+    return await page.screenshot()
+  } finally {
+    await browser.close()
+  }
+}
+const reference = await referenceImage().catch((e) => {
+  server.close()
+  throw e
+})
+async function pixels(png) {
+  const img = await loadImage(png)
+  assert.equal(img.width, 800)
+  assert.equal(img.height, 600)
+  const ctx = createCanvas(800, 600).getContext('2d')
+  ctx.drawImage(img, 0, 0)
+  const a = ctx.getImageData(0, 0, 800, 600).data
+  return new Uint32Array(a.buffer, a.byteOffset, a.byteLength / 4)
+}
+const ref = await pixels(reference)
+const ink = (p) => p.reduce((sum, x) => sum + ((x & 255) < 240), 0)
+const refInk = ink(ref)
+const end = Buffer.from('0000000049454e44ae426082', 'hex')
+async function capture(engine, round) {
+  const name = engine + '-' + round + '.png',
+    dst = dir + '/' + name
+  const blood = engine === 'blood-browser'
+  const args = blood
+    ? ['screenshot', '--width', '800', '--height', '600', '--scale', '1', '-o', dst, url]
+    : ['screenshot', url, '--width', '800', '--height', '600', '--out', dst]
+  let png,
+    ms,
+    pss = 0,
+    rss = 0,
+    samples = 0
+  function inspect() {
+    if (png) return
+    try {
+      const b = fs.readFileSync(dst)
+      if (!b.subarray(-12).equals(end)) return
+      ms = performance.now() - start
+      png = b
+    } catch {}
+  }
+  const watcher = fs.watch(dir, (_, file) => {
+    if (file === name) inspect()
+  })
+  const start = performance.now()
+  const child = spawn(clients[engine], args, { stdio: ['ignore', 'ignore', 'inherit'], timeout: 30000 })
+  const poll = setInterval(() => {
+    if (png) return
+    try {
+      const data = fs.readFileSync('/proc/' + child.pid + '/smaps_rollup', 'utf8')
+      pss = Math.max(pss, Number(data.match(/^Pss:\s*(\d+)/m)[1]) / 1024)
+      rss = Math.max(rss, Number(data.match(/^Rss:\s*(\d+)/m)[1]) / 1024)
+      samples++
+    } catch {}
+  }, 5)
+  const [exit] = await once(child, 'close').finally(() => {
+    clearInterval(poll)
+    watcher.close()
+  })
+  inspect()
+  assert.equal(exit, 0)
+  assert(png)
+  const digest = hash('sha256', png)
+  if (round === 0) {
+    const p = await pixels(png)
+    const identical = p.reduce((n, x, i) => n + (x === ref[i]), 0) / ref.length
+    stats.check[engine] = { digest, refInk, ink: ink(p), identical }
+    console.log(engine, stats.check[engine])
+    assert(refInk > 100 && identical >= 0.99 && Math.abs(ink(p) / refInk - 1) < 0.25, 'image gate')
+    const { stdout } = await promisify(execFile)(clients[engine], ['text', url], { timeout: 15000 })
+    assert.equal(stdout.trim().replace(/\s+/g, ' '), 'Local news The library opens at nine on Monday.')
+  } else {
+    assert.equal(digest, stats.check[engine].digest)
+    stats.trials.push({
+      engine,
+      round,
+      ms,
+      pss: samples ? pss : null,
+      rss: samples ? rss : null,
+      samples,
+    })
+    fs.unlinkSync(dst)
+  }
+}
+try {
+  for (let i = 0; i <= 20; i++) {
+    for (let j = 0; j < engines.length; j++) await capture(engines[(i + j) % engines.length], i)
+  }
+  stats.summary = engines.map((engine) => {
+    const rows = stats.trials.filter((t) => t.engine === engine)
+    const median = (k) => {
+      const x = rows.map((t) => t[k]).sort((a, b) => a - b)
+      return x.includes(null) ? null : (x[9] + x[10]) / 2
+    }
+    return {
+      engine,
+      ms: median('ms'),
+      pssMiB: median('pss'),
+      rssMiB: median('rss'),
+      minSamples: Math.min(...rows.map((t) => t.samples)),
+    }
+  })
+  console.table(stats.summary)
+  fs.writeFileSync('build/reader-bench.json', JSON.stringify(stats, null, 2) + '\n')
+} finally {
+  server.close()
+  fs.rmSync(dir, { recursive: true, force: true })
+}
