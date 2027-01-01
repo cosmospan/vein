@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util'
 import { readFile, writeFile } from 'node:fs/promises'
+import { configureCLI } from './lib/canvas.mjs'
 import { formats } from './lib/formats.mjs'
 import { version } from './lib/version.mjs'
 import { parseViewport } from './lib/viewport.mjs'
@@ -27,6 +28,7 @@ Capture        --out FILE with render, observe, run or extract
 Crawl          --pages N --depth N --batch N --link SELECTOR
                --checkpoint FILE [--resume]
 Runtime        VEIN_BACKEND=auto|native|wasm (auto prefers a local build)
+               VEIN_TEXT_RENDERER=system|portable (CLI default system)
 Exit           0 success or paused, 1 error, 2 incomplete or unverified
 
 vein doctor
@@ -61,6 +63,7 @@ async function main() {
   })
   if (v.version) return console.log('vein ' + version)
   if (v.help || !cmd || cmd === 'help') return console.log(help)
+  configureCLI()
   if (v['full-page'] && !['screenshot', 'pdf'].includes(cmd))
     throw Error(cmd + ' does not accept --full-page')
   if (formats.includes(cmd)) {

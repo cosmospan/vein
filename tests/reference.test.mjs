@@ -274,3 +274,69 @@ for (const [name, driver] of [
     }
   })
 }
+
+test(
+  'CLI text placement and ink coverage match Chromium across heading and body styles',
+  { skip: !refs || process.platform !== 'linux' },
+  async () => {
+    const { mkdtemp, writeFile, rm } = await import('node:fs/promises')
+    const { execFileSync } = await import('node:child_process')
+    const { loadImage, createCanvas } = await import('@napi-rs/canvas')
+    const dir = await mkdtemp('build/text-')
+    const b = await chromium.launch()
+    try {
+      const page = await b.newPage({ viewport: { width: 640, height: 240 } })
+      const html =
+        '<!doctype html><h1>Morning dispatch</h1><p>Read more about the new timetable.</p><div style="font-family:Arial;font-size:20px;line-height:31px;color:#a00">Next service</div>'
+      await page.setContent(html)
+      await writeFile(dir + '/input.html', html)
+      const metrics = async (png) => {
+        const ctx = createCanvas(640, 240).getContext('2d')
+        ctx.drawImage(await loadImage(png), 0, 0)
+        const data = ctx.getImageData(0, 0, 640, 240).data
+        const bands = []
+        for (let y = 0; y < 240; y++) {
+          let ink = 0
+          for (let x = 0; x < 640; x++) if (data[(640 * y + x) * 4 + 1] < 240) ink++
+          if (!ink) continue
+          if (!bands.length || bands.at(-1).bottom < y - 1) bands.push({ top: y, ink: 0 })
+          bands.at(-1).bottom = y
+          bands.at(-1).ink += ink
+        }
+        return bands
+      }
+      const expected = await metrics(await page.screenshot())
+      assert.equal(expected.length, 3)
+      for (const backend of ['wasm', 'native']) {
+        const out = dir + '/' + backend + '.png'
+        execFileSync(
+          process.execPath,
+          [
+            'cli.mjs',
+            'screenshot',
+            dir + '/input.html',
+            '--width',
+            '640',
+            '--height',
+            '240',
+            '--out',
+            out,
+          ],
+          { env: { ...process.env, VEIN_BACKEND: backend, VEIN_TEXT_RENDERER: 'system' } },
+        )
+        const actual = await metrics(await readFile(out))
+        assert.equal(actual.length, expected.length)
+        for (const [i, row] of actual.entries()) {
+          assert.ok(
+            Math.abs(row.top - expected[i].top) <= 1 && Math.abs(row.bottom - expected[i].bottom) <= 1,
+            JSON.stringify({ row, expected: expected[i] }),
+          )
+          assert.ok(Math.abs(row.ink / expected[i].ink - 1) < 0.1)
+        }
+      }
+    } finally {
+      await b.close()
+      await rm(dir, { recursive: true, force: true })
+    }
+  },
+)

@@ -270,3 +270,16 @@ test('PNG reuse never aliases an exposed canvas or a saved frame', () => {
   assert.notEqual(blue.canvas, exposed)
   assert.deepEqual(blue.png(), expected)
 })
+
+test('headings scale with their parent and preserve paired fractional margins', () => {
+  const s = new Session(`<style>body{margin:0;font-size:20px}h1,h2,h3{line-height:1}</style>
+    <h1>First</h1><h2>Second</h2><h3>Third</h3>`)
+  assert.equal(rect(s, 'h1')[3], 40)
+  assert.equal(rect(s, 'h2')[3], 30)
+  assert.equal(rect(s, 'h3')[3], 23)
+  const pair = new Session(
+    '<style>body{margin:0}div{height:10px;margin:1.44px 0}</style><div></div><section></section>',
+  )
+  assert.equal(rect(pair, 'div')[1], 1)
+  assert.equal(rect(pair, 'section')[1], 13)
+})
