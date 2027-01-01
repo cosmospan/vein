@@ -37,7 +37,7 @@ try {
   const blockRenderer = `
     import { registerHooks } from 'node:module'
     registerHooks({ resolve(name,context,next) {
-      if (name==='@napi-rs/canvas'||name==='css-tree'||name.startsWith('css-tree/')||name==='koffi') throw Error('Unexpected '+name)
+      if (name==='zod'||name==='@napi-rs/canvas'||name==='css-tree'||name.startsWith('css-tree/')||name==='koffi') throw Error('Unexpected '+name)
       return next(name,context)
     }})
   `
@@ -51,6 +51,17 @@ try {
     'examples/fields.json',
   )
   assert.equal(JSON.parse(staticOnly).data.heading, 'Package index')
+  node(
+    '--import',
+    'data:text/javascript,' + encodeURIComponent(blockRenderer),
+    '--input-type=module',
+    '-e',
+    `
+      import { scrape } from './index.mjs'
+      const result = await scrape('examples/directory.html',{title:'h1'})
+      if (result.data.title !== 'Package index') throw Error('Static API failed')
+    `,
+  )
   // The installed API can inspect a fixed control without loading font or raster code.
   const noCanvas = `
     import { registerHooks } from 'node:module'

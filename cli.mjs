@@ -99,7 +99,19 @@ async function main() {
     console.log(JSON.stringify((await openSession(source)).observe()))
     return
   }
-  const { config, fields, viewport } = await import('./lib/schema.mjs')
+  // A fields-only job goes through the same strict field validator as the
+  // Node extractor. Any other keys require the complete action schema.
+  const raw =
+    v.job && cmd !== 'viewports' && cmd !== 'mcp' ? JSON.parse(await readFile(v.job, 'utf8')) : undefined
+  const staticJob =
+    (cmd === 'extract' || cmd === 'crawl') &&
+    !v.out &&
+    v.width === undefined &&
+    v.height === undefined &&
+    raw &&
+    Object.hasOwn(raw, 'fields') &&
+    Object.keys(raw).length === 1
+  const { config, fields, viewport } = staticJob ? {} : await import('./lib/schema.mjs')
   if (cmd === 'viewports') {
     if (
       Object.keys(v).some((k) => k !== 'width' && k !== 'height') ||
@@ -122,10 +134,10 @@ async function main() {
       ? viewport.parse({ width: Number(v.width ?? 1280), height: Number(v.height ?? 800) })
       : undefined
   if (cmd === 'mcp') return (await import('./lib/mcp.mjs')).serve(source, view)
-  const job = v.job ? config.parse(JSON.parse(await readFile(v.job, 'utf8'))) : {}
+  const job = staticJob ? raw : v.job ? config.parse(raw) : {}
   if (job.capture && !v.out) throw Error('capture requires --out')
   if (view) job.viewport = view
-  if (['extract', 'crawl'].includes(cmd)) fields.parse(job.fields)
+  if (!staticJob && ['extract', 'crawl'].includes(cmd)) fields.parse(job.fields)
   if (cmd === 'crawl') {
     const { crawl } = await import('./lib/crawl.mjs')
     if (job.viewport || job.click || job.expect || job.waitFor || v.out)

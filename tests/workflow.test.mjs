@@ -73,6 +73,30 @@ test('CLI rejects unused options before opening files or starting stdio', async 
   await assert.rejects(run(page, { waitFor: '' }), /waitFor/)
 })
 
+test('static field validation runs before reads or checkpoint creation', async (t) => {
+  const dir = await work(t)
+  const missing = join(dir, 'missing.html')
+  const checkpoint = join(dir, 'checkpoint')
+  const job = join(dir, 'fields.json')
+  for (const fields of [
+    {},
+    { '': 'h1' },
+    { ['x'.repeat(129)]: 'h1' },
+    { a: { selector: ' ', all: false } },
+    { a: { selector: 'h1', attr: null } },
+    { a: { selector: 'h1', all: null } },
+    { a: { selector: 'h1', extra: true } },
+    { a: 'x'.repeat(257) },
+  ]) {
+    await assert.rejects(crawl(missing, fields, { checkpoint }), /field|selector|attribute/)
+  }
+  await assert.rejects(readFile(checkpoint), /ENOENT/)
+  await writeFile(job, JSON.stringify({ fields: { a: { selector: 'h1', all: null } } }))
+  await assert.rejects(cmd('extract', missing, '--job', job), /invalid field/)
+  await writeFile(job, JSON.stringify({ fields: { a: 'h1' }, engine: 'chromium' }))
+  await assert.rejects(cmd('extract', missing, '--job', job), /engine/)
+})
+
 async function work(t) {
   const dir = await mkdtemp(join(tmpdir(), 'vein-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
