@@ -108,6 +108,93 @@ for (const [name, driver] of [
 }
 
 import { Session } from '../lib/session.mjs'
+// Cross final-height propagation with distinct outer formatting contexts.
+// All dimensions are explicit, so neither host font metrics nor text affect
+// these comparisons. Each case also runs at narrow and wide viewports.
+function* additionalLayouts() {
+  const nested = '<section><div></div><div></div></section><article></article>'
+  for (const context of [
+    'flex',
+    'flex;flex-direction:column',
+    'grid;grid-template-columns:1fr 1fr',
+    'flex;flex-wrap:wrap',
+  ]) {
+    for (const align of ['flex-start', 'center', 'flex-end', 'stretch']) {
+      for (const spacing of ['', 'padding:6px 10px;gap:8px;']) {
+        const column = context.includes('column')
+        yield [
+          'main{display:' +
+            context +
+            ';height:144px;' +
+            spacing +
+            '}' +
+            'section{display:flex;align-items:' +
+            align +
+            ';flex:1;' +
+            spacing +
+            '}' +
+            'article{width:70px;height:32px}div{flex:1;height:auto;min-height:14px}div+div{height:24px;margin:4px 0}' +
+            (column ? 'section{min-height:0}' : ''),
+          nested,
+        ]
+      }
+    }
+  }
+  for (const keyword of ['min-content', 'max-content', 'fit-content']) {
+    for (const parent of ['block', 'flex', 'grid;grid-template-columns:1fr']) {
+      for (const constraints of ['', 'max-width:120px;margin-left:auto;']) {
+        yield [
+          'main{display:' +
+            parent +
+            ';padding:4px}section{width:' +
+            keyword +
+            ';padding:8px;' +
+            constraints +
+            '}' +
+            'div{width:164px;height:18px}div+div{width:76px;height:24px}',
+          '<section><div></div><div></div></section>',
+        ]
+      }
+    }
+  }
+  for (const direction of ['row', 'row-reverse']) {
+    for (const wrap of ['wrap', 'wrap-reverse']) {
+      for (const distribution of [
+        'flex-start',
+        'center',
+        'flex-end',
+        'space-between',
+        'space-around',
+        'space-evenly',
+      ]) {
+        yield [
+          'main{display:flex;flex-flow:' +
+            direction +
+            ' ' +
+            wrap +
+            ';width:340px;height:170px;gap:8px;align-content:' +
+            distribution +
+            '}' +
+            'div{width:142px;height:18px}div+div{height:26px;align-self:center}',
+          '<div></div>'.repeat(4),
+        ]
+      }
+    }
+  }
+  for (const align of ['flex-start', 'center', 'flex-end', 'stretch']) {
+    for (const auto of ['auto 0 0', 'auto 0']) {
+      yield [
+        'main{display:flex;height:160px}section{display:flex;align-items:' +
+          align +
+          ';width:180px}div{height:18px;width:40px;margin:' +
+          auto +
+          '}article{width:40px;height:40px}',
+        nested,
+      ]
+    }
+  }
+}
+
 for (const [name, driver] of [
   ['chromium', chromium],
   ['firefox', firefox],
@@ -118,7 +205,7 @@ for (const [name, driver] of [
       const page = await browser.newPage()
       for (const width of [360, 800]) {
         await page.setViewportSize({ width, height: 480 })
-        for (const css of [
+        const original = [
           'main{display:grid;grid-template-columns:25% 1fr;grid-auto-rows:2rem 48px;gap:4px;padding:10px}div{height:auto}',
           'main{display:grid;grid-template-columns:repeat(4,25%);width:333px;grid-template-rows:auto;height:60px}div{height:auto}',
           'main{display:grid;grid-template-rows:15px;grid-auto-rows:25% 1fr;gap:3px;height:200px;padding:5px;box-sizing:border-box}div{height:auto}',
@@ -147,31 +234,40 @@ for (const [name, driver] of [
           'main{display:grid;grid-template-columns:repeat(2,1fr);justify-items:center}div{width:50px}div+div{justify-self:end}',
           'main{display:grid;grid-template-columns:60px 1fr 2fr;gap:8px 12px;height:110px;align-items:end}div+div{align-self:center}',
           'main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}div{height:auto;min-height:20px}',
-        ]) {
+        ]
+        const fixtures = [
+          ...original.map((css) => [css, '<div></div>'.repeat(4)]),
+          ...additionalLayouts(),
+        ]
+        assert.ok(new Set(fixtures.map(([css]) => css)).size >= 100)
+        const failures = []
+        for (const [css, body] of fixtures) {
           const html =
             '<!doctype html><style>body{margin:0}div{height:20px;min-width:0}' +
             css +
             '</style><main>' +
-            '<div></div>'.repeat(4) +
+            body +
             '</main>'
           const s = new Session(html, 'fixture', width, 480)
           await page.setContent(html)
-          const expected = await page.locator('main,div').evaluateAll((els) =>
+          const expected = await page.locator('main,div,article,section').evaluateAll((els) =>
             els.map((el) => {
               const { x, y, width, height } = el.getBoundingClientRect()
               return [x, y, width, height]
             }),
           )
-          const actual = [...s.doc.querySelectorAll('main,div')].map(
+          const actual = [...s.doc.querySelectorAll('main,div,article,section')].map(
             (el) => s.frame.elements.get(el).box,
           )
           assert.deepEqual(s.frame.warnings, [], css + ' / ' + s.frame.warnings.join(', '))
+          assert.equal(actual.length, expected.length)
           for (const [i, box] of expected.entries())
-            assert.ok(
-              box.every((v, k) => Math.abs(v - actual[i][k]) <= 1),
-              [width, css, i, box, actual[i]].join(' / '),
-            )
+            if (!box.every((v, k) => Math.abs(v - actual[i][k]) <= 1)) {
+              failures.push([width, css, i, box, actual[i]].join(' / '))
+              break
+            }
         }
+        assert.equal(failures.length, 0, failures.join('\n'))
       }
     } finally {
       await browser.close()

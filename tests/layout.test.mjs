@@ -70,6 +70,67 @@ function both(d, widths = empty, tracks = empty) {
   assert.deepEqual(outputs[0], outputs[1])
   return outputs[0]
 }
+test('intrinsic sizing and nested row alignment match on both ABIs', () => {
+  const d = records(2)
+  d[33] = 3
+  d[49] = 2
+  d[51] = 256
+  d[42] = d[44] = 4
+  const widths = Int32Array.of(2560, 1920)
+  for (const [raw, available, expected, lines] of [
+    [-20001, 100, 48, 2],
+    [-20002, 35, 82, 1],
+    [-20003, 60, 60, 2],
+    [-20003, 32, 48, 2],
+    [-20003, 180, 82, 1],
+  ]) {
+    d[2] = available
+    d[34] = raw
+    const { code, b } = both(d, widths)
+    assert.equal(code, lines * 20)
+    assert.equal(b[6], expected)
+  }
+  for (const raw of [-10003, -20000, -20004, -2147483648]) {
+    d[34] = raw
+    assert.equal(both(d, widths).code, -3)
+  }
+  d[34] = -20001
+  d[62] = 4
+  assert.equal(both(d, widths).code, -3)
+  const rows = records(4)
+  for (const i of [0, 32, 64]) {
+    rows[i] = 4
+    rows[i + 1] = 1
+    rows[i + 2] = 100
+  }
+  rows[3] = 160
+  rows[79] = 2
+  rows[98] = 100
+  rows[99] = 20
+  assert.deepEqual([...both(rows).b], [0, 0, 100, 160, 0, 0, 100, 160, 0, 0, 100, 160, 0, 140, 100, 20])
+})
+
+test('content widths react to live text and available space', () => {
+  const s = new Session(
+    '<style>body{margin:0}div{width:fit-content;padding:4px;font-family:monospace}</style><div>word word word word</div>',
+  )
+  const full = rect(s, 'div')[2]
+  assert.ok(full < 300)
+  s.resize(92, 300)
+  assert.equal(rect(s, 'div')[2], 92)
+  s.resize(10, 300)
+  const small = rect(s, 'div')[2]
+  assert.ok(small > 10 && small < 92)
+  s.doc.querySelector('div').textContent = 'x'
+  s.resize(92, 300)
+  assert.ok(rect(s, 'div')[2] < small)
+  assert.deepEqual(s.frame.warnings, [])
+  const constrained = new Session(
+    '<main style="width:max-content"><div style="width:200px;max-width:80px;margin:0 3px;padding:4px"></div></main>',
+  )
+  assert.equal(rect(constrained, 'main')[2], 94)
+})
+
 test('layout ABI rejects crossing subtrees, aliased, overlapping and invalid records', () => {
   for (const [word, value] of [
     [1, 4],
