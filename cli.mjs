@@ -75,6 +75,16 @@ async function main() {
   })
   if (v.version) return console.log('vein ' + version)
   if (v.help || !cmd || cmd === 'help') return console.log(help)
+  if (cmd !== 'crawl' && cmd !== 'viewports') {
+    for (const key of Object.keys(v)) {
+      if (
+        ['checkpoint', 'batch', 'pages', 'depth', 'link', 'resume'].includes(key) ||
+        cmd === 'doctor' ||
+        (cmd === 'mcp' && !['width', 'height'].includes(key))
+      )
+        throw Error(cmd + ' does not accept --' + key)
+    }
+  }
   if (cmd === 'doctor' && !source) return doctor()
   if (
     !source ||
@@ -113,6 +123,7 @@ async function main() {
       : undefined
   if (cmd === 'mcp') return (await import('./lib/mcp.mjs')).serve(source, view)
   const job = v.job ? config.parse(JSON.parse(await readFile(v.job, 'utf8'))) : {}
+  if (job.capture && !v.out) throw Error('capture requires --out')
   if (view) job.viewport = view
   if (['extract', 'crawl'].includes(cmd)) fields.parse(job.fields)
   if (cmd === 'crawl') {

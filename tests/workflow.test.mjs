@@ -16,6 +16,63 @@ const cmd = async (...args) =>
   JSON.parse(
     (await promisify(execFile)(process.execPath, ['cli.mjs', ...args], { timeout: 18000 })).stdout,
   )
+test('invalid resume data fails before any checkpoint rewrite', async (t) => {
+  const checkpoint = join(await work(t), 'state.json')
+  const fields = { title: 'h1' }
+  await crawl(page, fields, { checkpoint, batch: 1 })
+  const saved = await readFile(checkpoint, 'utf8')
+  const resume = () => crawl(page, fields, { checkpoint, resume: true })
+  for (const change of [
+    (x) => (x.queue[0].url += '#fragment'),
+    (x) => (x.queue[0].url = 'https://example.org/'),
+    (x) => (x.queue[0].url = x.records[0].source),
+    (x) => (x.queue[0].depth = -1),
+    (x) => (x.queue[0].depth = 4),
+    (x) => (x.skipped.depth = -1),
+    (x) => (x.records[0].complete = false),
+    (x) => (x.records[0].evidence.title.snapshot = 'other'),
+    (x) => (x.records[0].data = {}),
+    (x) => (x.failures = 'no'),
+    (x) => (x.records = x.queue = []),
+    null,
+  ]) {
+    const state = JSON.parse(saved)
+    if (change) change(state)
+    const raw = change ? JSON.stringify(state) : '{'
+    await writeFile(checkpoint, raw)
+    await assert.rejects(resume(), /invalid checkpoint/)
+    assert.equal(await readFile(checkpoint, 'utf8'), raw)
+  }
+  await writeFile(checkpoint, saved)
+  assert.equal((await resume()).complete, true)
+})
+
+test('growing the URL buffer preserves scope, duplicate and limit decisions across batches', async (t) => {
+  const dir = await work(t)
+  const start = join(dir, 'start.html'),
+    checkpoint = join(dir, 'saved')
+  const links = Array.from(
+    { length: 45 },
+    (_, i) => '<a href="page.html?i=' + i + '#part">Next</a>',
+  ).join('')
+  await writeFile(start, '<base href="./"><h1>Start</h1>' + links + links)
+  await writeFile(join(dir, 'page.html'), '<h1>End</h1><a href="start.html">Start</a>')
+  const opts = { checkpoint, pages: 41 }
+  const first = await crawl(start, { title: 'h1' }, { ...opts, batch: 1 })
+  assert.equal(first.queue.length, 40)
+  assert.deepEqual(first.skipped, { scope: 0, depth: 0, duplicate: 40, limit: 10 })
+  const last = await crawl(start, { title: 'h1' }, { ...opts, resume: true })
+  assert.equal(last.records.length, 41)
+  assert.equal(last.skipped.duplicate, 80)
+  assert.equal(last.complete, false)
+})
+
+test('CLI rejects unused options before opening files or starting stdio', async () => {
+  await assert.rejects(cmd('observe', page, '--resume'), /does not accept --resume/)
+  await assert.rejects(cmd('mcp', page, '--job', 'unread'), /does not accept --job/)
+  await assert.rejects(run(page, { waitFor: '' }), /waitFor/)
+})
+
 async function work(t) {
   const dir = await mkdtemp(join(tmpdir(), 'vein-'))
   t.after(() => rm(dir, { recursive: true, force: true }))
@@ -273,6 +330,11 @@ test('network reads preserve split UTF-8, decompress HTML and bound decoded byte
         return res.end(over.subarray(1))
       case '/empty':
         return res.writeHead(204).end()
+      case '/fake':
+        res.setHeader('Content-Type', 'text/html-invalid')
+        return res.end(input)
+      case '/upgrade':
+        return res.writeHead(101, { Connection: 'Upgrade', Upgrade: 'test' }).end()
       case '/wrong':
         res.setHeader('Content-Type', 'application/json')
         return res.end('{}')
@@ -313,6 +375,9 @@ test('network reads preserve split UTF-8, decompress HTML and bound decoded byte
   await assert.rejects(read('compressed'), /document budget exceeded/)
   await assert.rejects(read('empty'), /expected HTML body/)
   await assert.rejects(read('wrong'), /expected HTML/)
+  await assert.rejects(read('fake'), /expected HTML/)
+  await assert.rejects(read('upgrade'), /upgrade/)
+  await assert.rejects(read('x'.repeat(4096)), /outside origin/)
   await assert.rejects(read('unknown'), /unsupported content encoding/)
   await assert.rejects(read('truncated'))
   await assert.rejects(read('bad'))

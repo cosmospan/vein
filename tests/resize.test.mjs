@@ -116,3 +116,49 @@ test('short labels and mixed whitespace agree with Blood and preserve snapshot d
       .digest('hex'),
   )
 })
+
+test('observations and placement results cannot change live geometry or warnings', async () => {
+  const s = await openSession('examples/directory.html')
+  const view = s.observe()
+  view.controls[0].box.fill(-1)
+  view.warnings.push('external')
+  assert.ok(s.observe().controls[0].box[2] > 0)
+  assert.ok(!s.observe().warnings.includes('external'))
+  const result = s.act(view.controls[0].ref, { selector: '#menu', below: true, gap: 8 })
+  assert.equal(result.status, 'verified')
+  result.observed.fill(0)
+  assert.equal(s.frame.elements.get(s.doc.querySelector('#menu')).box[2], 264)
+})
+
+test('failed name normalization rolls back a resize before publishing its snapshot', () => {
+  const s = new Session('<button popovertarget="x">Open</button><div id="x" popover>Panel</div>')
+  const before = s.observe(),
+    frame = s.frame
+  const button = s.doc.querySelector('button')
+  button.setAttribute('aria-label', 'x'.repeat(4194305))
+  assert.throws(() => s.resize(800, 400), /4 MiB/)
+  button.removeAttribute('aria-label')
+  assert.equal(s.frame, frame)
+  assert.deepEqual(s.observe(), before)
+  assert.ok(s.act(before.controls[0].ref).dispatched)
+})
+
+test('control truncation is reported only when a control is omitted', () => {
+  const links = '<a href="/">Next</a>'.repeat(256)
+  for (const extra of ['<p>footer</p>', '<button>End</button>']) {
+    const view = new Session(links + extra).observe()
+    assert.equal(view.controls.length, 256)
+    assert.equal(view.limitReached, extra.startsWith('<button'))
+  }
+})
+
+test('scalar ambiguity takes precedence over output limits', () => {
+  const s = new Session(
+    '<div hidden>' + 'X'.repeat(262145) + '</div><div hidden>Second</div><h1>Hi</h1>',
+  )
+  const result = s.extract({ a: 'div', b: { selector: 'div', all: true }, c: 'h1' })
+  assert.equal(result.errors.a, 'ambiguous')
+  assert.equal(result.errors.b, 'output_limit')
+  assert.equal(result.data.c, 'Hi')
+  assert.throws(() => s.extract({ a: { selector: 'div', attr: ['href'] } }), /attribute/)
+})
