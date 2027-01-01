@@ -96,6 +96,7 @@ To check an open popover at another width, call `const view = page.resize(1280, 
 
 | [Node API](../index.mjs) | Use |
 | --- | --- |
+| `doctor()` | Verify the selected backend on an isolated in-memory fixture. Returns the Node and Vein versions, platform, architecture and check results. |
 | `session.resize(width, height)` | Recompute the current page and return a new observation. Call on a Session instance. |
 | `new Session(html, source, width, height)` | Supply an HTML string directly. |
 | `openSession(source, viewport)` | Open a path or URL. Call `observe()` again after an action refreshes the scene. |
@@ -187,6 +188,7 @@ The server waits for an MCP client on stdio. It opens one page selected by the o
 
 | Tool | Arguments | What to check |
 | --- | --- | --- |
+| `doctor` | `{}` | Check layout, hit testing, resizing and PNG export. The active document and its references stay intact. |
 | `observe` | `{}` | Find the actionable Categories button and copy its `ref`. |
 | `resize` | `{"width":900,"height":600}` | The returned observation replaces earlier references. Capture uses the new dimensions. |
 | `act` | `ref` and the `expect` object from [job.json](../examples/job.json) | Look for `status: "verified"` and a new snapshot ID. |
@@ -241,10 +243,11 @@ Vein always uses its own renderer. Only the comparison suite opens fixtures in C
 
 - Inline styles and style blocks support a subset of selectors, specificity, `!important`, `:root`, inherited case-sensitive custom properties and nested `var()` fallbacks. Media conditions cover screen/all, min/max/exact width or height (px, em, rem), orientation, conjunctions and comma lists.
 - Block flow uses integer CSS pixels, positive sibling margin collapse, padding, horizontal auto margins, content/border boxes and min/max constraints. Lengths include px, em, rem, viewport units, horizontal percentages through 100% and simple `calc(50% - 1rem)` widths. Rectangular `overflow:hidden` and `clip` apply to painting and hit tests.
-- Flex supports rows and single-line columns, including reversed directions. Use `flex`, `flex-flow`, grow, scaled shrink, gaps, auto margins and alignment. Rows support `wrap` and `wrap-reverse`. Column wrapping and nonzero percentage column bases produce warnings.
+- `width` and horizontal `flex-basis` accept `min-content`, `max-content` and `fit-content`. For text, these use the longest word, the full unwrapped line, or the available space bounded by those two widths. Compound elements use their children's contributions. Intrinsic grid widths are estimates and emit a warning.
+- Flex supports rows and single-line columns, including reversed directions. Use `flex`, `flex-flow`, grow, scaled shrink, gaps, auto margins and alignment. Rows support `wrap` and `wrap-reverse`. Single-line rows align children after the parent resolves the final height. Column wrapping and nonzero percentage column bases produce warnings.
 - Grid places items in row-major order without filling earlier holes. Use `grid-column: span 2`, `grid-column: 1 / -1` or the start and end longhands within the explicit columns. An item that cannot fit the remaining columns moves to the next row. Unsupported column placements warn and fall back to a single automatic cell.
 - Each grid axis accepts up to 128 explicit tracks with fixed lengths, percentages through 100%, fractions, mixed numeric `repeat()` lists and `minmax(0,1fr)`. Rows also accept `auto`. Fractional and percentage rows require a definite grid height. Extra rows size to content by default. To cycle their sizes, set a list such as `grid-auto-rows: 2rem 48px`. Common alignment keywords, `place-items` and `place-self` are supported.
-- Intrinsic sizes, nested alignment after stretching, inline flow, typography, stacking and rounded clipping are approximate. Grid row placement and row spans, named lines, implicit columns, percentage element heights, scrolling, external styles, image rendering, page scripting and an event loop remain unsupported. Warnings flag many unsupported features but cannot establish conformance.
+- Complex intrinsic sizes, nested multi-line alignment after stretching, inline flow, typography, stacking and rounded clipping are approximate. Grid row placement and row spans, named lines, implicit columns, percentage element heights, scrolling, external styles, image rendering, page scripting and an event loop remain unsupported. Warnings flag many unsupported features but cannot establish conformance.
 
 Rendering caps scenes at 4,096 visited nodes and 65,536 words. The Blood ABI validates nesting, word ranges and track offsets, limits flex redistribution to 64 passes and rejects excessive paint work. Layout uses integer boxes and 1/64 px text advances. See [the layout implementation](../src/layout.blood) and [record encoder](../lib/geometry.mjs).
 
@@ -260,6 +263,7 @@ Run `npm ci --ignore-scripts` and `npm run playground`, then open `build/demo.ht
 2. Choose 390 px. The page switches to one 358 px column.
 3. Open Categories and check **Stack toolbar**. The button moves and the menu keeps its 8 px gap.
 4. Expand **View HTML and CSS**. **Copy HTML** includes the active styles.
+5. Expand **Inspect layout geometry** and choose **Copy JSON**. The report records button, menu and card rectangles in CSS pixels alongside the viewport, replay settings and placement result. A closed menu has a null rectangle and verdict.
 
 ### Native and WebAssembly tests
 
@@ -270,6 +274,8 @@ npm test
 npm run test:wasm
 npm run test:production
 ~~~
+
+Use `npm run test:stress` to exercise 3,000 sessions with resizes, stale references and delayed captures. It samples heap, array buffers and RSS after explicit garbage collection. Repeat with `VEIN_BACKEND=wasm` to select the bundled module. On Linux, `npm run test:repro` builds twice and compares six artifact hashes and the bundled WASM. This checks repeatability in the same checkout and toolchain.
 
 The core build produces a native static archive, shared library, C header and WebAssembly module. The full build adds the offline demo. The default tests skip browser comparisons. After a Blood change, inspect the WASM imports, exports and parity results, then copy the reviewed build to `runtime/vein.wasm`. The full gate compares these files byte for byte and uses Playwright for comparisons and website checks. Set `PLAYWRIGHT_BROWSERS_PATH` if using a custom browser cache.
 

@@ -26,7 +26,7 @@ node cli.mjs doctor
 node cli.mjs run examples/directory.html --job examples/job.json --out frame.png
 ~~~
 
-On a clean checkout, `doctor` reports `"backend":"wasm"`. The [job](examples/job.json) opens **Categories**, extracts four packages, and saves the frame. Use a new filename for each capture.
+On a clean checkout, `doctor` reports `"backend":"wasm"` and checks layout, resizing, hit testing and PNG export. The [job](examples/job.json) opens **Categories**, extracts four packages, and saves the frame. Use a new filename for each capture.
 
 [![The captured package directory and a JSON excerpt showing the verified Categories menu and extracted fields](docs/verification.png)](examples/job.json)
 
@@ -70,7 +70,7 @@ The first line lists **Viewport**, **Waypoint**, **Ledger**, and **Palette**. Th
 
 ## What Vein renders
 
-Vein supports block flow, flex, grid, responsive styles, and a subset of CSS anchors. The renderer paints boxes and text on demand. Source reads can include hidden content. Use a rendered session for visibility and hit testing.
+Vein supports block flow, intrinsic widths, flex, grid, responsive styles, and a subset of CSS anchors. The renderer paints boxes and text on demand. Source reads can include hidden content. Use a rendered session for visibility and hit testing.
 
 Vein does not run page JavaScript, fetch external stylesheets or images, or scroll. Actions currently support declarative button popovers. A verified action confirms the requested placement. See [CSS coverage](docs/guide.md#css-coverage) and [runtime diagnostics](docs/guide.md#backends-and-troubleshooting).
 
@@ -79,6 +79,8 @@ Vein does not run page JavaScript, fetch external stylesheets or images, or scro
 [Layout](src/layout.blood) · [Painting](src/paint.blood) · [Hit testing and verification](src/agent.blood) · [Field evidence](lib/fields.mjs) · [WebAssembly](runtime/vein.wasm)
 
 ## Measure performance
+
+A [997-page loopback comparison](BENCHMARKS.md#fixed-height-navigation-at-de155a0) measured 1,097 pages/s native and 969 pages/s WASM on a fixed-height link fixture. Each page had to return the expected text, next link and geometry. The two runs include browser connection overhead for external clients. In a separate six-pair comparison with the previous Vein checkout, CLI extraction improved on both backends and native navigation slowed down.
 
 With 24 long pages open, additional JavaScript heap fell from **30.6 to 8.3 MiB native** and **30.3 to 8.2 MiB WASM**. All delayed PNG exports matched the previous build. These four-round medians compare `055266f` and `55fc70c` on a shared Linux host. Cold navigation took longer on both backends. See the [memory and latency report](BENCHMARKS.md#long-pages-at-55fc70c) for peak RSS, page sizes and raw results.
 

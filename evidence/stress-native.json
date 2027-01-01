@@ -1,0 +1,44 @@
+{
+  "backend": "native",
+  "node": "v26.8.1",
+  "samples": [
+    {
+      "sessions": 500,
+      "heapUsed": 14446064,
+      "arrayBuffers": 333867,
+      "rss": 125800448
+    },
+    {
+      "sessions": 1000,
+      "heapUsed": 14545864,
+      "arrayBuffers": 333867,
+      "rss": 147505152
+    },
+    {
+      "sessions": 1500,
+      "heapUsed": 14584784,
+      "arrayBuffers": 333867,
+      "rss": 160653312
+    },
+    {
+      "sessions": 2000,
+      "heapUsed": 14621216,
+      "arrayBuffers": 333867,
+      "rss": 174280704
+    },
+    {
+      "sessions": 2500,
+      "heapUsed": 14642608,
+      "arrayBuffers": 333867,
+      "rss": 180178944
+    },
+    {
+      "sessions": 3000,
+      "heapUsed": 14635320,
+      "arrayBuffers": 333867,
+      "rss": 174809088
+    }
+  ],
+  "heapGrowth": 189256,
+  "bufferGrowth": 0
+}

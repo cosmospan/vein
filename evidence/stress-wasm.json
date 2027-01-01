@@ -1,0 +1,44 @@
+{
+  "backend": "wasm",
+  "node": "v26.8.1",
+  "samples": [
+    {
+      "sessions": 500,
+      "heapUsed": 14136824,
+      "arrayBuffers": 333863,
+      "rss": 135942144
+    },
+    {
+      "sessions": 1000,
+      "heapUsed": 14088056,
+      "arrayBuffers": 333863,
+      "rss": 156864512
+    },
+    {
+      "sessions": 1500,
+      "heapUsed": 14126592,
+      "arrayBuffers": 333863,
+      "rss": 189190144
+    },
+    {
+      "sessions": 2000,
+      "heapUsed": 14161320,
+      "arrayBuffers": 333863,
+      "rss": 188715008
+    },
+    {
+      "sessions": 2500,
+      "heapUsed": 14277880,
+      "arrayBuffers": 333863,
+      "rss": 190025728
+    },
+    {
+      "sessions": 3000,
+      "heapUsed": 14182600,
+      "arrayBuffers": 333863,
+      "rss": 190119936
+    }
+  ],
+  "heapGrowth": 45776,
+  "bufferGrowth": 0
+}

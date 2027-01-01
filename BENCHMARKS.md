@@ -2,6 +2,55 @@
 
 Run `npm run bench` in a checkout with production dependencies. It prints trial tables and writes `build/bench.json`. The default runs three independent Vein processes. Use `VEIN_BACKEND=wasm` for the bundled module or `VEIN_BACKEND=native` after `npm run build:core`. An unavailable explicit choice fails.
 
+## Fixed-height navigation at `de155a0`
+
+[All twelve trials and operation timings](evidence/navigation-rc.json) · Two sequential rounds with client order reversed. A worker loads one cold page and follows 997 more links, one at a time. Every load must return the expected record text, exact next href and a 160 × 32 px link at (12, 12). Each column shows the mean of the two worker results. The p50 and p95 columns summarize each worker's warm latencies. They are not percentiles of a pooled sample.
+
+| Client | Cold ms | Warm pages/s | p50 ms | p95 ms | Crawl peak RSS, MiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Vein native | 279.6 | 1,097.1 | 0.57 | 2.76 | 106.5 |
+| Vein WASM | 360.2 | 969.2 | 0.65 | 3.14 | 106.0 |
+| Obscura 0.3.0 | 872.9 | 43.7 | 20.34 | 39.31 | 207.2 |
+| Blood Browser 0.1.14 | 838.3 | 89.5 | 9.79 | 20.38 | 218.4 |
+| Lightpanda nightly 13976 | 924.7 | 46.3 | 18.69 | 39.98 | 192.1 |
+| Chromium 161.0.8219.4 | 1,329.6 | 23.2 | 38.30 | 81.67 | 688.9 |
+
+Vein had the highest throughput and lowest sampled crawl RSS in this test. Native ran at 1,092 and 1,102 pages/s. WASM varied from 818 to 1,121 pages/s. The sample is small. Vein runs in-process, reuses the stylesheet plan and can lay out these fixed boxes without font measurement or rasterization. Playwright measures navigation and evaluation over a browser connection for the other engines. The comparison includes those costs and the Playwright driver. It cannot isolate engine speed. JavaScript execution, XHR, fetch and dynamic script injection are unsupported in Vein. The production crawler retains its normal scope checks and request spacing.
+
+Cold time includes process creation through the first successful assertion. The parent samples the worker process tree every 150 ms and at milestones, ending the crawl measurement before core operations. This can miss short peaks and double-count shared pages. The fixture server is outside the worker tree. The separate CLI measurement starts another process and verifies a local extraction through exit. See the [harness](tests/bench.mjs) and [worker](tests/bench-worker.mjs).
+
+### Startup and allocation changes
+
+Each row compares six alternating pairs against `066c77a` with the same fixed-height fixture. All values are medians. `e553c10` loads a single-file CSS distribution in Node, delays renderer loading for source-only API calls and lets static jobs use the shared field validator. `de155a0` also includes intrinsic widths, final-height alignment and reuse of immutable layout records and small input buffers. Its tests use the new Blood library on both backends. Each baseline uses the old library.
+
+| Checkpoint | CLI extract ms | CLI peak MiB | Cold navigation ms | Warm pages/s | Crawl peak MiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [First native](evidence/startup-first-native.json) | 289.3 → 227.5 | 59.8 → 49.1 | 353.4 → 251.2 | 1,150 → 985 | 106.9 → 107.0 |
+| [First WASM](evidence/startup-first-wasm.json) | 343.5 → 172.7 | 57.4 → 44.1 | 339.6 → 284.6 | 1,067 → 907 | 100.3 → 105.0 |
+| [Updated native](evidence/startup-native.json) | 349.5 → 203.0 | 59.5 → 48.5 | 292.4 → 335.2 | 858 → 735 | 104.7 → 104.1 |
+| [Updated WASM](evidence/startup-wasm.json) | 308.7 → 210.3 | 57.5 → 47.4 | 347.6 → 271.2 | 905 → 1,184 | 102.8 → 104.5 |
+
+The updated CLI finished faster and used less peak memory in every pair across both backends. Native navigation regressed in four of six pairs for both cold latency and throughput. WASM improved in four of six pairs for both measures, with higher median crawl memory. Run-to-run variation is large, including among baseline processes. The six-client comparison and these revision pairs are independent experiments. Do not combine their samples.
+
+### Repeat the measurements
+
+Shared Linux x64 AMD EPYC 9V74, four-CPU quota, 16 GiB memory limit, Node 26.8.1, Blood 0.0.27 with generic CPU, Playwright 1.66.1. At `de155a0`, follow the [Linux setup](docs/guide.md#build-and-test) and install the verified external binaries on PATH for the final command. The recorded baseline used an archive of `066c77a`, its own build and a shared lockfile install. Use `e553c10` for the first pair of experiments.
+
+~~~sh
+export BLOOD_CPU=generic
+npm ci --ignore-scripts
+npm run build:core
+git worktree add --detach ../vein-066c77a 066c77a
+(cd ../vein-066c77a && npm ci --ignore-scripts && npm run build:core)
+BENCH_BASE=../vein-066c77a BENCH_REV=066c77a BENCH_RUNS=6 BENCH_CORE=0 \
+  BENCH_ENGINES=base,vein VEIN_BACKEND=native BENCH_OUT=build/startup-native.json npm run bench
+BENCH_BASE=../vein-066c77a BENCH_REV=066c77a BENCH_RUNS=6 BENCH_CORE=0 \
+  BENCH_ENGINES=base,wasm VEIN_BACKEND=wasm BENCH_BASE_BACKEND=wasm \
+  BENCH_OUT=build/startup-wasm.json npm run bench
+BENCH_RUNS=2 BENCH_ENGINES=vein,wasm,obscura,blood-browser,lightpanda,chromium \
+  VEIN_BACKEND=native BENCH_OUT=build/navigation-rc.json npm run bench
+~~~
+
 ## Long pages at `55fc70c`
 
 Holding 24 long pages open used **about 73% less additional JavaScript heap** on both backends than at `055266f`. Peak process-tree RSS fell in all eight pairs. The new renderer keeps the text needed to paint the viewport and releases large buffers of offscreen word coordinates. It retains layout boxes for queries and reflows text when the viewport changes.
