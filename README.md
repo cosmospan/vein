@@ -14,7 +14,7 @@ The [Blood](https://blood-lang.org/) core runs natively or through bundled WebAs
 
 > **0.2.0-beta.1** · Registry publication is pending. The [GitHub alpha](https://github.com/cosmospan/vein/releases/tag/v0.1.0-alpha.2) is an earlier build.
 
-**All rights reserved.** Public access does not grant permission to redistribute Vein or sell a rebranded version. See the [copyright notice](LICENSE) for scope and exceptions.
+**Licensing** · An open-source license for Vein is under review. The [copyright notice](LICENSE) records the current status.
 
 ## Try the npm package
 

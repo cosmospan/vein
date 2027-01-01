@@ -32,7 +32,8 @@ const out = await bundle('demo/app.mjs')
 const thirdParty = ['css-tree', 'mdn-data', 'source-map-js']
   .map((n) => n + '\n' + read('node_modules/' + n + '/LICENSE'))
   .join('\n\n')
-const notices = read('LICENSE') + '\nThird-party notices\n\n' + thirdParty
+const notices =
+  read('LICENSE') + '\nThird-party notices\n\n' + read('runtime/BLOOD-LICENSE.txt') + '\n' + thirdParty
 fs.writeFileSync(
   'build/demo.html',
   read('demo/page.html')

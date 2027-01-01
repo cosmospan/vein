@@ -4,7 +4,7 @@ Inspect static HTML, extract structured data and verify layout from Node.js, the
 
 [Developer guide](https://vein.cosmospan.com/docs/) · [Playground](https://vein.cosmospan.com/playground/) · [Source](https://github.com/cosmospan/vein) · [Benchmarks](https://github.com/cosmospan/vein/blob/main/BENCHMARKS.md)
 
-**All rights reserved.** See the included `LICENSE` for Vein's copyright notice and `THIRD_PARTY_NOTICES.txt` for the bundled dependency notice.
+The open-source license is under review. See `LICENSE` for the current status and `THIRD_PARTY_NOTICES.txt` for the bundled components.
 
 ## Install the beta
 

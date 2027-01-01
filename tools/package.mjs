@@ -54,7 +54,7 @@ try {
   if (!pkg.license || pkg.license === 'UNLICENSED') {
     pkg.private = true
     pkg.license = 'UNLICENSED'
-    console.warn('All rights reserved. Private package for local testing only.')
+    console.warn('Project license pending. Private package for local testing only.')
   }
   if (existsSync('RELEASE_HOLD.md')) {
     pkg.private = true
@@ -93,7 +93,9 @@ try {
     'LinkeDOM ' +
       manifest.dependencies.linkedom +
       ' (lib/dom.mjs)\n\n' +
-      read('node_modules/linkedom/LICENSE'),
+      read('node_modules/linkedom/LICENSE') +
+      '\n\n' +
+      read('runtime/BLOOD-LICENSE.txt'),
   )
   writeFileSync(file('package.json'), JSON.stringify(pkg, null, 2) + '\n')
   const [packed] = JSON.parse(

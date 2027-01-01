@@ -2,7 +2,7 @@
 
 **[Release hold active](../RELEASE_HOLD.md).** Only local preparation and verification are permitted while the hold exists. Publication instructions below apply after the hold has been lifted.
 
-The source checkout stays private to npm. The public package uses the `vein` CLI and the `vein-engine` import. The release script stages a separate manifest with only runtime dependencies. The [copyright notice](../LICENSE) reserves all rights. The package is marked `UNLICENSED` and private. Adding a notice does not authorize distribution or lift the release hold.
+The source checkout stays private to npm. The public package uses the `vein` CLI and the `vein-engine` import. The release script stages a separate manifest with only runtime dependencies. The [project license](../LICENSE) is pending selection. npm metadata stays `UNLICENSED` until terms are approved. The performance release hold keeps the package private independently of its license.
 
 ## Prepare a beta
 

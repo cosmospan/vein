@@ -34,6 +34,10 @@ try {
     readFileSync(join(installed, 'THIRD_PARTY_NOTICES.txt'), 'utf8'),
     /LinkeDOM.*\n[\s\S]*ISC License/,
   )
+  assert.match(
+    readFileSync(join(installed, 'THIRD_PARTY_NOTICES.txt'), 'utf8'),
+    /Blood 0\.0\.27[\s\S]*MIT License/,
+  )
   if (existsSync('RELEASE_HOLD.md'))
     assert.equal(meta.private, true, 'release hold requires a private package')
   assert.equal(meta.scripts, undefined)
