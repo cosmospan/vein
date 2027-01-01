@@ -60,6 +60,7 @@ The first line lists **Viewport**, **Waypoint**, **Ledger**, and **Palette**. Th
 | Task | Entry point | Guide |
 | --- | --- | --- |
 | Reproduce a [mobile layout](https://vein.cosmospan.com/playground/#width=390&stack=1&feature=1&menu=open) | `node examples/replay.mjs "#width=390&stack=1&feature=1&menu=open"` | [Playground replay](docs/guide.md#playground-replay) |
+| Check multiple widths in one load | `node cli.mjs viewports examples/directory.html --width 900,1280` | [Compare viewports](docs/guide.md#compare-viewports) |
 | Diagnose a failed click | `action.placement.delta` | [Placement checks](docs/guide.md#placement-checks) |
 | Inspect a page or save a PNG | `node cli.mjs --help` | [CLI commands](docs/guide.md#cli) |
 | Keep a session across actions | `openSession()` | [Node API](docs/guide.md#node-api) |
@@ -79,7 +80,9 @@ Vein does not run page JavaScript, fetch external stylesheets or images, or scro
 
 ## Measure performance
 
-On a shared Linux x64 host, three paired runs of a 997-page static loopback crawl gave these native medians. Every page had to return the expected text, link and rectangle.
+On a 120-card directory, inspecting three widths took **26.99 ms native** and **35.83 ms WASM**, down from 59.13 and 60.25 ms respectively. Those medians include parsing, layout, and checking all 120 links at every width. The standalone first resize and warm single-link navigation were slower. See the [four-round comparison](BENCHMARKS.md#responsive-sessions-at-011b3b6) for memory use, timings, and raw data.
+
+In an earlier comparison on a shared Linux x64 host, three paired runs of a 997-page static loopback crawl gave these native medians. Every page had to return the expected text, link and rectangle.
 
 | Link sizing | Warm pages/s · before → after | Peak RSS · before → after |
 | --- | ---: | ---: |

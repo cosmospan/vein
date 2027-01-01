@@ -11,6 +11,21 @@ const snippets = {
       },
     },
   ],
+  viewports: [
+    'node cli.mjs viewports examples/directory.html --width 900,1280',
+    `{
+  "views": [
+    {
+      "viewport": {"width": 900, "height": 800},
+      "controls": [{"name": "Categories", "box": [744, 172, 156, 44]}]
+    },
+    {
+      "viewport": {"width": 1280, "height": 800},
+      "controls": [{"name": "Categories", "box": [1004, 172, 156, 44]}]
+    }
+  ]
+}`,
+  ],
   extract: [
     'node cli.mjs extract examples/directory.html \\\n  --job examples/fields.json',
     {
@@ -29,10 +44,13 @@ for (const b of list)
     for (const other of list) other.setAttribute('aria-pressed', String(b === other))
     const [cmd, data] = snippets[b.dataset.example]
     document.querySelector('#example .command').textContent = cmd
-    document.querySelector('#output').textContent = JSON.stringify(data, null, 2).replace(
-      /\[([^\]]+)\]/g,
-      (_, s) => '[' + s.trim().replace(/,\s+/g, ', ') + ']',
-    )
+    document.querySelector('#output').textContent =
+      typeof data === 'string'
+        ? data
+        : JSON.stringify(data, null, 2).replace(
+            /\[([^\]]+)\]/g,
+            (_, s) => '[' + s.trim().replace(/,\s+/g, ', ') + ']',
+          )
   }
 list[0].click()
 const install = document.querySelector('#install .command')

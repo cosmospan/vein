@@ -476,6 +476,13 @@ node cli.mjs run examples/directory.html \
                   as a PNG.</span
                 >
               </button>
+              <button data-example="viewports" aria-pressed="false">
+                <b>Compare viewports</b>
+                <span
+                  >Load the directory once and track the Categories button as the page widens from 900 to
+                  1280 px.</span
+                >
+              </button>
               <button data-example="extract" aria-pressed="false">
                 <b>Extract with evidence</b
                 ><span
@@ -595,6 +602,31 @@ node cli.mjs run examples/directory.html \
               <a class="text-link" href="https://github.com/cosmospan/vein/blob/main/BENCHMARKS.md"
                 >Full results and reproduction steps</a
               >
+            </div>
+          </details>
+          <details class="help" id="resize-results">
+            <summary>Resizing a 120-card directory</summary>
+            <p>
+              One session cycles through 390, 800 and 1280 px widths. Each resize checks all 120 link
+              rectangles against a fresh layout. After one pass through the three sizes, Vein repeats the
+              cycle eight times. The full three-width check also includes parsing, initial layout and
+              observation. Each result below is the median of four runs, comparing e6c0458 with 011b3b6
+              on the same backend.
+            </p>
+            <dl class="method">
+              <div>
+                <dt>Native</dt>
+                <dd data-backend="native"><!-- resize native --></dd>
+              </div>
+              <div>
+                <dt>WebAssembly</dt>
+                <dd data-backend="wasm"><!-- resize wasm --></dd>
+              </div>
+            </dl>
+            <div class="report-links">
+              <a class="text-link" href="/resize-native.json" download>Native (JSON)</a>
+              <a class="text-link" href="/resize-wasm.json" download>WebAssembly (JSON)</a>
+              <a class="text-link" href="/docs/#compare-viewports">Compare your own layouts</a>
             </div>
           </details>
           <details class="help">

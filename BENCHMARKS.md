@@ -2,6 +2,56 @@
 
 Run `npm run bench` in a checkout with production dependencies. It prints trial tables and writes `build/bench.json`. The default runs three independent Vein processes. Use `VEIN_BACKEND=wasm` for the bundled module or `VEIN_BACKEND=native` after `npm run build:core`. An unavailable explicit choice fails.
 
+## Responsive sessions at `011b3b6`
+
+The [catalog fixture](tests/bench-catalog.mjs) has 120 cards, three responsive column counts and a link per card. The check measures the time a caller waits for geometry and observation, without encoding a PNG. Each control rectangle must match a fresh session at the same width. Separate [regression tests](tests/resize.test.mjs) compare pixels, change text and fonts, check open popovers, and verify that invalid resizes leave the last frame and references usable.
+
+Across four pairs per backend, inspecting three widths improved in every pair. The median time fell **54% on native** and **41% on WASM**. The standalone first resize took longer on both backends. It was slower in six of the eight pairs.
+
+| Build | Three widths | First resize | Warm p50 | Warm p95 |
+|---|---:|---:|---:|---:|
+| Native e6c0458 | 59.13 | 19.85 | 17.74 | 35.10 |
+| Native 011b3b6 | 26.99 | 25.99 | 4.50 | 13.08 |
+| WASM e6c0458 | 60.25 | 20.01 | 17.75 | 34.27 |
+| WASM 011b3b6 | 35.83 | 24.26 | 6.18 | 23.19 |
+
+[Native raw results](evidence/resize-native.json) · [WASM raw results](evidence/resize-wasm.json)
+
+Each cell reports a median across four worker processes. Times are in milliseconds. **Three widths** is the median p50 across 12 complete inspections per worker. Each inspection parses a fresh document at 390 px, observes it, then resizes and observes at 800 and 1280 px. The standalone **first resize** samples a different operation once per worker, from 1280 to 390 px after the initial document and reference boxes exist. The next two changes complete a warm-up cycle. **Warm p50 and p95** cover 24 more width changes in that session. Height stays at 800 px. Baseline code sets `W` and calls `refresh()` and `observe()`. The updated code calls `resize()`. Both paths include assertions.
+
+The new renderer keeps one generation of measured text keyed by live DOM nodes. Only unchanged labels with matching typography can reuse advances. The cache admits at most 65,536 UTF-16 code units total, with at most 512 per leaf. Blood recomputes line wrapping and placement on each pass. Computed styles may be shared within a render under the same inherited style and matching rules. Cache hits still count toward CSS application and variable expansion limits.
+
+### Startup, navigation and memory
+
+| Build | Cold ms | Pages/s | Crawl RSS | Worker RSS | CLI ms | PNG p50 ms |
+|---|---:|---:|---:|---:|---:|---:|
+| Native e6c0458 | 451.70 | 991.95 | 116.24 | 263.08 | 322.96 | 15.04 |
+| Native 011b3b6 | 397.15 | 938.52 | 109.24 | 251.13 | 347.54 | 12.91 |
+| WASM e6c0458 | 861.59 | 787.27 | 147.50 | 262.25 | 294.81 | 11.50 |
+| WASM 011b3b6 | 848.25 | 676.05 | 139.12 | 248.49 | 268.07 | 15.32 |
+
+Median peak worker memory fell by 12 MiB on native and 14 MiB on WASM. Cold time improved, but warm navigation throughput was down 5% and 14% respectively. Native CLI extraction and WASM capture also took longer. The range of individual runs was wide. For example, native navigation spanned 840–1,342 pages/s on the updated build. This test does not establish a general navigation speedup.
+
+The native pair used fixed-height links and the WASM pair used automatic height. Compare each pair independently. Each worker ran the usual 997-page checks and directory operations before the catalog. Cold includes process launch through the first successful check. Crawl RSS ends at navigation. Worker RSS covers the complete process tree including raster, encoding and the catalog. Both are sampled peaks in MiB. These measurements include the host runtime and allocator. They cannot isolate the cache's footprint. The CLI extraction runs in its own process. The machine and sampling method match the [previous protocol](#checked-loopback-navigation).
+
+### Reproduce the responsive comparison
+
+Use the [Linux build environment](docs/guide.md#build-and-test) at `011b3b6` and a separate baseline worktree. The recorded trials reused the same dependency install and native library because the lockfile and Blood sources were unchanged. Trials ran sequentially, reversing order every round. The two backend groups ran separately.
+
+~~~sh
+export BLOOD_CPU=generic
+npm ci --ignore-scripts
+npm run build:core
+git worktree add --detach ../vein-e6c0458 e6c0458
+(cd ../vein-e6c0458 && npm ci --ignore-scripts && npm run build:core)
+export BENCH_BASE=../vein-e6c0458 BENCH_REV=e6c0458 BENCH_RUNS=4
+BENCH_ENGINES=base,vein VEIN_BACKEND=native BENCH_OUT=build/resize-native.json npm run bench
+BENCH_ENGINES=base,wasm BENCH_FIXTURE=flow BENCH_BASE_BACKEND=wasm \
+  BENCH_OUT=build/resize-wasm.json npm run bench
+~~~
+
+Earlier iterations measured first and warm resizes before the complete three-width operation was added. At `c1744ac`, warm crawl throughput declined in both comparisons ([native](evidence/resize-initial-native.json), [WASM](evidence/resize-initial-wasm.json)). At `3295104`, fewer temporary allocations and a fast path for canonical ASCII text improved some measures, but the first resize was still slower ([native](evidence/resize-second-native.json), [WASM](evidence/resize-second-wasm.json)). The final implementation retains measurements from initial layout too. These small runs have substantial scheduling variance. No results from different rounds or revisions are pooled.
+
 ## Navigation and capture at `23e64b1`
 
 The [engine change](https://github.com/cosmospan/vein/compare/21ded4e...23e64b1) loads a smaller DOM and CSS module set, uses Node's HTTP clients with bounded decoding and delays font loading for short labels with fixed dimensions. PNG exports can reuse one private surface per worker. Reading a frame's canvas gives it exclusive ownership. The changes leave the Blood ABI and bundled binary intact.

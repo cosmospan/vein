@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { chromium, firefox } from 'playwright'
 import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
+import { execFileSync } from 'node:child_process'
 import { extname, resolve } from 'node:path'
 async function checkGuide(p) {
   await p.click('#nav a[href="/docs/"]')
@@ -280,6 +281,17 @@ try {
       assert.equal(await p.textContent('#position'), '896, 224')
       await p.click('[data-jump="extract"]')
       assert.match(await p.textContent('#output'), /Viewport/)
+      await p.click('[data-example="viewports"]')
+      const args = ['cli.mjs', 'viewports', 'examples/directory.html', '--width', '900,1280']
+      assert.equal(await p.textContent('#example .command'), 'node ' + args.join(' '))
+      const resultViews = JSON.parse(execFileSync(process.execPath, args, { encoding: 'utf8' })).views
+      assert.deepEqual(
+        JSON.parse(await p.textContent('#output')).views,
+        resultViews.map(({ viewport, controls }) => {
+          const { name, box } = controls[0]
+          return { viewport, controls: [{ name, box }] }
+        }),
+      )
       for (const [mode, key] of [
         ['crawl', 'duplicate'],
         ['extract', 'Viewport'],
@@ -363,6 +375,23 @@ try {
       }
       await p.click('[data-fixture="fixed"]')
       assert.ok(await p.isVisible('#fixed-results'))
+      await p.click('#resize-results summary')
+      for (const [i, backend] of ['native', 'wasm'].entries()) {
+        const data = await p
+          .locator('#resize-results a[download]')
+          .nth(i)
+          .evaluate((a) => fetch(a.href).then((r) => r.json()))
+        assert.equal(data.runs, 4)
+        const output = await p.innerText('#resize-results [data-backend="' + backend + '"]')
+        assert.match(output, /Three widths/)
+        assert.match(output, /First resize/)
+        assert.match(output, /Warm p95/)
+        for (const row of data.summary) assert.ok(output.includes(row.reflowMs.toFixed(2)))
+        for (const trial of data.trials) {
+          assert.equal(trial.backend, backend)
+          assert.equal(trial.rows.find((r) => r.name === 'reflow').n, 24)
+        }
+      }
       await checkGuide(p)
       await p.click('#playground')
       await p.waitForURL('**/playground/')

@@ -66,6 +66,45 @@ for (const [fixture, file] of [
   home = home.replace('<!-- chart ' + fixture + ' -->', chart)
   cpSync(path, output + '/' + file + '.json')
 }
+for (const backend of ['native', 'wasm']) {
+  const file = 'resize-' + backend + '.json'
+  const data = JSON.parse(read('evidence/' + file))
+  if (!data.revision.startsWith('011b3b6') || data.runs !== 4) throw Error('Unexpected resize report')
+  const pair = ['base', backend === 'native' ? 'vein' : 'wasm'].map((engine) => {
+    const trials = data.trials.filter((t) => t.engine === engine)
+    if (
+      trials.length !== 4 ||
+      trials.some((t) => t.backend !== backend || (engine === 'base' && t.version !== 'e6c0458'))
+    )
+      throw Error('Unexpected resize baseline')
+    return trials
+  })
+  function times(name, metric) {
+    return (
+      pair
+        .map((trials) => {
+          const values = trials
+            .map((t) => t.rows.find((r) => r.name === name)[metric])
+            .sort((a, b) => a - b)
+          if (!values.every(Number.isFinite)) throw Error('Incomplete resize report')
+          return ((values[1] + values[2]) / 2).toFixed(2)
+        })
+        .join(' → ') + ' ms'
+    )
+  }
+  home = home.replace(
+    '<!-- resize ' + backend + ' -->',
+    'Three widths · p50 ' +
+      times('threeWidths', 'p50') +
+      '<br>First resize ' +
+      times('firstResize', 'p50') +
+      '<br>Warm p50 ' +
+      times('reflow', 'p50') +
+      '<br>Warm p95 ' +
+      times('reflow', 'p95'),
+  )
+  cpSync('evidence/' + file, output + '/' + file)
+}
 writeFileSync(output + '/index.html', home)
 cpSync('build/inspect.js', output + '/inspect.js')
 cpSync('evidence/followup.json', output + '/measurements.json')

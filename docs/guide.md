@@ -34,6 +34,7 @@ node cli.mjs --help
 
 | Command | Result |
 | --- | --- |
+| `viewports` | One source read and an ordered `views` array of observations at each requested width |
 | `observe` | Visible controls, bounding boxes, references, warnings and snapshot ID |
 | `extract` | Selected fields, per-field errors and evidence |
 | `render` | PNG capture at the requested viewport |
@@ -55,6 +56,16 @@ The CLI writes JSON to stdout and errors to stderr. Existing files are protected
 | `0` | Command succeeded. A deliberately paused crawl also returns 0 with `finished: false`. |
 | `1` | The command failed. Check stderr for the cause. |
 | `2` | Extraction was incomplete or the action failed verification. Check `errors`, `warnings` and `action.status`. |
+
+## Compare viewports
+
+Run a responsive check with one file read or HTTP request. Supply 1 to 16 comma-separated widths. Width and height must be integers from 1 to 4096 CSS pixels. The default height is 800 px.
+
+~~~sh
+node cli.mjs viewports examples/directory.html --width 900,1280
+~~~
+
+In `views[0].controls[0].box`, the Categories button starts at x = 744. In the second view it starts at x = 1004. Each view has its own viewport, snapshot, controls and warnings. This command only observes the page. Use a session to keep a menu open across widths.
 
 ## Node API
 
@@ -81,8 +92,11 @@ JS
 
 At 900 px the menu starts at `[636, 224]`. Coordinates are integer CSS pixels in `[x, y, width, height]` order. Reading `frame.png()` paints that frame on demand, even if a later action has already refreshed the session.
 
-| Export from [index.mjs](../index.mjs) | Use |
+To check an open popover at another width, call `const view = page.resize(1280, 800)` after the action. Use the new references from `view.controls`. A failed layout preserves the previous frame and references. Saved frames remain available for capture. Resize reuses text measurements within this session. If you change installed fonts, start a new process.
+
+| [Node API](../index.mjs) | Use |
 | --- | --- |
+| `session.resize(width, height)` | Recompute the current page and return a new observation. Call on a Session instance. |
 | `new Session(html, source, width, height)` | Supply an HTML string directly. |
 | `openSession(source, viewport)` | Open a path or URL. Call `observe()` again after an action refreshes the scene. |
 | `run(source, job)` | Run one job. Set `capture: true` for a PNG buffer in `png`. See [job.json](../examples/job.json). |
@@ -172,6 +186,7 @@ The server waits for an MCP client on stdio. It opens one page selected by the o
 | Tool | Arguments | What to check |
 | --- | --- | --- |
 | `observe` | `{}` | Find the actionable Categories button and copy its `ref`. |
+| `resize` | `{"width":900,"height":600}` | The returned observation replaces earlier references. Capture uses the new dimensions. |
 | `act` | `ref` and the `expect` object from [job.json](../examples/job.json) | Look for `status: "verified"` and a new snapshot ID. |
 | `extract` | `fields` from the same job | Match the snapshot ID against the action result and check `complete`. |
 | `capture` | `{}` | Read the PNG from the current frame. |
@@ -265,6 +280,8 @@ Use trusted fixtures for browser comparisons. Run `npm run gate` before an engin
 ### Measure navigation and memory
 
 Run `npm run bench` for three fresh processes and a JSON report in `build/bench.json`. The fixed-height fixture checks link text, destination and geometry over 997 sequential loopback requests. Use `BENCH_FIXTURE=flow BENCH_OUT=build/flow.json npm run bench` to measure text-dependent height separately. Both commands exercise rendered sessions. The CLI crawl command uses source extraction and retains its normal pacing.
+
+The `firstResize` row times the first viewport change on a 120-card catalog. The `reflow` row measures 24 further changes after one pass through all three widths. Each change checks every link box against a fresh session. The summary lists the median warm p50 as `reflowMs`. The `threeWidths` row times a fresh session at 390 px and changes to 800 and 1280 px, with full observation and rectangle checks at every size.
 
 Compare `crawlPeakMiB` for navigation and `peakTreeMiB` for the full worker, including PNG capture. Process-tree memory sampling requires Linux. The [benchmark report](../BENCHMARKS.md) covers cold starts, operation timings and optional headless comparisons.
 
