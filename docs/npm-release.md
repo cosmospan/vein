@@ -1,5 +1,7 @@
 # Vein npm releases
 
+**[Release hold active](../RELEASE_HOLD.md).** Only local preparation and verification are permitted while the hold exists. Publication instructions below apply after the hold has been lifted.
+
 The source checkout stays private to npm. The public package uses the `vein` CLI and the `vein-engine` import. The release script stages a separate manifest with only runtime dependencies. Until distribution terms are approved, the archive is marked private and the publish workflow refuses to start.
 
 ## Prepare a beta

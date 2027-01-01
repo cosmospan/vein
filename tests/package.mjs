@@ -26,6 +26,8 @@ try {
   const installed = path('node_modules/' + name)
   const meta = JSON.parse(readFileSync(join(installed, 'package.json')))
   assert.equal(meta.version, version)
+  if (existsSync('RELEASE_HOLD.md'))
+    assert.equal(meta.private, true, 'release hold requires a private package')
   assert.equal(meta.scripts, undefined)
   assert.equal(meta.publishConfig.tag, 'beta')
   assert.equal(meta.dependencies.koffi, undefined)

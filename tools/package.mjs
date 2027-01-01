@@ -57,6 +57,10 @@ try {
     pkg.license = 'UNLICENSED'
     console.warn('Private rehearsal only. Distribution requires approved license metadata and LICENSE.')
   }
+  if (existsSync('RELEASE_HOLD.md')) {
+    pkg.private = true
+    console.warn('Release hold active. See RELEASE_HOLD.md. Local testing only.')
+  }
   // Consumers do not inherit npm overrides. Ship LinkeDOM's own code with
   // its notice, keeping patched parser dependencies external and auditable.
   // The shim matches its worker target. Vein handles drawing independently.

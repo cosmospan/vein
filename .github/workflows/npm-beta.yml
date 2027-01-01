@@ -19,6 +19,12 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+      - name: Check the performance release hold
+        run: |
+          if test -e RELEASE_HOLD.md; then
+            echo '::error::Release blocked pending Blood Browser benchmark evidence. See RELEASE_HOLD.md.'
+            exit 1
+          fi
       - name: Require a licensed beta and an exact version
         env:
           VERSION_INPUT: ${{ inputs.version }}

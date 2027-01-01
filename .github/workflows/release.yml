@@ -20,6 +20,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '26'
+      - name: Check the performance release hold
+        run: |
+          if test -e RELEASE_HOLD.md; then
+            echo '::error::Release blocked pending Blood Browser benchmark evidence. See RELEASE_HOLD.md.'
+            exit 1
+          fi
       - name: Confirm published version
         env:
           GH_TOKEN: ${{ github.token }}
