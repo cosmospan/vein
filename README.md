@@ -14,6 +14,8 @@ The [Blood](https://blood-lang.org/) core runs natively or through bundled WebAs
 
 > **0.2.0-beta.1** · Registry publication is pending. The [GitHub alpha](https://github.com/cosmospan/vein/releases/tag/v0.1.0-alpha.2) is an earlier build.
 
+**All rights reserved.** Public access does not grant permission to redistribute Vein or sell a rebranded version. See the [copyright notice](LICENSE) for scope and exceptions.
+
 ## Try the npm package
 
 Run the following from a fresh terminal with Git and Node.js 26. It creates separate source and consumer directories.

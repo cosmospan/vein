@@ -2,7 +2,7 @@
 
 **[Release hold active](../RELEASE_HOLD.md).** Only local preparation and verification are permitted while the hold exists. Publication instructions below apply after the hold has been lifted.
 
-The source checkout stays private to npm. The public package uses the `vein` CLI and the `vein-engine` import. The release script stages a separate manifest with only runtime dependencies. Until distribution terms are approved, the archive is marked private and the publish workflow refuses to start.
+The source checkout stays private to npm. The public package uses the `vein` CLI and the `vein-engine` import. The release script stages a separate manifest with only runtime dependencies. The [copyright notice](../LICENSE) reserves all rights. The package is marked `UNLICENSED` and private. Adding a notice does not authorize distribution or lift the release hold.
 
 ## Prepare a beta
 
@@ -23,7 +23,7 @@ Review the complete list of files and SHA-512 integrity in `build/npm/manifest.j
 
 ## First publication
 
-The project owner must confirm distribution rights and supply a matching SPDX identifier and root `LICENSE`. Rebuild after changing metadata. Run `VEIN_REQUIRE_PUBLIC=1 VEIN_AUDIT=1 npm run test:package` and check the dry run. Only proceed with the intended npm account and the exact reviewed archive.
+Before any publication, the project owner must approve distribution terms and update the root `LICENSE` and npm license metadata together. Rebuild after changing metadata. Run `VEIN_REQUIRE_PUBLIC=1 VEIN_AUDIT=1 npm run test:package` and check the dry run. Only proceed with the intended npm account and the exact reviewed archive.
 
 ~~~sh
 archive="build/npm/vein-engine-$(cat VERSION).tgz"

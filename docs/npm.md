@@ -4,6 +4,8 @@ Inspect static HTML, extract structured data and verify layout from Node.js, the
 
 [Developer guide](https://vein.cosmospan.com/docs/) · [Playground](https://vein.cosmospan.com/playground/) · [Source](https://github.com/cosmospan/vein) · [Benchmarks](https://github.com/cosmospan/vein/blob/main/BENCHMARKS.md)
 
+**All rights reserved.** See the included `LICENSE` for Vein's copyright notice and `THIRD_PARTY_NOTICES.txt` for the bundled dependency notice.
+
 ## Install the beta
 
 Use Node.js 26 or newer. The package includes the Blood WebAssembly runtime and TypeScript declarations. Keep platform-specific optional dependencies enabled for font measurement and image export.

@@ -48,14 +48,13 @@ try {
   cpSync('docs/npm.md', file('README.md'))
   const { scripts, devDependencies, overrides, private: privateRoot, ...pkg } = manifest
   pkg.publishConfig = { access: 'public', tag: 'beta', registry: 'https://registry.npmjs.org/' }
-  if (pkg.license && pkg.license !== 'UNLICENSED') {
-    assert(existsSync('LICENSE'), 'Missing LICENSE for ' + pkg.license)
-    cpSync('LICENSE', file('LICENSE'))
-    expected.push('LICENSE')
-  } else {
+  assert(read('LICENSE').trim(), 'The archive requires a nonempty rights notice')
+  cpSync('LICENSE', file('LICENSE'))
+  expected.push('LICENSE')
+  if (!pkg.license || pkg.license === 'UNLICENSED') {
     pkg.private = true
     pkg.license = 'UNLICENSED'
-    console.warn('Private rehearsal only. Distribution requires approved license metadata and LICENSE.')
+    console.warn('All rights reserved. Private package for local testing only.')
   }
   if (existsSync('RELEASE_HOLD.md')) {
     pkg.private = true

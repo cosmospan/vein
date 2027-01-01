@@ -26,6 +26,14 @@ try {
   const installed = path('node_modules/' + name)
   const meta = JSON.parse(readFileSync(join(installed, 'package.json')))
   assert.equal(meta.version, version)
+  assert.equal(meta.license, JSON.parse(readFileSync('package.json')).license)
+  if (meta.license === 'UNLICENSED') assert.equal(meta.private, true)
+  const notice = readFileSync(join(installed, 'LICENSE'), 'utf8')
+  assert.equal(notice.replaceAll('\r\n', '\n'), readFileSync('LICENSE', 'utf8').replaceAll('\r\n', '\n'))
+  assert.match(
+    readFileSync(join(installed, 'THIRD_PARTY_NOTICES.txt'), 'utf8'),
+    /LinkeDOM.*\n[\s\S]*ISC License/,
+  )
   if (existsSync('RELEASE_HOLD.md'))
     assert.equal(meta.private, true, 'release hold requires a private package')
   assert.equal(meta.scripts, undefined)
