@@ -18,14 +18,20 @@ try {
     'VERSION',
   ])
     cpSync(name, join(cwd, name), { recursive: true })
-  execFileSync('npm', ['ci', '--omit=dev', '--ignore-scripts', '--no-audit', '--no-fund'], {
+  // npm.cmd is a batch file on Windows. Use npm's own JS entry point
+  // when invoked via npm run, with the same Node executable as the tests.
+  const npm = process.env.npm_execpath
+  const install = ['ci', '--omit=dev', '--ignore-scripts', '--no-audit', '--no-fund']
+  execFileSync(npm ? process.execPath : 'npm', npm ? [npm, ...install] : install, {
     cwd,
     env,
     stdio: 'inherit',
   })
   const node = (...args) => execFileSync(process.execPath, args, { cwd, env, encoding: 'utf8' })
   const cmd = (...args) => JSON.parse(node('cli.mjs', ...args))
-  assert.equal(cmd('doctor').backend, 'wasm')
+  const health = cmd('doctor')
+  assert.equal(health.backend, 'wasm')
+  assert.ok(health.hitTest && health.resize && health.png)
   const sweep = cmd('viewports', 'examples/directory.html', '--width', '390,900,1280')
   assert.equal(sweep.backend, 'wasm')
   assert.deepEqual(

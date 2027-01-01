@@ -13,6 +13,8 @@
     "bench": "node tests/bench.mjs",
     "doctor": "node cli.mjs doctor",
     "test:wasm": "VEIN_BACKEND=wasm npm test",
+    "test:repro": "node tests/repro.mjs",
+    "test:stress": "node --expose-gc tests/stress.mjs",
     "test:production": "node tests/production.mjs",
     "playground": "node demo/build.mjs --bundled"
   },

@@ -157,6 +157,7 @@ test('stdio MCP client connects, clicks once, inspects evidence and captures the
     assert.deepEqual((await c.listTools()).tools.map((x) => x.name).sort(), [
       'act',
       'capture',
+      'doctor',
       'extract',
       'observe',
       'resize',
@@ -168,6 +169,11 @@ test('stdio MCP client connects, clicks once, inspects evidence and captures the
     }
     const view = await call('observe')
     assert.match(view.backend, /^(wasm|native)$/)
+    const diagnostic = await call('doctor')
+    assert.equal(diagnostic.backend, view.backend)
+    assert.equal(diagnostic.hitTest, true)
+    assert.equal(diagnostic.resize, true)
+    assert.deepEqual(await call('observe'), view)
     const ref = view.controls[0].ref
     const invalid = await c.callTool({
       name: 'act',
@@ -320,6 +326,12 @@ test(
 test('doctor and Node entry point select Blood backends and honor scene dimensions', async () => {
   const { backend, run } = await import('../index.mjs')
   const info = await cmd('doctor')
+  const { doctor } = await import('../index.mjs')
+  assert.deepEqual(doctor(), info)
+  assert.equal(info.resize, true)
+  assert.equal(info.hitTest, true)
+  assert.equal(info.scripts, false)
+  assert.equal(info.png, true)
   assert.equal(info.ok, true)
   assert.equal(info.backend, backend)
   const view = await cmd('observe', page, '--width', '900', '--height', '600')

@@ -7,7 +7,7 @@ const help = `Vein v${version} · Blood layout and static HTML tools
 Usage   node cli.mjs COMMAND [SOURCE] [options]
 SOURCE  Local HTML path or HTTP(S) URL. Page scripts stay inert.
 
-  doctor                         Check the runtime and render a tiny PNG
+  doctor                         Check layout, resizing, hit testing and PNG output
   observe SOURCE                 Inspect controls, geometry and warnings
   viewports SOURCE --width LIST  Inspect one page at up to 16 comma-separated widths
   render SOURCE --out FILE       Write a PNG to a new path
@@ -29,31 +29,8 @@ node cli.mjs run examples/directory.html --job examples/job.json
 node cli.mjs render examples/directory.html --width 390 --out mobile.png`
 
 async function doctor() {
-  const { backend, Session } = await import('./index.mjs')
-  const s = new Session(
-    '<style>body{margin:0}</style><div style="width:50%;height:8px;background:red"></div>',
-    'doctor',
-    32,
-    16,
-  )
-  if (
-    s.frame.elements.get(s.doc.querySelector('div')).box[2] !== 16 ||
-    s.frame.png().toString('ascii', 1, 4) !== 'PNG'
-  )
-    throw Error('Layout or PNG check failed')
-  console.log(
-    JSON.stringify({
-      ok: true,
-      version,
-      node: process.version,
-      platform: process.platform,
-      arch: process.arch,
-      backend,
-      layout: true,
-      png: true,
-      scripts: false,
-    }),
-  )
+  const { doctor } = await import('./lib/doctor.mjs')
+  console.log(JSON.stringify(doctor()))
 }
 async function main() {
   const {

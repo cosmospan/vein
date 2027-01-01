@@ -9,6 +9,25 @@ concurrency:
   group: vein-development-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  portable:
+    if: github.event.repository.private == false && github.repository == 'cosmospan/vein'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - name: Verify a compiler-free checkout with bundled WASM
+        run: npm run test:production
+
   linux:
     if: github.event.repository.private == false && github.repository == 'cosmospan/vein'
     runs-on: ubuntu-24.04
