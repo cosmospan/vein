@@ -28,7 +28,12 @@ if (process.env.BENCH_BASE) {
   assert(process.env.BENCH_REV && clients.full, 'Set BENCH_FULL=1 and BENCH_REV for the baseline')
   clients.base = process.execPath
 }
-if (process.env.BENCH_FONTS === '1') clients.fonts = process.execPath
+if (process.env.BENCH_FONTS === '1') {
+  // Compare two explicitly preloaded font catalogs on the same renderer.
+  // The ordinary CLI uses on-demand font discovery instead.
+  process.env.DISABLE_SYSTEM_FONTS_LOAD = ''
+  clients.fonts = process.execPath
+}
 if (process.env.BENCH_BLOOD === '1') clients['blood-browser'] = 'blood-browser'
 const engines = Object.keys(clients)
 const stats = {
@@ -168,7 +173,7 @@ try {
   }
   if (clients.fonts) {
     stats.fontDigestMatch = stats.check.full.digest === stats.check.fonts.digest
-    console.log('Font directory produced identical PNG bytes:', stats.fontDigestMatch)
+    assert(stats.fontDigestMatch, 'font subset changed pixels')
   }
   stats.summary = engines.map((engine) => {
     const rows = stats.trials.filter((t) => t.engine === engine)

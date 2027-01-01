@@ -13,6 +13,8 @@ import { tree, read } from './bench-memory.mjs'
 const rounds = Number(process.env.BENCH_RUNS || 20)
 assert(Number.isInteger(rounds) && rounds >= 1 && rounds <= 20)
 const blood = process.env.BENCH_BLOOD === '1'
+const nodeFlags =
+  process.env.BENCH_COMPACT === '1' ? ['--optimize-for-size', '--max-semi-space-size=1'] : []
 const width = 800,
   height = 600
 const ids = Array.from({ length: 32 }, (_, i) => String(i).padStart(2, '0'))
@@ -39,6 +41,7 @@ const command = (bin, ...args) => execFileSync(bin, args, { encoding: 'utf8' }).
 const report = {
   revision: command('git', 'rev-parse', 'HEAD'),
   node: process.version,
+  nodeFlags,
   platform: process.platform,
   arch: process.arch,
   kernel: release(),
@@ -95,7 +98,7 @@ async function start() {
     ids.map((id) => [id, 'http://127.0.0.1:' + origin.address().port + '/' + id]),
   )
   writeFileSync(dir + '/pages.json', JSON.stringify(urls))
-  const vein = await launch(process.execPath, ['cli.mjs', 'batch', dir + '/pages.json'])
+  const vein = await launch(process.execPath, [...nodeFlags, 'cli.mjs', 'batch', dir + '/pages.json'])
   vein.name = 'vein'
   if (blood) {
     const probe = createServer()

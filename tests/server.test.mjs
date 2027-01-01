@@ -155,3 +155,40 @@ test('batch only accepts fixed IDs, re-reads each source and isolates concurrent
     assert.deepEqual(buffers[i], page.capture())
   }
 })
+
+test(
+  'batch limits active source reads, rejects overload and recovers',
+  { timeout: 20000 },
+  async (t) => {
+    const gate = Promise.withResolvers()
+    let reads = 0,
+      peak = 0
+    const origin = createServer(async (req, res) => {
+      peak = Math.max(peak, ++reads)
+      await gate.promise
+      reads--
+      res.writeHead(200, { 'content-type': 'text/html' }).end('<h1>Available</h1>')
+    })
+    origin.listen(0, '127.0.0.1')
+    await once(origin, 'listening')
+    t.after(() => origin.close())
+    const { url, token, close } = await serveBatch({ test: 'http://127.0.0.1:' + origin.address().port })
+    t.after(close)
+    const send = () =>
+      fetch(url + '/v1/markdown', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token },
+        body: '{"id":"test"}',
+      }).then(async (res) => [res.status, await res.text()])
+    const requests = Array.from({ length: 17 }, send)
+    try {
+      assert.equal((await Promise.race(requests))[0], 503)
+    } finally {
+      gate.resolve()
+    }
+    const results = await Promise.all(requests)
+    assert.equal(results.filter(([status]) => status === 200).length, 16)
+    assert(peak <= 4)
+    assert.deepEqual(await send(), [200, '# Available'])
+  },
+)
