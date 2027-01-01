@@ -27,9 +27,11 @@ try {
   const meta = JSON.parse(readFileSync(join(installed, 'package.json')))
   assert.equal(meta.version, version)
   assert.equal(meta.license, JSON.parse(readFileSync('package.json')).license)
-  if (meta.license === 'UNLICENSED') assert.equal(meta.private, true)
-  const notice = readFileSync(join(installed, 'LICENSE'), 'utf8')
-  assert.equal(notice.replaceAll('\r\n', '\n'), readFileSync('LICENSE', 'utf8').replaceAll('\r\n', '\n'))
+  assert.equal(meta.license, 'Apache-2.0')
+  const normalized = (file) => readFileSync(file, 'utf8').replaceAll('\r\n', '\n')
+  for (const file of ['LICENSE', 'NOTICE']) {
+    assert.equal(normalized(join(installed, file)), normalized(file))
+  }
   assert.match(
     readFileSync(join(installed, 'THIRD_PARTY_NOTICES.txt'), 'utf8'),
     /LinkeDOM.*\n[\s\S]*ISC License/,
@@ -44,8 +46,7 @@ try {
   assert.equal(meta.publishConfig.tag, 'beta')
   assert.equal(meta.dependencies.koffi, undefined)
   if (process.env.VEIN_REQUIRE_PUBLIC === '1') {
-    assert(!meta.private && meta.license && meta.license !== 'UNLICENSED')
-    assert(existsSync(join(installed, 'LICENSE')))
+    assert(!meta.private)
   }
   assert.deepEqual(readFileSync(join(installed, 'runtime/vein.wasm')), readFileSync('runtime/vein.wasm'))
   const bin = path('node_modules/.bin/vein' + (process.platform === 'win32' ? '.cmd' : ''))

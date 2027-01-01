@@ -32,8 +32,13 @@ const out = await bundle('demo/app.mjs')
 const thirdParty = ['css-tree', 'mdn-data', 'source-map-js']
   .map((n) => n + '\n' + read('node_modules/' + n + '/LICENSE'))
   .join('\n\n')
-const notices =
-  read('LICENSE') + '\nThird-party notices\n\n' + read('runtime/BLOOD-LICENSE.txt') + '\n' + thirdParty
+const notices = [
+  read('NOTICE'),
+  read('LICENSE'),
+  'Third-party notices',
+  read('runtime/BLOOD-LICENSE.txt'),
+  thirdParty,
+].join('\n\n')
 fs.writeFileSync(
   'build/demo.html',
   read('demo/page.html')
@@ -41,7 +46,7 @@ fs.writeFileSync(
     .replace(
       '</main>',
       () =>
-        '<details><summary>Copyright and third-party notices</summary><pre>' +
+        '<details><summary>License and attribution</summary><pre>' +
         notices.replaceAll('&', '&amp;').replaceAll('<', '&lt;') +
         '</pre></details></main>',
     )

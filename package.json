@@ -1,7 +1,7 @@
 {
   "name": "vein-engine",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "version": "0.2.0-beta.1",
   "type": "module",
   "scripts": {
@@ -81,6 +81,8 @@
     "cli.mjs",
     "lib/*.mjs",
     "VERSION",
+    "LICENSE",
+    "NOTICE",
     "runtime/vein.wasm"
   ],
   "overrides": {

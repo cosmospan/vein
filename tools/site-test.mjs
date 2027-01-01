@@ -116,6 +116,17 @@ async function checkGuide(p) {
 
 const root = resolve('edge/build')
 const live = process.env.VEIN_LIVE
+if (!live) {
+  const inspector = readFileSync(resolve(root, 'inspect.js'), 'utf8')
+  const playground = readFileSync(resolve(root, 'playground/index.html'), 'utf8')
+  for (const file of ['LICENSE', 'NOTICE']) {
+    const content = readFileSync(file, 'utf8')
+    assert.equal(readFileSync(resolve(root, file + '.txt'), 'utf8'), content)
+    assert.ok(inspector.includes(content), 'Missing ' + file + ' in inspector')
+    const escaped = content.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+    assert.ok(playground.includes(escaped), 'Missing ' + file + ' in playground')
+  }
+}
 const server = createServer((req, res) => {
   let path = new URL(req.url, 'http://localhost').pathname
   if (path.endsWith('/')) path += 'index.html'

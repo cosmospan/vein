@@ -48,13 +48,12 @@ try {
   cpSync('docs/npm.md', file('README.md'))
   const { scripts, devDependencies, overrides, private: privateRoot, ...pkg } = manifest
   pkg.publishConfig = { access: 'public', tag: 'beta', registry: 'https://registry.npmjs.org/' }
-  assert(read('LICENSE').trim(), 'The archive requires a nonempty rights notice')
-  cpSync('LICENSE', file('LICENSE'))
-  expected.push('LICENSE')
-  if (!pkg.license || pkg.license === 'UNLICENSED') {
-    pkg.private = true
-    pkg.license = 'UNLICENSED'
-    console.warn('Project license pending. Private package for local testing only.')
+  assert.equal(pkg.license, 'Apache-2.0')
+  assert.equal(lock.packages[''].license, pkg.license)
+  for (const name of ['LICENSE', 'NOTICE']) {
+    assert(read(name).trim(), 'Missing text in ' + name)
+    cpSync(name, file(name))
+    expected.push(name)
   }
   if (existsSync('RELEASE_HOLD.md')) {
     pkg.private = true

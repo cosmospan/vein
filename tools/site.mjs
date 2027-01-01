@@ -182,6 +182,7 @@ for (const backend of ['native', 'wasm']) {
   cpSync('evidence/' + retainedFile, output + '/' + retainedFile)
 }
 writeFileSync(output + '/index.html', home)
+for (const name of ['LICENSE', 'NOTICE']) cpSync(name, output + '/' + name + '.txt')
 cpSync('build/inspect.js', output + '/inspect.js')
 cpSync('evidence/followup.json', output + '/measurements.json')
 const player = read('build/demo.html')

@@ -4,6 +4,7 @@ cd "$(dirname "$0")"
 if [ -x /opt/homebrew/opt/llvm@22/bin/clang ]; then export PATH="/opt/homebrew/opt/llvm@22/bin:/opt/homebrew/opt/lld@22/bin:$PATH";fi
 export BLOOD_JOBS=2
 mkdir -p build
+cp LICENSE NOTICE runtime/BLOOD-LICENSE.txt build/
 ext=so
 if [ "$(uname -s)" = Darwin ]; then ext=dylib; fi
 (cd src && blood check && blood lint && blood test &&

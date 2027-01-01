@@ -30,8 +30,9 @@ jobs:
           VERSION_INPUT: ${{ inputs.version }}
         run: |
           test -s LICENSE
+          test -s NOTICE
           test "$VERSION_INPUT" = "$(cat VERSION)"
-          node -e "const p=require('./package.json');if(!p.license || p.license==='UNLICENSED' || p.version!==process.env.VERSION_INPUT || !/^\d+\.\d+\.\d+-beta\.\d+$/.test(p.version)) process.exit(1)"
+          node -e "const p=require('./package.json');if(p.license!=='Apache-2.0' || p.version!==process.env.VERSION_INPUT || !/^\d+\.\d+\.\d+-beta\.\d+$/.test(p.version)) process.exit(1)"
   verify:
     needs: check
     uses: ./.github/workflows/development.yml
@@ -59,7 +60,10 @@ jobs:
           tarball="vein-engine-$VERSION_INPUT.tgz"
           expected=$(node -p "require('./manifest.json').integrity")
           test "sha512-$(openssl dgst -sha512 -binary "$tarball" | openssl base64 -A)" = "$expected"
-          tar -xOf "$tarball" package/package.json | node -e "const p=JSON.parse(require('fs').readFileSync(0));if(p.private || !p.license || p.license==='UNLICENSED' || p.name!=='vein-engine' || p.version!==process.env.VERSION_INPUT) process.exit(1)"
+          for file in LICENSE NOTICE THIRD_PARTY_NOTICES.txt; do
+            test -n "$(tar -xOf "$tarball" "package/$file")"
+          done
+          tar -xOf "$tarball" package/package.json | node -e "const p=JSON.parse(require('fs').readFileSync(0));if(p.private || p.license!=='Apache-2.0' || p.name!=='vein-engine' || p.version!==process.env.VERSION_INPUT) process.exit(1)"
           npm publish "$tarball" --access public --tag beta --provenance --ignore-scripts --registry=https://registry.npmjs.org/
           for attempt in {1..12}; do
             if test "$(npm view "vein-engine@$VERSION_INPUT" dist.integrity --prefer-online)" = "$expected" && test "$(npm view vein-engine@beta version --prefer-online)" = "$VERSION_INPUT"; then exit 0; fi

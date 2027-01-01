@@ -2,7 +2,7 @@
 
 **[Release hold active](../RELEASE_HOLD.md).** Only local preparation and verification are permitted while the hold exists. Publication instructions below apply after the hold has been lifted.
 
-The source checkout stays private to npm. The public package uses the `vein` CLI and the `vein-engine` import. The release script stages a separate manifest with only runtime dependencies. The [project license](../LICENSE) is pending selection. npm metadata stays `UNLICENSED` until terms are approved. The performance release hold keeps the package private independently of its license.
+The source checkout stays private to npm. The public package uses the `vein` CLI and the `vein-engine` import. The release script stages a separate manifest with only runtime dependencies. Vein uses the [Apache License 2.0](../LICENSE). Both the checkout and staged manifest declare `Apache-2.0`. The archive includes the [Vein attribution](../NOTICE) and separate third-party notices. The performance release hold keeps the package private independently of its license.
 
 ## Prepare a beta
 
@@ -23,7 +23,7 @@ Review the complete list of files and SHA-512 integrity in `build/npm/manifest.j
 
 ## First publication
 
-Before any publication, the project owner must approve distribution terms and update the root `LICENSE` and npm license metadata together. Rebuild after changing metadata. Run `VEIN_REQUIRE_PUBLIC=1 VEIN_AUDIT=1 npm run test:package` and check the dry run. Only proceed with the intended npm account and the exact reviewed archive.
+Check that the archive contains the current `LICENSE`, `NOTICE` and `THIRD_PARTY_NOTICES.txt` and declares `Apache-2.0`. Rebuild after changing metadata. Run `VEIN_REQUIRE_PUBLIC=1 VEIN_AUDIT=1 npm run test:package` and check the dry run. Only proceed with the intended npm account and the exact reviewed archive.
 
 ~~~sh
 archive="build/npm/vein-engine-$(cat VERSION).tgz"
