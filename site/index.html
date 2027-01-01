@@ -607,11 +607,15 @@ node cli.mjs run examples/directory.html \
           <details class="help" id="resize-results">
             <summary>Resizing a 120-card directory</summary>
             <p>
-              One session cycles through 390, 800 and 1280 px widths. Each resize checks all 120 link
-              rectangles against a fresh layout. After one pass through the three sizes, Vein repeats the
-              cycle eight times. The full three-width check also includes parsing, initial layout and
-              observation. Each result below is the median of four runs, comparing e6c0458 with 011b3b6
-              on the same backend.
+              Each viewport change checks 120 link rectangles against a fresh layout. The three-width
+              test includes parsing, layout and observation at 390, 800 and 1280 px. We measured the
+              first resize once per worker, then timed 24 warm changes. A separate test timed the first
+              resize of 16 new sessions per worker, excluding setup.
+            </p>
+            <p>
+              Values are medians across four runs per build, from 055266f to 5c96a7a. Warm latency fell
+              on both backends. The first resize took longer on WebAssembly, and the fresh-session median
+              rose on native.
             </p>
             <dl class="method">
               <div>
@@ -627,6 +631,33 @@ node cli.mjs run examples/directory.html \
               <a class="text-link" href="/resize-native.json" download>Native (JSON)</a>
               <a class="text-link" href="/resize-wasm.json" download>WebAssembly (JSON)</a>
               <a class="text-link" href="/docs/#compare-viewports">Compare your own layouts</a>
+            </div>
+          </details>
+          <details class="help" id="retained-results">
+            <summary>Keeping 24 long pages open</summary>
+            <p>
+              Each session holds a 60,002-word paragraph at 640 × 400 px. We measured the added
+              JavaScript heap after garbage collection, then exported every page and compared its PNG
+              with the baseline. Peak RSS covers the entire worker process tree, including the preceding
+              997-page crawl and PNG exports.
+            </p>
+            <p>
+              Values are medians of four paired runs, from 055266f to 55fc70c. All 24 PNGs matched in
+              every run.
+            </p>
+            <dl class="method">
+              <div>
+                <dt>Native</dt>
+                <dd data-backend="native"><!-- retained native --></dd>
+              </div>
+              <div>
+                <dt>WebAssembly</dt>
+                <dd data-backend="wasm"><!-- retained wasm --></dd>
+              </div>
+            </dl>
+            <div class="report-links">
+              <a class="text-link" href="/retained-native.json" download>Native (JSON)</a>
+              <a class="text-link" href="/retained-wasm.json" download>WebAssembly (JSON)</a>
             </div>
           </details>
           <details class="help">

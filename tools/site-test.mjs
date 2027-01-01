@@ -386,10 +386,26 @@ try {
         assert.match(output, /Three widths/)
         assert.match(output, /First resize/)
         assert.match(output, /Warm p95/)
-        for (const row of data.summary) assert.ok(output.includes(row.reflowMs.toFixed(2)))
+        for (const row of data.summary) {
+          assert.ok(output.includes(row.reflowMs.toFixed(2)))
+          assert.ok(output.includes(row.freshResizeMs.toFixed(2)))
+        }
         for (const trial of data.trials) {
           assert.equal(trial.backend, backend)
           assert.equal(trial.rows.find((r) => r.name === 'reflow').n, 24)
+          assert.equal(trial.rows.find((r) => r.name === 'freshResize').n, 16)
+        }
+      }
+      await p.click('#retained-results summary')
+      for (const [i, backend] of ['native', 'wasm'].entries()) {
+        const report = await p
+          .locator('#retained-results a[download]')
+          .nth(i)
+          .evaluate((a) => fetch(a.href).then((r) => r.json()))
+        const output = await p.innerText('#retained-results [data-backend="' + backend + '"]')
+        for (const row of report.summary) {
+          assert.ok(output.includes(row.heapUsedDeltaMiB.toFixed(1)))
+          assert.ok(output.includes(row.peakTreeMiB.toFixed(1)))
         }
       }
       await checkGuide(p)

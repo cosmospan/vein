@@ -1,0 +1,731 @@
+{
+  "machine": {
+    "node": "v26.8.1",
+    "platform": "linux",
+    "arch": "x64",
+    "kernel": "6.18.64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "parallelism": 4,
+    "ramBytes": 18882637824,
+    "quota": "400000 100000",
+    "memoryLimit": "17179869184"
+  },
+  "revision": "55fc70cdeea816d96c910ccbda1a08dc5147101f",
+  "pages": 997,
+  "fixture": "fixed",
+  "runs": 4,
+  "engines": [
+    "base",
+    "vein"
+  ],
+  "unsupported": [
+    "Vein JS + XHR + fetch",
+    "Vein dynamic scripts"
+  ],
+  "trials": [
+    {
+      "engine": "base",
+      "run": 1,
+      "coldMs": 409.18396700000005,
+      "cli": {
+        "ms": 295.63925100000006,
+        "peakTreeMiB": 58.11328125
+      },
+      "coldPeakMiB": 65.9453125,
+      "crawlPeakMiB": 115.23828125,
+      "peakTreeMiB": 238.359375,
+      "version": "055266f",
+      "backend": "native",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 119.41535300000004,
+          "p50": 119.402173,
+          "p95": 119.402173,
+          "perSec": 8.37413259583129,
+          "driverMiB": 64.15234375
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 1010.4554540000001,
+          "p50": 0.6119429999999966,
+          "p95": 2.7963849999999866,
+          "perSec": 986.6837731967944,
+          "driverMiB": 113.77734375
+        },
+        {
+          "name": "retain",
+          "n": 24,
+          "ms": 1265.60186,
+          "p50": 42.73193600000013,
+          "p95": 106.61399600000004,
+          "perSec": 18.963309677816056,
+          "driverMiB": 234.05859375
+        }
+      ],
+      "retained": {
+        "sessions": 24,
+        "wordsPerParagraph": 60002,
+        "before": {
+          "heapUsed": 19126280,
+          "arrayBuffers": 878446,
+          "rss": 164032512
+        },
+        "after": {
+          "heapUsed": 51306936,
+          "arrayBuffers": 11918998,
+          "rss": 244424704
+        },
+        "png": [
+          "d0996e5aea9d5ee2e16f1879571bbf0e1e0f2bbcb7eb9d0ae84a3d9b2e333eee",
+          "1ee183f8669da69404edd41394c99f9197e9f374a19da02905fab5f6af64e7cb",
+          "b9bf9df08a4ac8593d7270aaeb9926f15aae52bc84b1e5f774ea39f0ece3733a",
+          "68829e71f4e2c67f23f5bef6a758b639ca94e09e9d500cc336fab5a26f3d758d",
+          "ddd08bff33cd3fafa412630be23944ee8fea6b83d4e866e26540077b14dd4aee",
+          "0e71cdf7be49a547580ca2ebe8624af357840b058b121bc6b09785e47070055c",
+          "a8d7b22464dcd1f7ca5822487bee9295eafcdf01c3b03d866884048729411a12",
+          "26d50cc92b36a908f771159fdacfcb59d3e8874a3abe4fe45e5850d2b1212cdb",
+          "37315bcac6324428c7d60633e1dc77e9a13a74f7a130d8b41010836bfac514fa",
+          "e4d16204f929f64fcdebbb2f274e0138d186832c636703caed2a7e61abc005d0",
+          "ef278e550302f5ca70e33304a826d29546d8e58bdc60eb2d2dcf88e0d47ed389",
+          "47a989803cea72df5483891e93fc578b0ad765dad8c3d6e55efa0873c61794b8",
+          "01ff1cec5070346c092c290a21cdeb47b7bb0794d7d769f9f4e2573a430c2fc7",
+          "4dcd17b15d48fcecc3eba45547a520cfb619d7dc53ca6e468243089e737e4fff",
+          "e593dbc42fb6289a056f34b27d44bfc5ef0a61634782acbf55a912ec216ce81d",
+          "b19c67dddd9bf936ec5ede8b0587885b61ea4392f60fb2e892d8be4e3f3f7a64",
+          "7f5913ebff070ccbf8c7537cc92c131daa9294e0a155e1af6492c4c232c0f4c7",
+          "116b01a7d5421d7d5fe53f5c437909797d4f6cf9f0d20f5c72cb54239dc6ac57",
+          "ac78d4d7986edc5cb2d6742dff4f3fbc0b0312c9b51ccb86092620b57833a505",
+          "6993974e48ab30856d87db4465f70fee4a12d429094280f24f8883642ff8f427",
+          "96d93d8ee18606ef39f32eab310697958ff5c2b36fb181258a78e729e34237f2",
+          "b9d56347a7d499153a05b12b4244776872cb498dcbf27f497c783400d07d3650",
+          "07664384baf813435bc77a68d2a7f8b55c46d029cbf7db119d995c0cb9eb3037",
+          "25ab2c58a1d5d5766896be388f41992ea65cf243bc981bc1e303e4a3658bb8dd"
+        ]
+      }
+    },
+    {
+      "engine": "vein",
+      "run": 1,
+      "coldMs": 364.2363889999997,
+      "cli": {
+        "ms": 287.4152489999997,
+        "peakTreeMiB": 59.35546875
+      },
+      "coldPeakMiB": 66.4375,
+      "crawlPeakMiB": 105.80859375,
+      "peakTreeMiB": 202.0625,
+      "version": "0.2.0-dev.0",
+      "backend": "native",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 111.03997699999996,
+          "p50": 111.03179399999999,
+          "p95": 111.03179399999999,
+          "perSec": 9.005765554148127,
+          "driverMiB": 65.72265625
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 1166.719235,
+          "p50": 0.6228489999999738,
+          "p95": 3.1577299999999013,
+          "perSec": 854.5329245386101,
+          "driverMiB": 104.8203125
+        },
+        {
+          "name": "retain",
+          "n": 24,
+          "ms": 898.7317150000003,
+          "p50": 29.215900999999576,
+          "p95": 72.65798799999993,
+          "perSec": 26.704298512487668,
+          "driverMiB": 203.47265625
+        }
+      ],
+      "retained": {
+        "sessions": 24,
+        "wordsPerParagraph": 60002,
+        "before": {
+          "heapUsed": 16908944,
+          "arrayBuffers": 401154,
+          "rss": 158961664
+        },
+        "after": {
+          "heapUsed": 25619896,
+          "arrayBuffers": 463898,
+          "rss": 203534336
+        },
+        "png": [
+          "d0996e5aea9d5ee2e16f1879571bbf0e1e0f2bbcb7eb9d0ae84a3d9b2e333eee",
+          "1ee183f8669da69404edd41394c99f9197e9f374a19da02905fab5f6af64e7cb",
+          "b9bf9df08a4ac8593d7270aaeb9926f15aae52bc84b1e5f774ea39f0ece3733a",
+          "68829e71f4e2c67f23f5bef6a758b639ca94e09e9d500cc336fab5a26f3d758d",
+          "ddd08bff33cd3fafa412630be23944ee8fea6b83d4e866e26540077b14dd4aee",
+          "0e71cdf7be49a547580ca2ebe8624af357840b058b121bc6b09785e47070055c",
+          "a8d7b22464dcd1f7ca5822487bee9295eafcdf01c3b03d866884048729411a12",
+          "26d50cc92b36a908f771159fdacfcb59d3e8874a3abe4fe45e5850d2b1212cdb",
+          "37315bcac6324428c7d60633e1dc77e9a13a74f7a130d8b41010836bfac514fa",
+          "e4d16204f929f64fcdebbb2f274e0138d186832c636703caed2a7e61abc005d0",
+          "ef278e550302f5ca70e33304a826d29546d8e58bdc60eb2d2dcf88e0d47ed389",
+          "47a989803cea72df5483891e93fc578b0ad765dad8c3d6e55efa0873c61794b8",
+          "01ff1cec5070346c092c290a21cdeb47b7bb0794d7d769f9f4e2573a430c2fc7",
+          "4dcd17b15d48fcecc3eba45547a520cfb619d7dc53ca6e468243089e737e4fff",
+          "e593dbc42fb6289a056f34b27d44bfc5ef0a61634782acbf55a912ec216ce81d",
+          "b19c67dddd9bf936ec5ede8b0587885b61ea4392f60fb2e892d8be4e3f3f7a64",
+          "7f5913ebff070ccbf8c7537cc92c131daa9294e0a155e1af6492c4c232c0f4c7",
+          "116b01a7d5421d7d5fe53f5c437909797d4f6cf9f0d20f5c72cb54239dc6ac57",
+          "ac78d4d7986edc5cb2d6742dff4f3fbc0b0312c9b51ccb86092620b57833a505",
+          "6993974e48ab30856d87db4465f70fee4a12d429094280f24f8883642ff8f427",
+          "96d93d8ee18606ef39f32eab310697958ff5c2b36fb181258a78e729e34237f2",
+          "b9d56347a7d499153a05b12b4244776872cb498dcbf27f497c783400d07d3650",
+          "07664384baf813435bc77a68d2a7f8b55c46d029cbf7db119d995c0cb9eb3037",
+          "25ab2c58a1d5d5766896be388f41992ea65cf243bc981bc1e303e4a3658bb8dd"
+        ]
+      }
+    },
+    {
+      "engine": "vein",
+      "run": 2,
+      "coldMs": 498.0565939999997,
+      "cli": {
+        "ms": 279.4811179999997,
+        "peakTreeMiB": 58.34765625
+      },
+      "coldPeakMiB": 65.08203125,
+      "crawlPeakMiB": 102.8203125,
+      "peakTreeMiB": 200.26953125,
+      "version": "0.2.0-dev.0",
+      "backend": "native",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 120.95754999999997,
+          "p50": 120.94966799999997,
+          "p95": 120.94966799999997,
+          "perSec": 8.267363219575795,
+          "driverMiB": 64.5625
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 1127.53293,
+          "p50": 0.5935349999999744,
+          "p95": 3.728980999999976,
+          "perSec": 884.2313811624109,
+          "driverMiB": 101.81640625
+        },
+        {
+          "name": "retain",
+          "n": 24,
+          "ms": 701.5206699999999,
+          "p50": 25.275902999999744,
+          "p95": 54.317831999999726,
+          "perSec": 34.21139394224835,
+          "driverMiB": 201.65234375
+        }
+      ],
+      "retained": {
+        "sessions": 24,
+        "wordsPerParagraph": 60002,
+        "before": {
+          "heapUsed": 16908448,
+          "arrayBuffers": 401154,
+          "rss": 155873280
+        },
+        "after": {
+          "heapUsed": 25547248,
+          "arrayBuffers": 463898,
+          "rss": 201576448
+        },
+        "png": [
+          "d0996e5aea9d5ee2e16f1879571bbf0e1e0f2bbcb7eb9d0ae84a3d9b2e333eee",
+          "1ee183f8669da69404edd41394c99f9197e9f374a19da02905fab5f6af64e7cb",
+          "b9bf9df08a4ac8593d7270aaeb9926f15aae52bc84b1e5f774ea39f0ece3733a",
+          "68829e71f4e2c67f23f5bef6a758b639ca94e09e9d500cc336fab5a26f3d758d",
+          "ddd08bff33cd3fafa412630be23944ee8fea6b83d4e866e26540077b14dd4aee",
+          "0e71cdf7be49a547580ca2ebe8624af357840b058b121bc6b09785e47070055c",
+          "a8d7b22464dcd1f7ca5822487bee9295eafcdf01c3b03d866884048729411a12",
+          "26d50cc92b36a908f771159fdacfcb59d3e8874a3abe4fe45e5850d2b1212cdb",
+          "37315bcac6324428c7d60633e1dc77e9a13a74f7a130d8b41010836bfac514fa",
+          "e4d16204f929f64fcdebbb2f274e0138d186832c636703caed2a7e61abc005d0",
+          "ef278e550302f5ca70e33304a826d29546d8e58bdc60eb2d2dcf88e0d47ed389",
+          "47a989803cea72df5483891e93fc578b0ad765dad8c3d6e55efa0873c61794b8",
+          "01ff1cec5070346c092c290a21cdeb47b7bb0794d7d769f9f4e2573a430c2fc7",
+          "4dcd17b15d48fcecc3eba45547a520cfb619d7dc53ca6e468243089e737e4fff",
+          "e593dbc42fb6289a056f34b27d44bfc5ef0a61634782acbf55a912ec216ce81d",
+          "b19c67dddd9bf936ec5ede8b0587885b61ea4392f60fb2e892d8be4e3f3f7a64",
+          "7f5913ebff070ccbf8c7537cc92c131daa9294e0a155e1af6492c4c232c0f4c7",
+          "116b01a7d5421d7d5fe53f5c437909797d4f6cf9f0d20f5c72cb54239dc6ac57",
+          "ac78d4d7986edc5cb2d6742dff4f3fbc0b0312c9b51ccb86092620b57833a505",
+          "6993974e48ab30856d87db4465f70fee4a12d429094280f24f8883642ff8f427",
+          "96d93d8ee18606ef39f32eab310697958ff5c2b36fb181258a78e729e34237f2",
+          "b9d56347a7d499153a05b12b4244776872cb498dcbf27f497c783400d07d3650",
+          "07664384baf813435bc77a68d2a7f8b55c46d029cbf7db119d995c0cb9eb3037",
+          "25ab2c58a1d5d5766896be388f41992ea65cf243bc981bc1e303e4a3658bb8dd"
+        ]
+      }
+    },
+    {
+      "engine": "base",
+      "run": 2,
+      "coldMs": 325.25221200000124,
+      "cli": {
+        "ms": 395.2571280000011,
+        "peakTreeMiB": 59.41015625
+      },
+      "coldPeakMiB": 66.51953125,
+      "crawlPeakMiB": 109.08203125,
+      "peakTreeMiB": 229.72265625,
+      "version": "055266f",
+      "backend": "native",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 80.84789,
+          "p50": 80.84116999999998,
+          "p95": 80.84116999999998,
+          "perSec": 12.36890659731503,
+          "driverMiB": 65.95703125
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 1290.883272,
+          "p50": 0.6633600000000115,
+          "p95": 4.557190999999875,
+          "perSec": 772.3393908849102,
+          "driverMiB": 108.3984375
+        },
+        {
+          "name": "retain",
+          "n": 24,
+          "ms": 947.4136470000003,
+          "p50": 32.93942500000003,
+          "p95": 78.76026700000011,
+          "perSec": 25.332124015731,
+          "driverMiB": 233.1171875
+        }
+      ],
+      "retained": {
+        "sessions": 24,
+        "wordsPerParagraph": 60002,
+        "before": {
+          "heapUsed": 19153152,
+          "arrayBuffers": 878446,
+          "rss": 162619392
+        },
+        "after": {
+          "heapUsed": 51307080,
+          "arrayBuffers": 11918998,
+          "rss": 237350912
+        },
+        "png": [
+          "d0996e5aea9d5ee2e16f1879571bbf0e1e0f2bbcb7eb9d0ae84a3d9b2e333eee",
+          "1ee183f8669da69404edd41394c99f9197e9f374a19da02905fab5f6af64e7cb",
+          "b9bf9df08a4ac8593d7270aaeb9926f15aae52bc84b1e5f774ea39f0ece3733a",
+          "68829e71f4e2c67f23f5bef6a758b639ca94e09e9d500cc336fab5a26f3d758d",
+          "ddd08bff33cd3fafa412630be23944ee8fea6b83d4e866e26540077b14dd4aee",
+          "0e71cdf7be49a547580ca2ebe8624af357840b058b121bc6b09785e47070055c",
+          "a8d7b22464dcd1f7ca5822487bee9295eafcdf01c3b03d866884048729411a12",
+          "26d50cc92b36a908f771159fdacfcb59d3e8874a3abe4fe45e5850d2b1212cdb",
+          "37315bcac6324428c7d60633e1dc77e9a13a74f7a130d8b41010836bfac514fa",
+          "e4d16204f929f64fcdebbb2f274e0138d186832c636703caed2a7e61abc005d0",
+          "ef278e550302f5ca70e33304a826d29546d8e58bdc60eb2d2dcf88e0d47ed389",
+          "47a989803cea72df5483891e93fc578b0ad765dad8c3d6e55efa0873c61794b8",
+          "01ff1cec5070346c092c290a21cdeb47b7bb0794d7d769f9f4e2573a430c2fc7",
+          "4dcd17b15d48fcecc3eba45547a520cfb619d7dc53ca6e468243089e737e4fff",
+          "e593dbc42fb6289a056f34b27d44bfc5ef0a61634782acbf55a912ec216ce81d",
+          "b19c67dddd9bf936ec5ede8b0587885b61ea4392f60fb2e892d8be4e3f3f7a64",
+          "7f5913ebff070ccbf8c7537cc92c131daa9294e0a155e1af6492c4c232c0f4c7",
+          "116b01a7d5421d7d5fe53f5c437909797d4f6cf9f0d20f5c72cb54239dc6ac57",
+          "ac78d4d7986edc5cb2d6742dff4f3fbc0b0312c9b51ccb86092620b57833a505",
+          "6993974e48ab30856d87db4465f70fee4a12d429094280f24f8883642ff8f427",
+          "96d93d8ee18606ef39f32eab310697958ff5c2b36fb181258a78e729e34237f2",
+          "b9d56347a7d499153a05b12b4244776872cb498dcbf27f497c783400d07d3650",
+          "07664384baf813435bc77a68d2a7f8b55c46d029cbf7db119d995c0cb9eb3037",
+          "25ab2c58a1d5d5766896be388f41992ea65cf243bc981bc1e303e4a3658bb8dd"
+        ]
+      }
+    },
+    {
+      "engine": "base",
+      "run": 3,
+      "coldMs": 460.7291559999994,
+      "cli": {
+        "ms": 316.10660800000187,
+        "peakTreeMiB": 57.91015625
+      },
+      "coldPeakMiB": 66.71875,
+      "crawlPeakMiB": 113.64453125,
+      "peakTreeMiB": 228.80859375,
+      "version": "055266f",
+      "backend": "native",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 108.99543699999998,
+          "p50": 108.985051,
+          "p95": 108.985051,
+          "perSec": 9.174696001264715,
+          "driverMiB": 66.0859375
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 1180.2032669999999,
+          "p50": 0.6119220000000496,
+          "p95": 3.8538090000000693,
+          "perSec": 844.7697340597178,
+          "driverMiB": 112.2109375
+        },
+        {
+          "name": "retain",
+          "n": 24,
+          "ms": 873.6536460000002,
+          "p50": 35.418623000000025,
+          "p95": 46.17695099999992,
+          "perSec": 27.47084054405697,
+          "driverMiB": 232.74609375
+        }
+      ],
+      "retained": {
+        "sessions": 24,
+        "wordsPerParagraph": 60002,
+        "before": {
+          "heapUsed": 19163112,
+          "arrayBuffers": 878446,
+          "rss": 163635200
+        },
+        "after": {
+          "heapUsed": 51184248,
+          "arrayBuffers": 11918998,
+          "rss": 237109248
+        },
+        "png": [
+          "d0996e5aea9d5ee2e16f1879571bbf0e1e0f2bbcb7eb9d0ae84a3d9b2e333eee",
+          "1ee183f8669da69404edd41394c99f9197e9f374a19da02905fab5f6af64e7cb",
+          "b9bf9df08a4ac8593d7270aaeb9926f15aae52bc84b1e5f774ea39f0ece3733a",
+          "68829e71f4e2c67f23f5bef6a758b639ca94e09e9d500cc336fab5a26f3d758d",
+          "ddd08bff33cd3fafa412630be23944ee8fea6b83d4e866e26540077b14dd4aee",
+          "0e71cdf7be49a547580ca2ebe8624af357840b058b121bc6b09785e47070055c",
+          "a8d7b22464dcd1f7ca5822487bee9295eafcdf01c3b03d866884048729411a12",
+          "26d50cc92b36a908f771159fdacfcb59d3e8874a3abe4fe45e5850d2b1212cdb",
+          "37315bcac6324428c7d60633e1dc77e9a13a74f7a130d8b41010836bfac514fa",
+          "e4d16204f929f64fcdebbb2f274e0138d186832c636703caed2a7e61abc005d0",
+          "ef278e550302f5ca70e33304a826d29546d8e58bdc60eb2d2dcf88e0d47ed389",
+          "47a989803cea72df5483891e93fc578b0ad765dad8c3d6e55efa0873c61794b8",
+          "01ff1cec5070346c092c290a21cdeb47b7bb0794d7d769f9f4e2573a430c2fc7",
+          "4dcd17b15d48fcecc3eba45547a520cfb619d7dc53ca6e468243089e737e4fff",
+          "e593dbc42fb6289a056f34b27d44bfc5ef0a61634782acbf55a912ec216ce81d",
+          "b19c67dddd9bf936ec5ede8b0587885b61ea4392f60fb2e892d8be4e3f3f7a64",
+          "7f5913ebff070ccbf8c7537cc92c131daa9294e0a155e1af6492c4c232c0f4c7",
+          "116b01a7d5421d7d5fe53f5c437909797d4f6cf9f0d20f5c72cb54239dc6ac57",
+          "ac78d4d7986edc5cb2d6742dff4f3fbc0b0312c9b51ccb86092620b57833a505",
+          "6993974e48ab30856d87db4465f70fee4a12d429094280f24f8883642ff8f427",
+          "96d93d8ee18606ef39f32eab310697958ff5c2b36fb181258a78e729e34237f2",
+          "b9d56347a7d499153a05b12b4244776872cb498dcbf27f497c783400d07d3650",
+          "07664384baf813435bc77a68d2a7f8b55c46d029cbf7db119d995c0cb9eb3037",
+          "25ab2c58a1d5d5766896be388f41992ea65cf243bc981bc1e303e4a3658bb8dd"
+        ]
+      }
+    },
+    {
+      "engine": "vein",
+      "run": 3,
+      "coldMs": 409.143081000002,
+      "cli": {
+        "ms": 264.52284699999655,
+        "peakTreeMiB": 60.3828125
+      },
+      "coldPeakMiB": 65.28125,
+      "crawlPeakMiB": 104.77734375,
+      "peakTreeMiB": 201.7109375,
+      "version": "0.2.0-dev.0",
+      "backend": "native",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 81.94172700000001,
+          "p50": 81.933785,
+          "p95": 81.933785,
+          "perSec": 12.203794533156469,
+          "driverMiB": 64.421875
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 828.027086,
+          "p50": 0.5551959999999099,
+          "p95": 2.2105830000000424,
+          "perSec": 1204.06689208232,
+          "driverMiB": 103.6953125
+        },
+        {
+          "name": "retain",
+          "n": 24,
+          "ms": 809.8800700000002,
+          "p50": 27.360657000000174,
+          "p95": 68.400259,
+          "perSec": 29.634017293449382,
+          "driverMiB": 203.01171875
+        }
+      ],
+      "retained": {
+        "sessions": 24,
+        "wordsPerParagraph": 60002,
+        "before": {
+          "heapUsed": 16911008,
+          "arrayBuffers": 401154,
+          "rss": 157954048
+        },
+        "after": {
+          "heapUsed": 25624424,
+          "arrayBuffers": 463898,
+          "rss": 203100160
+        },
+        "png": [
+          "d0996e5aea9d5ee2e16f1879571bbf0e1e0f2bbcb7eb9d0ae84a3d9b2e333eee",
+          "1ee183f8669da69404edd41394c99f9197e9f374a19da02905fab5f6af64e7cb",
+          "b9bf9df08a4ac8593d7270aaeb9926f15aae52bc84b1e5f774ea39f0ece3733a",
+          "68829e71f4e2c67f23f5bef6a758b639ca94e09e9d500cc336fab5a26f3d758d",
+          "ddd08bff33cd3fafa412630be23944ee8fea6b83d4e866e26540077b14dd4aee",
+          "0e71cdf7be49a547580ca2ebe8624af357840b058b121bc6b09785e47070055c",
+          "a8d7b22464dcd1f7ca5822487bee9295eafcdf01c3b03d866884048729411a12",
+          "26d50cc92b36a908f771159fdacfcb59d3e8874a3abe4fe45e5850d2b1212cdb",
+          "37315bcac6324428c7d60633e1dc77e9a13a74f7a130d8b41010836bfac514fa",
+          "e4d16204f929f64fcdebbb2f274e0138d186832c636703caed2a7e61abc005d0",
+          "ef278e550302f5ca70e33304a826d29546d8e58bdc60eb2d2dcf88e0d47ed389",
+          "47a989803cea72df5483891e93fc578b0ad765dad8c3d6e55efa0873c61794b8",
+          "01ff1cec5070346c092c290a21cdeb47b7bb0794d7d769f9f4e2573a430c2fc7",
+          "4dcd17b15d48fcecc3eba45547a520cfb619d7dc53ca6e468243089e737e4fff",
+          "e593dbc42fb6289a056f34b27d44bfc5ef0a61634782acbf55a912ec216ce81d",
+          "b19c67dddd9bf936ec5ede8b0587885b61ea4392f60fb2e892d8be4e3f3f7a64",
+          "7f5913ebff070ccbf8c7537cc92c131daa9294e0a155e1af6492c4c232c0f4c7",
+          "116b01a7d5421d7d5fe53f5c437909797d4f6cf9f0d20f5c72cb54239dc6ac57",
+          "ac78d4d7986edc5cb2d6742dff4f3fbc0b0312c9b51ccb86092620b57833a505",
+          "6993974e48ab30856d87db4465f70fee4a12d429094280f24f8883642ff8f427",
+          "96d93d8ee18606ef39f32eab310697958ff5c2b36fb181258a78e729e34237f2",
+          "b9d56347a7d499153a05b12b4244776872cb498dcbf27f497c783400d07d3650",
+          "07664384baf813435bc77a68d2a7f8b55c46d029cbf7db119d995c0cb9eb3037",
+          "25ab2c58a1d5d5766896be388f41992ea65cf243bc981bc1e303e4a3658bb8dd"
+        ]
+      }
+    },
+    {
+      "engine": "vein",
+      "run": 4,
+      "coldMs": 399.0177970000004,
+      "cli": {
+        "ms": 457.39464099999896,
+        "peakTreeMiB": 56.31640625
+      },
+      "coldPeakMiB": 66.2890625,
+      "crawlPeakMiB": 110.2890625,
+      "peakTreeMiB": 206.328125,
+      "version": "0.2.0-dev.0",
+      "backend": "native",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 146.51536,
+          "p50": 146.507068,
+          "p95": 146.507068,
+          "perSec": 6.825222966383866,
+          "driverMiB": 64.35546875
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 1035.573201,
+          "p50": 0.6437799999999925,
+          "p95": 2.792148999999881,
+          "perSec": 962.75183544461,
+          "driverMiB": 109.35546875
+        },
+        {
+          "name": "retain",
+          "n": 24,
+          "ms": 816.4732399999998,
+          "p50": 28.63337700000011,
+          "p95": 61.592877000000044,
+          "perSec": 29.394717210817596,
+          "driverMiB": 205.75390625
+        }
+      ],
+      "retained": {
+        "sessions": 24,
+        "wordsPerParagraph": 60002,
+        "before": {
+          "heapUsed": 16905272,
+          "arrayBuffers": 401154,
+          "rss": 160174080
+        },
+        "after": {
+          "heapUsed": 25618744,
+          "arrayBuffers": 463898,
+          "rss": 206061568
+        },
+        "png": [
+          "d0996e5aea9d5ee2e16f1879571bbf0e1e0f2bbcb7eb9d0ae84a3d9b2e333eee",
+          "1ee183f8669da69404edd41394c99f9197e9f374a19da02905fab5f6af64e7cb",
+          "b9bf9df08a4ac8593d7270aaeb9926f15aae52bc84b1e5f774ea39f0ece3733a",
+          "68829e71f4e2c67f23f5bef6a758b639ca94e09e9d500cc336fab5a26f3d758d",
+          "ddd08bff33cd3fafa412630be23944ee8fea6b83d4e866e26540077b14dd4aee",
+          "0e71cdf7be49a547580ca2ebe8624af357840b058b121bc6b09785e47070055c",
+          "a8d7b22464dcd1f7ca5822487bee9295eafcdf01c3b03d866884048729411a12",
+          "26d50cc92b36a908f771159fdacfcb59d3e8874a3abe4fe45e5850d2b1212cdb",
+          "37315bcac6324428c7d60633e1dc77e9a13a74f7a130d8b41010836bfac514fa",
+          "e4d16204f929f64fcdebbb2f274e0138d186832c636703caed2a7e61abc005d0",
+          "ef278e550302f5ca70e33304a826d29546d8e58bdc60eb2d2dcf88e0d47ed389",
+          "47a989803cea72df5483891e93fc578b0ad765dad8c3d6e55efa0873c61794b8",
+          "01ff1cec5070346c092c290a21cdeb47b7bb0794d7d769f9f4e2573a430c2fc7",
+          "4dcd17b15d48fcecc3eba45547a520cfb619d7dc53ca6e468243089e737e4fff",
+          "e593dbc42fb6289a056f34b27d44bfc5ef0a61634782acbf55a912ec216ce81d",
+          "b19c67dddd9bf936ec5ede8b0587885b61ea4392f60fb2e892d8be4e3f3f7a64",
+          "7f5913ebff070ccbf8c7537cc92c131daa9294e0a155e1af6492c4c232c0f4c7",
+          "116b01a7d5421d7d5fe53f5c437909797d4f6cf9f0d20f5c72cb54239dc6ac57",
+          "ac78d4d7986edc5cb2d6742dff4f3fbc0b0312c9b51ccb86092620b57833a505",
+          "6993974e48ab30856d87db4465f70fee4a12d429094280f24f8883642ff8f427",
+          "96d93d8ee18606ef39f32eab310697958ff5c2b36fb181258a78e729e34237f2",
+          "b9d56347a7d499153a05b12b4244776872cb498dcbf27f497c783400d07d3650",
+          "07664384baf813435bc77a68d2a7f8b55c46d029cbf7db119d995c0cb9eb3037",
+          "25ab2c58a1d5d5766896be388f41992ea65cf243bc981bc1e303e4a3658bb8dd"
+        ]
+      }
+    },
+    {
+      "engine": "base",
+      "run": 4,
+      "coldMs": 339.79595800000243,
+      "cli": {
+        "ms": 299.15793699999995,
+        "peakTreeMiB": 58.05859375
+      },
+      "coldPeakMiB": 65.35546875,
+      "crawlPeakMiB": 115.76953125,
+      "peakTreeMiB": 235.25390625,
+      "version": "055266f",
+      "backend": "native",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 89.62843499999997,
+          "p50": 89.620292,
+          "p95": 89.620292,
+          "perSec": 11.157173501913766,
+          "driverMiB": 64.7265625
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 1144.919026,
+          "p50": 0.7834309999999505,
+          "p95": 3.0328120000000354,
+          "perSec": 870.8039410291012,
+          "driverMiB": 114.4765625
+        },
+        {
+          "name": "retain",
+          "n": 24,
+          "ms": 957.235103,
+          "p50": 34.65644400000019,
+          "p95": 72.50753199999963,
+          "perSec": 25.072210499576716,
+          "driverMiB": 234.72265625
+        }
+      ],
+      "retained": {
+        "sessions": 24,
+        "wordsPerParagraph": 60002,
+        "before": {
+          "heapUsed": 19152544,
+          "arrayBuffers": 878446,
+          "rss": 165318656
+        },
+        "after": {
+          "heapUsed": 51150936,
+          "arrayBuffers": 11918998,
+          "rss": 238071808
+        },
+        "png": [
+          "d0996e5aea9d5ee2e16f1879571bbf0e1e0f2bbcb7eb9d0ae84a3d9b2e333eee",
+          "1ee183f8669da69404edd41394c99f9197e9f374a19da02905fab5f6af64e7cb",
+          "b9bf9df08a4ac8593d7270aaeb9926f15aae52bc84b1e5f774ea39f0ece3733a",
+          "68829e71f4e2c67f23f5bef6a758b639ca94e09e9d500cc336fab5a26f3d758d",
+          "ddd08bff33cd3fafa412630be23944ee8fea6b83d4e866e26540077b14dd4aee",
+          "0e71cdf7be49a547580ca2ebe8624af357840b058b121bc6b09785e47070055c",
+          "a8d7b22464dcd1f7ca5822487bee9295eafcdf01c3b03d866884048729411a12",
+          "26d50cc92b36a908f771159fdacfcb59d3e8874a3abe4fe45e5850d2b1212cdb",
+          "37315bcac6324428c7d60633e1dc77e9a13a74f7a130d8b41010836bfac514fa",
+          "e4d16204f929f64fcdebbb2f274e0138d186832c636703caed2a7e61abc005d0",
+          "ef278e550302f5ca70e33304a826d29546d8e58bdc60eb2d2dcf88e0d47ed389",
+          "47a989803cea72df5483891e93fc578b0ad765dad8c3d6e55efa0873c61794b8",
+          "01ff1cec5070346c092c290a21cdeb47b7bb0794d7d769f9f4e2573a430c2fc7",
+          "4dcd17b15d48fcecc3eba45547a520cfb619d7dc53ca6e468243089e737e4fff",
+          "e593dbc42fb6289a056f34b27d44bfc5ef0a61634782acbf55a912ec216ce81d",
+          "b19c67dddd9bf936ec5ede8b0587885b61ea4392f60fb2e892d8be4e3f3f7a64",
+          "7f5913ebff070ccbf8c7537cc92c131daa9294e0a155e1af6492c4c232c0f4c7",
+          "116b01a7d5421d7d5fe53f5c437909797d4f6cf9f0d20f5c72cb54239dc6ac57",
+          "ac78d4d7986edc5cb2d6742dff4f3fbc0b0312c9b51ccb86092620b57833a505",
+          "6993974e48ab30856d87db4465f70fee4a12d429094280f24f8883642ff8f427",
+          "96d93d8ee18606ef39f32eab310697958ff5c2b36fb181258a78e729e34237f2",
+          "b9d56347a7d499153a05b12b4244776872cb498dcbf27f497c783400d07d3650",
+          "07664384baf813435bc77a68d2a7f8b55c46d029cbf7db119d995c0cb9eb3037",
+          "25ab2c58a1d5d5766896be388f41992ea65cf243bc981bc1e303e4a3658bb8dd"
+        ]
+      }
+    }
+  ],
+  "summary": [
+    {
+      "engine": "base",
+      "completed": 4,
+      "cliMs": 307.6322725000009,
+      "cliPeakMiB": 58.0859375,
+      "coldMs": 374.48996250000124,
+      "freshResizeMs": null,
+      "reflowMs": null,
+      "firstMs": 99.31193599999997,
+      "coldPeakMiB": 66.232421875,
+      "pagesPerSecond": 857.7868375444095,
+      "p50": 0.637651500000004,
+      "p95": 3.4433105000000523,
+      "crawlPeakMiB": 114.44140625,
+      "peakTreeMiB": 232.48828125,
+      "heapUsedDeltaMiB": 30.601055145263672,
+      "arrayBuffersDeltaMiB": 10.529090881347656,
+      "rssDeltaMiB": 70.669921875
+    },
+    {
+      "engine": "vein",
+      "completed": 4,
+      "cliMs": 283.4481834999997,
+      "cliPeakMiB": 58.8515625,
+      "coldMs": 404.0804390000012,
+      "freshResizeMs": null,
+      "reflowMs": null,
+      "firstMs": 115.99876349999997,
+      "coldPeakMiB": 65.78515625,
+      "pagesPerSecond": 923.4916083035105,
+      "p50": 0.6081919999999741,
+      "p95": 2.9749394999998913,
+      "crawlPeakMiB": 105.29296875,
+      "peakTreeMiB": 201.88671875,
+      "heapUsedDeltaMiB": 8.308586120605469,
+      "arrayBuffersDeltaMiB": 0.05983734130859375,
+      "rssDeltaMiB": 43.3203125
+    }
+  ]
+}

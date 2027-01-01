@@ -68,13 +68,14 @@ for (const [fixture, file] of [
 }
 for (const backend of ['native', 'wasm']) {
   const file = 'resize-' + backend + '.json'
-  const data = JSON.parse(read('evidence/' + file))
-  if (!data.revision.startsWith('011b3b6') || data.runs !== 4) throw Error('Unexpected resize report')
+  const source = 'evidence/reflow-' + backend + '.json'
+  const data = JSON.parse(read(source))
+  if (!data.revision.startsWith('5c96a7a') || data.runs !== 4) throw Error('Unexpected resize report')
   const pair = ['base', backend === 'native' ? 'vein' : 'wasm'].map((engine) => {
     const trials = data.trials.filter((t) => t.engine === engine)
     if (
       trials.length !== 4 ||
-      trials.some((t) => t.backend !== backend || (engine === 'base' && t.version !== 'e6c0458'))
+      trials.some((t) => t.backend !== backend || (engine === 'base' && t.version !== '055266f'))
     )
       throw Error('Unexpected resize baseline')
     return trials
@@ -98,12 +99,47 @@ for (const backend of ['native', 'wasm']) {
       times('threeWidths', 'p50') +
       '<br>First resize ' +
       times('firstResize', 'p50') +
+      '<br>Fresh session · p50 ' +
+      times('freshResize', 'p50') +
       '<br>Warm p50 ' +
       times('reflow', 'p50') +
       '<br>Warm p95 ' +
       times('reflow', 'p95'),
   )
-  cpSync('evidence/' + file, output + '/' + file)
+  cpSync(source, output + '/' + file)
+
+  const retainedFile = 'retained-' + backend + '.json'
+  const report = JSON.parse(read('evidence/' + retainedFile))
+  if (
+    !report.revision.startsWith('55fc70c') ||
+    report.pages !== 997 ||
+    report.trials.length !== 8 ||
+    report.summary.length !== 2 ||
+    report.trials.some(
+      (t) =>
+        t.backend !== backend ||
+        t.retained?.png.length !== 24 ||
+        (t.engine === 'base' && t.version !== '055266f') ||
+        t.retained.png.some((hash, i) => hash !== report.trials[0].retained.png[i]),
+    )
+  )
+    throw Error('Unexpected retained session evidence')
+  function memory(key) {
+    return (
+      report.summary
+        .map((row, i) => {
+          if (row.completed !== 4 || !Number.isFinite(row[key]) || row.engine !== pair[i][0].engine)
+            throw Error('Incomplete retention results')
+          return row[key].toFixed(1)
+        })
+        .join(' → ') + ' MiB'
+    )
+  }
+  home = home.replace(
+    '<!-- retained ' + backend + ' -->',
+    'Added JS heap ' + memory('heapUsedDeltaMiB') + '<br>Peak tree RSS ' + memory('peakTreeMiB'),
+  )
+  cpSync('evidence/' + retainedFile, output + '/' + retainedFile)
 }
 writeFileSync(output + '/index.html', home)
 cpSync('build/inspect.js', output + '/inspect.js')

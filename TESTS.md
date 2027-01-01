@@ -8,13 +8,17 @@ Linux x64, Node 26.8.1, Blood 0.0.27, Clang and wasm-ld 19.1.7, Playwright 1.66.
 |---|---|
 | `npm run build` | Native static and shared libraries, C header, WASM and offline playground built. Blood check and lint clean. |
 | `BLOOD_NO_VERDICT_CACHE=1 blood test --release --engine native` in `src` | 19 executed, 19 passed |
-| `npm test` and `npm run test:wasm` | 59 passed per run, 8 opt-in browser checks skipped per run |
-| `npm run gate` | 67 passed, zero skips. Bundled module identical to build. [Gate log](evidence/gate-development.txt) |
+| `npm test` and `npm run test:wasm` | 71 passed per run, 8 opt-in browser checks skipped per run |
+| `npm run gate` | 79 passed, zero skips. Bundled module identical to build. [Gate log](evidence/gate-development.txt) |
 | `VEIN_REFERENCE=1 VEIN_BACKEND=wasm node --test --test-name-pattern="responsive layout differential" tests/reference.test.mjs` | Both browsers passed using the bundled WASM for Node layout. |
 | `npm run test:production` | Clean install without dev dependencies or build outputs. WASM doctor, Node API, CLI verification, three-width inspection, playground replay, PNG and two-page crawl passed. Plain extraction also passed with Canvas, css-tree and Koffi imports blocked. The installed API observed and hit-tested a fixed button with Canvas blocked. |
 | `node tools/site.mjs` and `node tools/site-test.mjs` | Chromium and Firefox passed normal and reduced motion, six viewport widths, quickstarts, copy, navigation, downloadable benchmark data, responsive playground, three-column card spans, toolbar stacking, anchor verification, shared layout links, restored menu pixels, responsive guide navigation, scaled target outlines, HTML copy and PNG download. |
 
 An additional comparison with `21ded4e` matched element boxes, warnings and PNG bytes on 56 documents per backend. The inputs were the directory and archive examples and 54 combinations of alignment, width, box sizing and block, flex or grid layout. A separate HTTPS loopback check read ten responses with a temporary locally trusted certificate.
+
+The paired [reflow](BENCHMARKS.md#reflow-at-5c96a7a) and [retention](BENCHMARKS.md#long-pages-at-55fc70c) runs checked 31,904 warm loopback pages. The retention experiment produced 384 PNGs from 24 distinct inputs across two backends and two builds. Every corresponding SHA-256 digest matched. A separate pixel test resizes a 60,000-word underlined paragraph and compares both retained frames to shorter reference pages.
+
+Checkpoint tests inject malformed JSON, missing and duplicate URLs, invalid depths and counters, and mismatched evidence. They verify rejection leaves the saved bytes intact and a restored copy resumes. Additional tests cover misleading media types, HTTP upgrades, oversized URL rejection, disabled fieldsets, pointer event inheritance, the exact 256-control boundary, independent observation copies and rollback after a failed control-name read.
 
 Responsive tests compare all element boxes and PNG bytes across width changes on a 120-card directory. They also cover edits to text, fonts, selectors and inherited variables, budget enforcement, stale control references, open popovers and failed layout rollback. A loopback CLI test counts one request for three widths. MCP tests check the resized PNG dimensions. Text normalization tests compare short labels, every ASCII code point and malformed UTF-16 against Blood WASM.
 

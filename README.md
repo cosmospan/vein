@@ -80,7 +80,9 @@ Vein does not run page JavaScript, fetch external stylesheets or images, or scro
 
 ## Measure performance
 
-On a 120-card directory, inspecting three widths took **26.99 ms native** and **35.83 ms WASM**, down from 59.13 and 60.25 ms respectively. Those medians include parsing, layout, and checking all 120 links at every width. The standalone first resize and warm single-link navigation were slower. See the [four-round comparison](BENCHMARKS.md#responsive-sessions-at-011b3b6) for memory use, timings, and raw data.
+With 24 long pages open, additional JavaScript heap fell from **30.6 to 8.3 MiB native** and **30.3 to 8.2 MiB WASM**. All delayed PNG exports matched the previous build. These four-round medians compare `055266f` and `55fc70c` on a shared Linux host. Cold navigation took longer on both backends. See the [memory and latency report](BENCHMARKS.md#long-pages-at-55fc70c) for peak RSS, page sizes and raw results.
+
+For a 120-card directory, a [separate comparison](BENCHMARKS.md#reflow-at-5c96a7a) measured warm resize p50 at 4.98 ms native and 3.94 ms WASM. It includes observation and checks every link rectangle.
 
 In an earlier comparison on a shared Linux x64 host, three paired runs of a 997-page static loopback crawl gave these native medians. Every page had to return the expected text, link and rectangle.
 

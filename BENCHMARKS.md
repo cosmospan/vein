@@ -2,6 +2,56 @@
 
 Run `npm run bench` in a checkout with production dependencies. It prints trial tables and writes `build/bench.json`. The default runs three independent Vein processes. Use `VEIN_BACKEND=wasm` for the bundled module or `VEIN_BACKEND=native` after `npm run build:core`. An unavailable explicit choice fails.
 
+## Long pages at `55fc70c`
+
+Holding 24 long pages open used **about 73% less additional JavaScript heap** on both backends than at `055266f`. Peak process-tree RSS fell in all eight pairs. The new renderer keeps the text needed to paint the viewport and releases large buffers of offscreen word coordinates. It retains layout boxes for queries and reflows text when the viewport changes.
+
+| Backend | Added heap, MiB | Added ArrayBuffers, MiB | Change in worker RSS, MiB | Peak tree RSS, MiB |
+| --- | ---: | ---: | ---: | ---: |
+| [Native](evidence/retained-native.json) | 30.60 → 8.31 | 10.53 → 0.06 | 70.67 → 43.32 | 232.49 → 201.89 |
+| [WASM](evidence/retained-wasm.json) | 30.34 → 8.17 | 10.53 → 0.06 | 73.98 → 40.79 | 238.40 → 206.11 |
+
+Each worker finished its 997-page crawl, warmed font loading and PNG encoding with one long page, then held 24 independent sessions open at 640 × 400 px. Each contained a 60,002-word paragraph and an offscreen link whose label and vertical position were checked. The first three columns show the change from before opening the sessions to after observing all 24, with two explicit garbage collections at each endpoint. These measures overlap. **Peak tree RSS** is the sampled high point across the entire trial, including the crawl and subsequent PNG exports. Every PNG hash matched across the two revisions. The worker ran with `--expose-gc` only for this experiment. The test uses unusually long paragraphs to stress lazy capture.
+
+| Backend and link sizing | Cold ms | Warm pages/s | Warm p50 / p95, ms | Crawl peak RSS, MiB |
+| --- | ---: | ---: | ---: | ---: |
+| Native, fixed | 374.49 → 404.08 | 857.8 → 923.5 | 0.64 / 3.44 → 0.61 / 2.97 | 114.44 → 105.29 |
+| WASM, automatic | 701.12 → 925.72 | 963.4 → 1,038.8 | 0.71 / 2.59 → 0.60 / 2.47 | 144.00 → 138.24 |
+
+Median cold time increased on both backends. Throughput improved in three of four pairs per backend. The timed crawl uses a fresh Session for each page, checks the text, next href and geometry, and excludes the first load. It exercises rendering on loopback. The production crawler still enforces scope, budgets and the HTTP delay.
+
+## Reflow at `5c96a7a`
+
+The earlier checkpoint added bounded reuse of immutable styles for simple tag rules, reused constant parts of layout records within a layer, and reduced temporary objects on resize. The reference is again `055266f`. These trials ran separately, without the long-page operation or explicit collection.
+
+| Backend | First resize | Fresh session p50 | Warm p50 | Warm p95 | Three widths p50 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Native](evidence/reflow-native.json) | 27.80 → 14.66 | 3.24 → 3.67 | 6.76 → 4.98 | 23.39 → 17.54 | 42.69 → 29.75 |
+| [WASM](evidence/reflow-wasm.json) | 18.99 → 20.79 | 3.88 → 3.40 | 5.30 → 3.94 | 16.08 → 10.94 | 26.11 → 24.12 |
+
+Times are in milliseconds. The first change from 1280 to 390 px was sampled once per process. The fresh-session test separately timed the same change for 16 new sessions in a warm worker, excluding setup. The warm and three-width operations use the [catalog protocol](#responsive-sessions-at-011b3b6). Every resize checks 120 link rectangles. The native fresh-session median and standalone WASM first resize were slower. Separate CLI extraction medians rose from 332 to 392 ms native and 291 to 310 ms WASM.
+
+The preceding crawl rose from 798 to 912 pages/s native and 765 to 819 pages/s WASM. Each backend won two of four pairs. Crawl peak RSS changed from 105.67 to 105.91 MiB native and 139.01 to 137.64 MiB WASM. PNG capture p50 changed from 14.19 to 12.64 ms native and 12.25 to 13.65 ms WASM.
+
+### Reproduce both comparisons
+
+Both experiments report medians across four alternating pairs per backend. Workers ran sequentially on a shared Linux x64 AMD EPYC 9V74 host with a four-CPU quota, 16 GiB memory limit and Node 26.8.1. The native fixture uses fixed height and WASM uses automatic height. Compare revisions within each row. Host load varies substantially. The JSON contains all individual trials. The recorded baseline shared the unchanged dependencies and native library with the tested checkout.
+
+Use the [Linux build instructions](docs/guide.md#build-and-test) at `55fc70c`. For the reflow experiment use `5c96a7a` and omit the export of `BENCH_RETAIN` and `BENCH_CORE` in a fresh shell.
+
+~~~sh
+export BLOOD_CPU=generic
+npm ci --ignore-scripts
+npm run build:core
+git worktree add --detach ../vein-055266f 055266f
+(cd ../vein-055266f && npm ci --ignore-scripts && npm run build:core)
+export BENCH_BASE=../vein-055266f BENCH_REV=055266f BENCH_RUNS=4
+export BENCH_RETAIN=1 BENCH_CORE=0
+BENCH_ENGINES=base,vein VEIN_BACKEND=native BENCH_OUT=build/paired-native.json npm run bench
+BENCH_ENGINES=base,wasm BENCH_FIXTURE=flow BENCH_BASE_BACKEND=wasm \
+  BENCH_OUT=build/paired-wasm.json npm run bench
+~~~
+
 ## Responsive sessions at `011b3b6`
 
 The [catalog fixture](tests/bench-catalog.mjs) has 120 cards, three responsive column counts and a link per card. The check measures the time a caller waits for geometry and observation, without encoding a PNG. Each control rectangle must match a fresh session at the same width. Separate [regression tests](tests/resize.test.mjs) compare pixels, change text and fonts, check open popovers, and verify that invalid resizes leave the last frame and references usable.
