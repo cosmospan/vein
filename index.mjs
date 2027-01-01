@@ -5,3 +5,8 @@ export { backend } from './lib/core.mjs'
 export { Session, scrape, staticPage } from './lib/session.mjs'
 export { openSession, run } from './lib/run.mjs'
 export { crawl } from './lib/crawl.mjs'
+
+// Keep HTTP and schema dependencies off the normal Node import path.
+export async function serveBatch(manifest) {
+  return (await import('./lib/server.mjs')).serveBatch(manifest)
+}

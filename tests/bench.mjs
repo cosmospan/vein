@@ -2,7 +2,7 @@
 import { createServer } from 'node:http'
 import assert from 'node:assert/strict'
 import { fork, spawn, execFileSync } from 'node:child_process'
-import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { writeFileSync, mkdirSync } from 'node:fs'
 import { cpus, release, totalmem, availableParallelism } from 'node:os'
 import { once } from 'node:events'
 import { resolve } from 'node:path'
@@ -15,35 +15,7 @@ const sizing = fixture === 'flow' ? 'line-height:32px' : 'height:32px'
 const runs = Number(env.BENCH_RUNS || 3)
 if (![pages, runs].every(Number.isSafeInteger) || pages < 1 || pages > 997 || runs < 1 || runs > 20)
   throw Error('Invalid pages or runs')
-const read = (path) => {
-  try {
-    return readFileSync(path, 'utf8').trim()
-  } catch {
-    return ''
-  }
-}
-// Some cloud kernels omit task/*/children. Reconstruct from parent PIDs.
-function tree(pid) {
-  if (process.platform !== 'linux') return 0
-  const links = new Map()
-  const sizes = new Map()
-  for (const key of readdirSync('/proc')) {
-    if (!/^\d+$/.test(key)) continue
-    const info = read('/proc/' + key + '/status')
-    const parent = Number(info.match(/PPid:\s+(\d+)/)?.[1])
-    if (!links.has(parent)) links.set(parent, [])
-    links.get(parent).push(+key)
-    sizes.set(+key, Number(info.match(/VmRSS:\s+(\d+)/)?.[1] || 0))
-  }
-  const stack = [pid]
-  let rss = 0
-  while (stack.length) {
-    const id = stack.pop()
-    rss += sizes.get(id) || 0
-    stack.push(...(links.get(id) || []))
-  }
-  return rss / 1024
-}
+import { read, tree } from './bench-memory.mjs'
 function revision() {
   try {
     return execFileSync('git', ['rev-parse', 'HEAD'], {

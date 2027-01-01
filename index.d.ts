@@ -229,3 +229,10 @@ export function crawl<const F extends Fields>(
   fields: F,
   options?: CrawlOptions,
 ): Promise<CrawlResult<F>>
+
+/** Loopback HTTP service. Only registered IDs can be requested. */
+export function serveBatch(manifest: Readonly<Record<string, string>>): Promise<{
+  url: string
+  token: string
+  close(): Promise<void>
+}>

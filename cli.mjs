@@ -20,6 +20,7 @@ SOURCE  Local HTML path or HTTP(S) URL. Page scripts stay inert.
   extract SOURCE --job FILE      Read fields from source DOM
   run SOURCE --job FILE          Observe, act, verify and extract
   crawl SOURCE --job FILE        Follow matching links in scope
+  batch MANIFEST.json            Serve fresh screenshots and Markdown by source ID
   serve SOURCE                   Start a token-protected HTTP session on loopback
   mcp SOURCE                     Serve one page on stdio
 
@@ -79,6 +80,12 @@ async function main() {
       return console.log(JSON.stringify({ ...info, out: v.out }))
     }
     return console.log(JSON.stringify({ ...info, data }))
+  }
+  if (cmd === 'batch') {
+    if (!source || extra.length || Object.keys(v).length) throw Error('batch requires one manifest path')
+    const { serveBatch } = await import('./lib/server.mjs')
+    const { url, token } = await serveBatch(JSON.parse(await readFile(source, 'utf8')))
+    return console.log(JSON.stringify({ url, token }))
   }
   if (cmd !== 'crawl' && cmd !== 'viewports') {
     for (const key of Object.keys(v)) {

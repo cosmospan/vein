@@ -69,3 +69,89 @@ test(
     assert.equal(JSON.parse(body).viewport.width, 390)
   },
 )
+
+import { serveBatch, backend, openSession } from '../index.mjs'
+import { createServer } from 'node:http'
+test('batch only accepts fixed IDs, re-reads each source and isolates concurrent captures', async (t) => {
+  for (const bad of [
+    null,
+    [],
+    {},
+    { '../path': source },
+    { a: '' },
+    { a: 2 },
+    { a: 'https://user:secret@example.org/' },
+  ])
+    await assert.rejects(serveBatch(bad))
+  let hits = 0
+  const origin = createServer((req, res) => {
+    hits++
+    if (req.url === '/redirect') return res.writeHead(302, { location: '/private' }).end()
+    res
+      .writeHead(200, { 'content-type': 'text/html' })
+      .end('<h1>Update ' + hits + '</h1><script>throw 1</script>')
+  })
+  origin.listen(0, '127.0.0.1')
+  await once(origin, 'listening')
+  t.after(() => origin.close())
+  const base = 'http://127.0.0.1:' + origin.address().port
+  const sources = {
+    home: source,
+    other: 'examples/overlay.html',
+    news: base,
+    denied: base + '/redirect',
+  }
+  const { url, token, close } = await serveBatch(sources)
+  t.after(close)
+  const post = (path, data, headers = {}) =>
+    fetch(url + '/v1/' + path, {
+      method: 'POST',
+      headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json', ...headers },
+      body: JSON.stringify(data),
+    })
+  const md = (id) => post('markdown', { id })
+  assert.equal((await post('markdown', { id: 'news' }, { authorization: '' })).status, 403)
+  assert.equal((await post('markdown', { id: 'news' }, { origin: 'null' })).status, 403)
+  for (const data of [
+    { id: 'news', url: base },
+    { id: 'news', code: '1' },
+    { id: 'constructor' },
+    { id: base },
+    { id: 'news', path: source },
+  ]) {
+    assert.equal((await post('markdown', data)).status, 400)
+  }
+  for (const data of [
+    { width: 0, height: 1 },
+    { width: 4096, height: 4096 },
+    { width: 1, height: 2, scale: 2 },
+  ])
+    assert.equal((await post('screenshot', { id: 'news', ...data })).status, 400)
+  assert.equal(hits, 0)
+  sources.news = 'invalid'
+  for (let i = 1; i <= 2; i++) {
+    const r = await md('news')
+    assert.equal(r.headers.get('x-vein-backend'), backend)
+    assert.match(r.headers.get('content-type'), /^text\/markdown/)
+    assert.equal((await r.text()).trim(), '# Update ' + i)
+  }
+  assert.equal((await md('denied')).status, 400)
+  assert.equal(hits, 3)
+  const jobs = Array.from({ length: 16 }, (_, i) => ({
+    id: i % 2 ? 'home' : 'other',
+    width: 360 + i,
+    height: 240,
+  }))
+  const buffers = await Promise.all(
+    jobs.map(async (job) => {
+      const res = await post('screenshot', job)
+      assert.equal(res.status, 200)
+      assert.equal(res.headers.get('content-type'), 'image/png')
+      return Buffer.from(await res.arrayBuffer())
+    }),
+  )
+  for (const [i, { id, width, height }] of jobs.entries()) {
+    const page = await openSession(sources[id], { width, height })
+    assert.deepEqual(buffers[i], page.capture())
+  }
+})

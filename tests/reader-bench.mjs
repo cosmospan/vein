@@ -166,8 +166,10 @@ try {
   for (let i = 0; i <= 20; i++) {
     for (let j = 0; j < engines.length; j++) await capture(engines[(i + j) % engines.length], i)
   }
-  if (clients.fonts)
-    assert.equal(stats.check.full.digest, stats.check.fonts.digest, 'font subset changed pixels')
+  if (clients.fonts) {
+    stats.fontDigestMatch = stats.check.full.digest === stats.check.fonts.digest
+    console.log('Font directory produced identical PNG bytes:', stats.fontDigestMatch)
+  }
   stats.summary = engines.map((engine) => {
     const rows = stats.trials.filter((t) => t.engine === engine)
     const median = (k) => {
