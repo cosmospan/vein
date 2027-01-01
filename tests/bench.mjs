@@ -233,6 +233,7 @@ report.summary = engines.map((engine) => {
     cliMs: median(trials.map((t) => t.cli?.ms)),
     cliPeakMiB: median(trials.map((t) => t.cli?.peakTreeMiB)),
     coldMs: median(trials.map((t) => t.coldMs)),
+    reflowMs: median(trials.map((t) => t.rows.find((row) => row.name === 'reflow')?.p50)),
     firstMs: median(trials.map((t) => t.rows.find((row) => row.name === 'first').ms)),
     coldPeakMiB: median(trials.map((t) => t.coldPeakMiB)),
     pagesPerSecond: stat('perSec'),

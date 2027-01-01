@@ -9,6 +9,7 @@ SOURCE  Local HTML path or HTTP(S) URL. Page scripts stay inert.
 
   doctor                         Check the runtime and render a tiny PNG
   observe SOURCE                 Inspect controls, geometry and warnings
+  viewports SOURCE --width LIST  Inspect one page at up to 16 comma-separated widths
   render SOURCE --out FILE       Write a PNG to a new path
   extract SOURCE --job FILE      Read fields from source DOM
   run SOURCE --job FILE          Observe, act, verify and extract
@@ -23,6 +24,7 @@ Runtime        VEIN_BACKEND=auto|native|wasm (auto prefers a local build)
 Exit           0 success or paused, 1 error, 2 incomplete or unverified
 
 node cli.mjs doctor
+node cli.mjs viewports examples/directory.html --width 390,800,1280
 node cli.mjs run examples/directory.html --job examples/job.json
 node cli.mjs render examples/directory.html --width 390 --out mobile.png`
 
@@ -74,9 +76,37 @@ async function main() {
   if (v.version) return console.log('vein ' + version)
   if (v.help || !cmd || cmd === 'help') return console.log(help)
   if (cmd === 'doctor' && !source) return doctor()
-  if (!source || extra.length || !['observe', 'render', 'extract', 'run', 'crawl', 'mcp'].includes(cmd))
+  if (
+    !source ||
+    extra.length ||
+    !['observe', 'viewports', 'render', 'extract', 'run', 'crawl', 'mcp'].includes(cmd)
+  )
     throw Error(help)
-  const { run, config, fields, viewport } = await import('./lib/run.mjs')
+  const { run, openSession } = await import('./lib/run.mjs')
+  // Jobs still go through the strict schema. An unconfigured observation
+  // needs only the default session, with no job to validate.
+  if (cmd === 'observe' && !v.job && !v.out && v.width === undefined && v.height === undefined) {
+    console.log(JSON.stringify((await openSession(source)).observe()))
+    return
+  }
+  const { config, fields, viewport } = await import('./lib/schema.mjs')
+  if (cmd === 'viewports') {
+    if (
+      Object.keys(v).some((k) => k !== 'width' && k !== 'height') ||
+      !/^\d+(?:,\d+){0,15}$/.test(v.width ?? '')
+    )
+      throw Error('viewports requires --width with 1 to 16 comma-separated widths and optional --height')
+    // Check every size before the first read. Retain observations only.
+    const sizes = v.width
+      .split(',')
+      .map((w) => viewport.parse({ width: Number(w), height: Number(v.height ?? 800) }))
+    const session = await openSession(source, sizes[0])
+    const views = sizes.map(({ width, height }, i) =>
+      i ? session.resize(width, height) : session.observe(),
+    )
+    console.log(JSON.stringify({ engine: 'vein', backend: views[0].backend, views }))
+    return
+  }
   const view =
     v.width !== undefined || v.height !== undefined
       ? viewport.parse({ width: Number(v.width ?? 1280), height: Number(v.height ?? 800) })

@@ -1,3 +1,4 @@
+import { catalog, viewports } from './bench-catalog.mjs'
 import { spawn } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { createServer } from 'node:net'
@@ -70,6 +71,32 @@ async function vein() {
       for (let j = 0; j < 3; j++) fn()
       await measure(key, ['capture', 'encode'].includes(key) ? 12 : 100, fn)
     }
+    // Same live DOM and full observation on both revisions. The old API
+    // needs a manual refresh after setting viewport dimensions.
+    const page = new Session(catalog)
+    const controls = (s) => s.observe().controls.map((c) => c.box)
+    const expected = viewports.map((width) => controls(new Session(catalog, 'about:blank', width, 800)))
+    for (const boxes of expected) {
+      assert.equal(boxes.length, 120)
+      assert.ok(boxes.at(-1)[1] > 800)
+    }
+    assert.notDeepEqual(expected[0], expected[1])
+    const resize = (i) => {
+      const index = i % viewports.length
+      const width = viewports[index]
+      let boxes
+      if (page.resize) boxes = page.resize(width, 800).controls.map((c) => c.box)
+      else {
+        page.W = width
+        page.refresh()
+        boxes = controls(page)
+      }
+      assert.deepEqual(boxes, expected[index])
+    }
+    await measure('firstResize', 1, resize)
+    resize(1)
+    resize(2)
+    await measure('reflow', 24, resize)
   }
 }
 async function external() {

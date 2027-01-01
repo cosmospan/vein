@@ -26,6 +26,13 @@ try {
   const node = (...args) => execFileSync(process.execPath, args, { cwd, env, encoding: 'utf8' })
   const cmd = (...args) => JSON.parse(node('cli.mjs', ...args))
   assert.equal(cmd('doctor').backend, 'wasm')
+  const sweep = cmd('viewports', 'examples/directory.html', '--width', '390,900,1280')
+  assert.equal(sweep.backend, 'wasm')
+  assert.deepEqual(
+    sweep.views.map((v) => v.viewport.width),
+    [390, 900, 1280],
+  )
+  assert.equal(sweep.views[1].controls[0].box[0], 744)
   // Static reads must work even when a native canvas module cannot be loaded.
   const blockRenderer = `
     import { registerHooks } from 'node:module'
@@ -49,6 +56,7 @@ try {
     import { registerHooks } from 'node:module'
     registerHooks({ resolve(name,context,next) {
       if (name==='@napi-rs/canvas') throw Error('Unexpected canvas')
+      if (name==='zod') throw Error('Unexpected job validator')
       return next(name,context)
     }})
   `
@@ -64,6 +72,7 @@ try {
     const [control] = s.observe().controls
     assert.equal(control.actionable,true)
     assert.deepEqual(control.box, [8,8,100,40])
+    assert.equal(s.resize(390,400).controls[0].actionable,true)
     assert.equal(s.frame.rasterized,false)
     assert.throws(() => s.frame.png(), /Unexpected canvas/)
   `,

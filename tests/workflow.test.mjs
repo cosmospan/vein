@@ -78,6 +78,7 @@ test('stdio MCP client connects, clicks once, inspects evidence and captures the
       'capture',
       'extract',
       'observe',
+      'resize',
     ])
     const call = async (name, args = {}) => {
       const r = await c.callTool({ name, arguments: args })
@@ -104,9 +105,26 @@ test('stdio MCP client connects, clicks once, inspects evidence and captures the
     const result = await call('extract', { fields: { category: '#menu h3' } })
     assert.equal(result.data.category, 'Categories')
     assert.equal(result.snapshot, click.snapshot)
+    const invalidSize = await c.callTool({ name: 'resize', arguments: { width: 0, height: 800 } })
+    assert.equal(invalidSize.isError, true)
+    assert.equal((await call('observe')).snapshot, click.snapshot)
+    const resized = await call('resize', { width: 900, height: 600 })
+    assert.deepEqual(resized.viewport, { width: 900, height: 600 })
+    assert.equal(resized.controls[0].box[0], 744)
+    assert.equal(
+      (
+        await call('act', {
+          ref: (await call('observe')).controls[0].ref,
+          expect: { selector: '#menu' },
+        })
+      ).status,
+      'not_visible',
+    )
     const img = await c.callTool({ name: 'capture', arguments: {} })
     assert.equal(img.content[0].mimeType, 'image/png')
     assert.ok(img.content[0].data.startsWith('iVBOR'))
+    const png = Buffer.from(img.content[0].data, 'base64')
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [900, 600])
   } finally {
     await c.close()
   }
@@ -303,4 +321,40 @@ test('network reads preserve split UTF-8, decompress HTML and bound decoded byte
     const blocked = new URL('http://127.0.0.1:' + port + '/')
     await assert.rejects(readSource(blocked, await scope(blocked)), /disallowed HTTP URL/)
   }
+})
+
+test('viewports validates all sizes before I/O and reuses one document', async (t) => {
+  const missing = 'examples/does-not-exist.html'
+  for (const widths of ['0', '390,', '390,4097', '1.5', '1,'.repeat(16) + '2']) {
+    await assert.rejects(
+      cmd('viewports', missing, '--width', widths),
+      (e) => !/ENOENT/.test(e.message) && /width|too_big|too_small/.test(e.message),
+    )
+  }
+  await assert.rejects(cmd('viewports', missing, '--width', '400', '--job', 'x'), /viewports requires/)
+  let requests = 0
+  const server = createServer((req, res) => {
+    requests++
+    res
+      .writeHead(200, { 'Content-Type': 'text/html' })
+      .end('<style>body{margin:0}a{display:block;width:50%;height:30px}</style><a href="/next">Next</a>')
+  })
+  await new Promise((r) => server.listen(0, '127.0.0.1', r))
+  t.after(() => server.close())
+  const result = await cmd(
+    'viewports',
+    'http://127.0.0.1:' + server.address().port,
+    '--width',
+    '390,900,1280',
+    '--height',
+    '420',
+  )
+  assert.equal(requests, 1)
+  assert.match(result.backend, /^(native|wasm)$/)
+  assert.deepEqual(
+    result.views.map((v) => v.controls[0].box[2]),
+    [195, 450, 640],
+  )
+  assert.ok(result.views.every((v) => v.viewport.height === 420))
+  assert.equal(new Set(result.views.map((v) => v.snapshot)).size, 3)
 })
