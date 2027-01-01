@@ -81,15 +81,15 @@ async function vein() {
       assert.ok(boxes.at(-1)[1] > 800)
     }
     assert.notDeepEqual(expected[0], expected[1])
-    const resize = (i) => {
+    const resize = (i, session = page) => {
       const index = i % viewports.length
       const width = viewports[index]
       let boxes
-      if (page.resize) boxes = page.resize(width, 800).controls.map((c) => c.box)
+      if (session.resize) boxes = session.resize(width, 800).controls.map((c) => c.box)
       else {
-        page.W = width
-        page.refresh()
-        boxes = controls(page)
+        session.W = width
+        session.refresh()
+        boxes = controls(session)
       }
       assert.deepEqual(boxes, expected[index])
     }
@@ -97,6 +97,14 @@ async function vein() {
     resize(1)
     resize(2)
     await measure('reflow', 24, resize)
+    // Include parse and initial layout so moving work to construction
+    // cannot manufacture a win for a typical three-width inspection.
+    await measure('threeWidths', 12, () => {
+      const session = new Session(catalog, 'about:blank', viewports[0], 800)
+      assert.deepEqual(controls(session), expected[0])
+      resize(1, session)
+      resize(2, session)
+    })
   }
 }
 async function external() {
