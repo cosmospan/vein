@@ -1,0 +1,63 @@
+name: Publish npm beta
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact beta version in VERSION
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: vein-npm
+  cancel-in-progress: false
+jobs:
+  check:
+    if: github.repository == 'cosmospan/vein' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Require a licensed beta and an exact version
+        env:
+          VERSION_INPUT: ${{ inputs.version }}
+        run: |
+          test -s LICENSE
+          test "$VERSION_INPUT" = "$(cat VERSION)"
+          node -e "const p=require('./package.json');if(!p.license || p.license==='UNLICENSED' || p.version!==process.env.VERSION_INPUT || !/^\d+\.\d+\.\d+-beta\.\d+$/.test(p.version)) process.exit(1)"
+  verify:
+    needs: check
+    uses: ./.github/workflows/development.yml
+  publish:
+    needs: verify
+    runs-on: ubuntu-24.04
+    environment: npm-beta
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-beta
+          path: package
+      - name: Publish the verified archive using npm trusted publishing
+        env:
+          VERSION_INPUT: ${{ inputs.version }}
+        run: |
+          cd package
+          tarball="vein-engine-$VERSION_INPUT.tgz"
+          expected=$(node -p "require('./manifest.json').integrity")
+          test "sha512-$(openssl dgst -sha512 -binary "$tarball" | openssl base64 -A)" = "$expected"
+          tar -xOf "$tarball" package/package.json | node -e "const p=JSON.parse(require('fs').readFileSync(0));if(p.private || !p.license || p.license==='UNLICENSED' || p.name!=='vein-engine' || p.version!==process.env.VERSION_INPUT) process.exit(1)"
+          npm publish "$tarball" --access public --tag beta --provenance --ignore-scripts --registry=https://registry.npmjs.org/
+          for attempt in {1..12}; do
+            if test "$(npm view "vein-engine@$VERSION_INPUT" dist.integrity --prefer-online)" = "$expected" && test "$(npm view vein-engine@beta version --prefer-online)" = "$VERSION_INPUT"; then exit 0; fi
+            sleep 5
+          done
+          echo 'Check npm registry propagation and integrity before retrying.' >&2
+          exit 1

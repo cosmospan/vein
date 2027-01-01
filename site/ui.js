@@ -78,14 +78,12 @@ JS`,
     'node cli.mjs mcp examples/directory.html',
     'Configure your MCP client to start the server over stdio using absolute paths. Call observe to get the Categories reference, then pass it to act with the expectation from examples/job.json.',
   ],
-  release: [
-    'Shell · v0.1.0-alpha.2',
-    `git clone --branch v0.1.0-alpha.2 --depth 1 https://github.com/cosmospan/vein.git vein-alpha
-cd vein-alpha
-npm ci --omit=dev --ignore-scripts
-npm run build:core
-node cli.mjs observe examples/directory.html`,
-    'The published alpha requires Node.js 26, Blood 0.0.27 and LLVM with wasm-ld. The bundled WebAssembly backend for Node.js and the doctor command are available in the development build.',
+  npm: [
+    'Shell · local package',
+    `npm ci --ignore-scripts
+npm run pack:beta
+npm run test:package`,
+    'Run from the Vein checkout to test the npm beta before publication. The installer verifies the local archive in a temporary project, including the CLI and TypeScript declarations.',
   ],
 }
 const choices = document.querySelectorAll('[data-guide]')
@@ -161,7 +159,7 @@ const topics = [
   ['Build native · Blood and LLVM', 'docs', () => jumpGuide('native')],
   ['Run the Node API', 'docs', () => jumpGuide('node')],
   ['Configure an MCP client', 'docs', () => jumpGuide('mcp')],
-  ['Published alpha · install', 'docs', () => jumpGuide('release')],
+  ['npm beta · test the package', 'docs', () => jumpGuide('npm')],
   ['Verify a click · live demo', 'engine', () => demo(true)],
   ['Blood core and source code', 'blood'],
   [

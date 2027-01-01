@@ -12,7 +12,34 @@
 
 The [Blood](https://blood-lang.org/) core runs natively or through bundled WebAssembly. Node.js handles parsing, fonts, and I/O. Page scripts stay inactive.
 
-> **0.2 development preview** · These examples run from a checkout with Node.js 26. The [published alpha](https://github.com/cosmospan/vein/releases/tag/v0.1.0-alpha.2) is an earlier build. The npm package is private.
+> **0.2.0-beta.1** · Registry publication is pending. The [GitHub alpha](https://github.com/cosmospan/vein/releases/tag/v0.1.0-alpha.2) is an earlier build.
+
+## Try the npm package
+
+Run the following from a fresh terminal with Git and Node.js 26. It creates separate source and consumer directories.
+
+~~~sh
+git clone --depth 1 https://github.com/cosmospan/vein.git
+cd vein
+npm ci --ignore-scripts
+npm run pack:beta
+mkdir ../vein-client
+cd ../vein-client
+npm init -y
+npm install ../vein/build/npm/vein-engine-0.2.0-beta.1.tgz
+npx vein doctor
+~~~
+
+Once the beta is on npm, install it with `npm install vein-engine@beta`. For a one-off diagnostic, run `npx --yes vein-engine@beta doctor`. The package includes TypeScript declarations. Save this example as `inspect.mjs` in your project and run `node inspect.mjs`.
+
+~~~js
+import { Session } from 'vein-engine'
+
+const page = new Session('<h1>Catalog</h1><a href="/items">Items</a>')
+console.log(page.read(['markdown', 'links']).data)
+~~~
+
+The examples below use repository fixtures. See the [npm guide](docs/npm.md) for installed CLI commands and MCP configuration.
 
 ## Verify your first click
 

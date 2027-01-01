@@ -89,7 +89,7 @@ export function buildGuide(output, version) {
     <article>
       <div class="eyebrow">Vein v${version}</div>
       <h1 id="guide">Developer <em>guide</em></h1>
-      <p>Install Vein, verify a click, and inspect the resulting frame. The examples use Node.js 26 and the development build.</p>
+      <p>Install Vein, verify a click, and inspect the resulting frame. The examples use Node.js 26 and the 0.2 beta checkout.</p>
     </article>`
   const groups = new Map([
     ['quickstart', 'Get started'],

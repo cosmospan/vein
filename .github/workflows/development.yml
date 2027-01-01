@@ -3,18 +3,43 @@ on:
   push:
     branches: [development/rendering]
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 concurrency:
   group: vein-development-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  package:
+    if: github.event.repository.private == false && github.repository == 'cosmospan/vein'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - name: Prepare the npm archive
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm audit --omit=dev --audit-level=high
+          npm run test:types
+          npm run pack:beta
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-beta
+          path: build/npm/
+          if-no-files-found: error
+          retention-days: 7
   portable:
+    needs: package
     if: github.event.repository.private == false && github.repository == 'cosmospan/vein'
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        os: [ubuntu-24.04, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
@@ -27,6 +52,16 @@ jobs:
           package-manager-cache: false
       - name: Verify a compiler-free checkout with bundled WASM
         run: npm run test:production
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-beta
+          path: build/npm
+      - name: Check the same tarball on every platform
+        env:
+          VEIN_AUDIT: '1'
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run test:package
 
   linux:
     if: github.event.repository.private == false && github.repository == 'cosmospan/vein'
@@ -73,8 +108,5 @@ jobs:
       - name: Check engine, agent workflows and reference geometry
         run: |
           node_modules/.bin/playwright install --with-deps chromium firefox
-          VEIN_REFERENCE=1 npm test
+          npm run gate
           npm run test:wasm
-          npm run test:production
-          node tools/site.mjs
-          node tools/site-test.mjs

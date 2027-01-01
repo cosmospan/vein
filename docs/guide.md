@@ -2,7 +2,33 @@
 
 [Quickstart](../README.md#verify-your-first-click) · [Playground](#playground-replay) · [CLI](#cli) · [Node API](#node-api) · [MCP](#mcp) · [Crawling](#crawl-and-resume) · [CSS](#css-coverage) · [Build](#build-and-test) · [Diagnostics](#backends-and-troubleshooting)
 
-These instructions target the **0.2 development checkout**. Run commands from the repository root using Node.js 26. For a different version, follow the documentation at its [release tag](https://github.com/cosmospan/vein/releases).
+The examples use Node.js 26 and the **0.2 beta checkout**. Run the source examples from the repository root. For a different version, follow the documentation at its [release tag](https://github.com/cosmospan/vein/releases).
+
+## Install the npm beta
+
+The `vein-engine` beta is in release testing. Use Node.js 26 and the local archive until the npm listing is available. These commands build the package from the checkout and install it into a separate project. No Blood compiler or browser download is needed.
+
+~~~sh
+npm ci --ignore-scripts
+npm run pack:beta
+mkdir ../vein-client
+cd ../vein-client
+npm init -y
+npm install ../vein/build/npm/vein-engine-0.2.0-beta.1.tgz
+npx vein doctor
+~~~
+
+After the registry release, use `npm install vein-engine@beta` in your project or `npx --yes vein-engine@beta doctor` for a one-off check. The npm package bundles the [Blood](https://blood-lang.org/) WASM runtime, the `vein` executable and TypeScript declarations.
+
+~~~sh
+node --input-type=module <<'JS'
+import { Session } from 'vein-engine'
+const page = new Session('<h1>Catalog</h1><a href="/items">Items</a>')
+console.log(page.read(['markdown', 'links']).data)
+JS
+~~~
+
+Use `npx vein` in place of `node cli.mjs` for installed commands. The remaining examples use the source checkout and its `examples/` fixtures.
 
 ## Playground replay
 
@@ -346,7 +372,7 @@ The core build produces a native static archive, shared library, C header and We
 npm run gate
 ~~~
 
-Use trusted fixtures for browser comparisons. Run `npm run gate` before an engine prerelease. The [release workflow](../.github/workflows/release.yml) assembles the static site from the committed WASM module, tests it with Chromium and publishes the static assets. The npm package remains private.
+Use trusted fixtures for browser comparisons. Run `npm run gate` before an engine prerelease. The [release workflow](../.github/workflows/release.yml) assembles the static site from the committed WASM module, tests it with Chromium and publishes the static assets. The [npm release procedure](npm-release.md) uses a separate workflow and the beta distribution tag.
 
 ### Linux reading view
 

@@ -13,7 +13,10 @@ async function checkGuide(p) {
   assert.equal(await p.locator('#quickstart img').evaluate((img) => img.naturalWidth), 1920)
   const read = (file) => readFileSync(file, 'utf8')
   const blocks = (text) => [...text.matchAll(/~~~(?:sh|json)\n([\s\S]*?)\n~~~/g)].map((m) => m[1])
-  const examples = [blocks(read('README.md'))[0], ...blocks(read('docs/guide.md'))]
+  const examples = [
+    blocks(read('README.md').split('## Verify your first click')[1])[0],
+    ...blocks(read('docs/guide.md')),
+  ]
   assert.deepEqual(await p.locator('.manual .command').allTextContents(), examples)
   assert.equal(await p.locator('button.copy').count(), examples.length)
   assert.ok(
@@ -312,7 +315,7 @@ try {
         ['native', 'VEIN_BACKEND=native'],
         ['node', 'index.mjs'],
         ['mcp', 'cli.mjs mcp'],
-        ['release', 'build:core'],
+        ['npm', 'npm run pack:beta'],
         ['shell', 'doctor'],
       ]) {
         await p.click('[data-guide="' + guide + '"]')
