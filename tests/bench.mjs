@@ -143,6 +143,7 @@ async function trial(engine, run) {
     : ''
   const start = performance.now()
   const child = fork(new URL('./bench-worker.mjs', import.meta.url), [engine, base, String(pages)], {
+    execArgv: env.BENCH_RETAIN === '1' ? ['--expose-gc'] : process.execArgv,
     env: {
       ...env,
       VEIN_BACKEND:
@@ -193,6 +194,11 @@ try {
     for (const engine of run % 2 ? engines : [...engines].reverse()) {
       try {
         const t = await trial(engine, run)
+        if (t.retained) {
+          const reference = report.trials.find((trial) => trial.retained)
+          if (reference)
+            assert.deepEqual(t.retained.png, reference.retained.png, 'retained PNG mismatch')
+        }
         report.trials.push(t)
         console.log(engine, run, t.version, t.backend || '')
         console.table(
@@ -242,6 +248,14 @@ report.summary = engines.map((engine) => {
     p95: stat('p95'),
     crawlPeakMiB: median(trials.map((t) => t.crawlPeakMiB)),
     peakTreeMiB: median(trials.map((t) => t.peakTreeMiB)),
+    ...(trials.length && trials.every((t) => t.retained)
+      ? Object.fromEntries(
+          ['heapUsed', 'arrayBuffers', 'rss'].map((key) => [
+            key + 'DeltaMiB',
+            median(trials.map(({ retained: r }) => (r.after[key] - r.before[key]) / 1048576)),
+          ]),
+        )
+      : {}),
   }
 })
 writeFileSync(output, JSON.stringify(report, null, 2) + '\n')

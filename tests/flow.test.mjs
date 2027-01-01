@@ -4,6 +4,47 @@ import { Session, parseDoc } from '../lib/session.mjs'
 import { stylesheet } from '../lib/style.mjs'
 const rect = (s, sel) => s.frame.elements.get(s.doc.querySelector(sel))?.box
 
+test('lazy captures trim long runs without losing visible words, underlines or later reflow', () => {
+  const block =
+    '<style>body{margin:0}p{margin:0;line-height:20px;font-family:monospace;text-decoration:underline}</style><p>'
+  const html = block + 'word '.repeat(60000) + '</p><a href="/">More</a>'
+  const s = new Session(html, 'test', 200, 103)
+  const first = s.frame
+  assert.ok(s.observe().controls[0].box[1] > 100000)
+  assert.equal(first.rasterized, false)
+  s.resize(420, 403)
+  for (const [frame, width, height] of [
+    [first, 200, 103],
+    [s.frame, 420, 403],
+  ]) {
+    const reference = new Session(block + 'word '.repeat(500) + '</p>', 'test', width, height)
+    assert.ok(frame.png().equals(reference.frame.png()))
+  }
+})
+
+test('non-interactive ancestors and empty controls cannot dispatch through descendants', () => {
+  for (const prefix of [
+    '<div style="pointer-events:none">',
+    '<fieldset disabled>',
+    '<fieldset disabled><legend>First</legend><legend>',
+  ]) {
+    const s = new Session(
+      prefix + '<button popovertarget="x"><span>Go</span></button><div popover id="x">Panel</div>',
+    )
+    const control = s.observe().controls[0]
+    assert.equal(control.actionable, false)
+    assert.equal(s.act(control.ref).status, 'not_actionable')
+  }
+  const empty = new Session(
+    '<button style="width:0;height:0;padding:0" popovertarget="x"><span>Child</span></button>',
+  )
+  assert.equal(empty.observe().controls[0].actionable, false)
+  const s = new Session(
+    '<fieldset disabled><legend><button popovertarget="x">Go</button></legend></fieldset><div popover id="x">Panel</div>',
+  )
+  assert.equal(s.observe().controls[0].actionable, true)
+})
+
 test('inline text, links and punctuation share a line and keep distinct hit boxes', () => {
   const s = new Session('<p>Read <a href="/a">this</a>, <b>then</b> <a href="/b">that</a>.</p>')
   const [a, b] = s.observe().controls

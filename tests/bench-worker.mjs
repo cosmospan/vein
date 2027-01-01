@@ -10,7 +10,7 @@ import assert from 'node:assert/strict'
 const [engine, base, count] = process.argv.slice(2)
 const rows = []
 const now = () => performance.now()
-let browser, service, load, version, backend, core
+let browser, service, load, version, backend, core, retain
 async function measure(name, n, fn, prepare) {
   const samples = []
   const start = now()
@@ -47,6 +47,43 @@ async function vein() {
     const s = new Session(await readSource(new URL(url), guard), url)
     const a = s.doc.querySelector('a')
     return [a.textContent, a.getAttribute('href'), ...s.frame.elements.get(a).box]
+  }
+  retain = async () => {
+    const { hash } = await import('node:crypto')
+    const pages = []
+    const make = (i) =>
+      new Session(
+        '<style>body{margin:0}p{line-height:20px;margin:0}</style><p>Page ' +
+          i +
+          ' ' +
+          'layout text '.repeat(30000) +
+          '</p><a href="/next">Continue</a>',
+        'retained',
+        640,
+        400,
+      )
+    // Warm font loading and the PNG encoder separately from retained pages.
+    make(0).frame.png()
+    function memory() {
+      global.gc()
+      global.gc()
+      const { heapUsed, arrayBuffers, rss } = process.memoryUsage()
+      return { heapUsed, arrayBuffers, rss }
+    }
+    const before = memory()
+    await measure('retain', 24, (i) => {
+      const s = make(i)
+      assert.equal(s.frame.rasterized, false)
+      const [link] = s.observe().controls
+      assert.equal(link.name, 'Continue')
+      assert.ok(link.box[1] > 400)
+      pages.push(s)
+    })
+    const after = memory()
+    // Force every retained session to remain live through the second sample.
+    const png = pages.map((s) => hash('sha256', s.frame.png(), 'hex'))
+    assert.equal(new Set(png).size, pages.length)
+    return { sessions: pages.length, wordsPerParagraph: 60002, before, after, png }
   }
   core = async () => {
     const html = readFileSync('examples/directory.html', 'utf8')
@@ -172,7 +209,8 @@ try {
   await measure('crawl', +count, (i) => check(i + 1))
   process.send({ crawled: true })
   if (core && process.env.BENCH_CORE !== '0') await core()
-  process.send({ version, backend, rows })
+  const retained = retain && process.env.BENCH_RETAIN === '1' ? await retain() : undefined
+  process.send({ version, backend, rows, retained })
 } finally {
   await browser?.close().finally(() => service?.kill())
   service?.kill()
