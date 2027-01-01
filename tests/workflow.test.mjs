@@ -160,6 +160,7 @@ test('stdio MCP client connects, clicks once, inspects evidence and captures the
       'doctor',
       'extract',
       'observe',
+      'read',
       'resize',
     ])
     const call = async (name, args = {}) => {
@@ -192,6 +193,12 @@ test('stdio MCP client connects, clicks once, inspects evidence and captures the
     const result = await call('extract', { fields: { category: '#menu h3' } })
     assert.equal(result.data.category, 'Categories')
     assert.equal(result.snapshot, click.snapshot)
+    const doc = await call('read', { formats: ['text', 'links'] })
+    assert.equal(doc.snapshot, click.snapshot)
+    assert.match(doc.data.text, /Categories/)
+    const pdf = await c.callTool({ name: 'capture', arguments: { format: 'pdf', fullPage: true } })
+    assert.equal(pdf.content[0].resource.mimeType, 'application/pdf')
+    assert.ok(pdf.content[0].resource.blob.startsWith('JVBER'))
     const invalidSize = await c.callTool({ name: 'resize', arguments: { width: 0, height: 800 } })
     assert.equal(invalidSize.isError, true)
     assert.equal((await call('observe')).snapshot, click.snapshot)

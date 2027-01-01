@@ -1,4 +1,5 @@
 // Public Node entry point. All operations use the same Blood backend.
+export { readDocument } from './lib/document.mjs'
 export { doctor } from './lib/doctor.mjs'
 export { backend } from './lib/core.mjs'
 export { Session, scrape, staticPage } from './lib/session.mjs'

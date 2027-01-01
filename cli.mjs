@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util'
 import { readFile, writeFile } from 'node:fs/promises'
+import { formats } from './lib/formats.mjs'
 import { version } from './lib/version.mjs'
 import { parseViewport } from './lib/viewport.mjs'
 
@@ -11,10 +12,14 @@ SOURCE  Local HTML path or HTTP(S) URL. Page scripts stay inert.
   doctor                         Check layout, resizing, hit testing and PNG output
   observe SOURCE                 Inspect controls, geometry and warnings
   viewports SOURCE --width LIST  Inspect one page at up to 16 comma-separated widths
+  text | markdown | html SOURCE  Read a document, optionally save with --out FILE
+  links | metadata | tables SOURCE  Read structured data as JSON
   render SOURCE --out FILE       Write a PNG to a new path
+  screenshot | pdf SOURCE --out FILE [--full-page]  Save a PNG or raster PDF
   extract SOURCE --job FILE      Read fields from source DOM
   run SOURCE --job FILE          Observe, act, verify and extract
   crawl SOURCE --job FILE        Follow matching links in scope
+  serve SOURCE                   Start a token-protected HTTP session on loopback
   mcp SOURCE                     Serve one page on stdio
 
 Scene options  --width N --height N (1–4096, default 1280 × 800)
@@ -46,6 +51,7 @@ async function main() {
           { type: 'string' },
         ]),
       ),
+      'full-page': { type: 'boolean' },
       resume: { type: 'boolean' },
       help: { type: 'boolean' },
       version: { type: 'boolean' },
@@ -53,12 +59,28 @@ async function main() {
   })
   if (v.version) return console.log('vein ' + version)
   if (v.help || !cmd || cmd === 'help') return console.log(help)
+  if (v['full-page'] && !['screenshot', 'pdf'].includes(cmd))
+    throw Error(cmd + ' does not accept --full-page')
+  if (formats.includes(cmd)) {
+    if (!source || extra.length || Object.keys(v).some((k) => k !== 'out') || v.out === '')
+      throw Error(cmd + ' requires SOURCE and optional --out FILE')
+    const { readDocument } = await import('./lib/document.mjs')
+    const { data, ...info } = await readDocument(source, [cmd])
+    if (v.out) {
+      const value = data[cmd]
+      await writeFile(v.out, typeof value === 'string' ? value : JSON.stringify(value, null, 2), {
+        flag: 'wx',
+      })
+      return console.log(JSON.stringify({ ...info, out: v.out }))
+    }
+    return console.log(JSON.stringify({ ...info, data }))
+  }
   if (cmd !== 'crawl' && cmd !== 'viewports') {
     for (const key of Object.keys(v)) {
       if (
         ['checkpoint', 'batch', 'pages', 'depth', 'link', 'resume'].includes(key) ||
         cmd === 'doctor' ||
-        (cmd === 'mcp' && !['width', 'height'].includes(key))
+        (['mcp', 'serve'].includes(cmd) && !['width', 'height'].includes(key))
       )
         throw Error(cmd + ' does not accept --' + key)
     }
@@ -67,7 +89,18 @@ async function main() {
   if (
     !source ||
     extra.length ||
-    !['observe', 'viewports', 'render', 'extract', 'run', 'crawl', 'mcp'].includes(cmd)
+    ![
+      'observe',
+      'viewports',
+      'render',
+      'extract',
+      'run',
+      'crawl',
+      'mcp',
+      'serve',
+      'screenshot',
+      'pdf',
+    ].includes(cmd)
   )
     throw Error(help)
   const size = (width) =>
@@ -89,7 +122,20 @@ async function main() {
     return
   }
   const view = v.width !== undefined || v.height !== undefined ? size(v.width) : undefined
+  if (cmd === 'serve') {
+    const { serveHTTP } = await import('./lib/server.mjs')
+    const { url, token } = await serveHTTP(source, view)
+    return console.log(JSON.stringify({ url, token }))
+  }
   if (cmd === 'mcp') return (await import('./lib/mcp.mjs')).serve(source, view)
+  if (['screenshot', 'pdf'].includes(cmd)) {
+    if (!v.out || v.job !== undefined) throw Error(cmd + ' requires --out and does not accept --job')
+    const { openSession } = await import('./lib/run.mjs')
+    const page = await openSession(source, view)
+    const options = { format: cmd === 'pdf' ? 'pdf' : 'png', fullPage: !!v['full-page'] }
+    await writeFile(v.out, page.capture(options), { flag: 'wx' })
+    return console.log(JSON.stringify({ ...page.observe(), ...options, out: v.out }))
+  }
   if (cmd === 'render' && !v.out) throw Error('render requires --out')
   const { run, openSession } = await import('./lib/run.mjs')
   if (!v.job && ['observe', 'render', 'run'].includes(cmd)) {

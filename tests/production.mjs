@@ -49,6 +49,9 @@ try {
     [390, 900, 1280],
   )
   assert.equal(sweep.views[1].controls[0].box[0], 744)
+  const pdf = inspect('pdf', 'examples/directory.html', '--full-page', '--out', 'directory.pdf')
+  assert.equal(pdf.backend, 'wasm')
+  assert.equal(readFileSync(join(cwd, 'directory.pdf')).subarray(0, 5).toString(), '%PDF-')
   const preview = inspect('render', 'examples/directory.html', '--width', '900', '--out', 'preview.png')
   assert.equal(preview.controls[0].box[0], 744)
   assert.equal(readFileSync(join(cwd, 'preview.png')).readUInt32BE(16), 900)
@@ -76,7 +79,9 @@ try {
     '--input-type=module',
     '-e',
     `
-      import { scrape } from './index.mjs'
+      import { scrape,readDocument } from './index.mjs'
+      const doc=await readDocument('examples/directory.html',['text','markdown','links'])
+      if(!doc.data.markdown.includes('# Package index')||!doc.data.links.length) throw Error('Document API failed')
       const result = await scrape('examples/directory.html',{title:'h1'})
       if (result.data.title !== 'Package index') throw Error('Static API failed')
     `,
