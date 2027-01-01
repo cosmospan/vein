@@ -94,6 +94,7 @@ The first line lists **Viewport**, **Waypoint**, **Ledger**, and **Palette**. Th
 | Inspect a page or save a PNG | `node cli.mjs --help` | [CLI commands](docs/guide.md#cli) |
 | Export Markdown, links or tables | `node cli.mjs markdown examples/directory.html` | [Document formats](docs/guide.md#document-exports) |
 | Save a full-page PDF | `node cli.mjs pdf examples/directory.html --full-page --out directory.pdf` | [Capture options](docs/guide.md#document-exports) |
+| Render a list of trusted pages | `node cli.mjs batch examples/sources.json` | [Batch requests](docs/guide.md#batch-requests) |
 | Connect a local HTTP client | `node cli.mjs serve examples/directory.html` | [HTTP session](docs/guide.md#local-http-session) |
 | Keep a session across actions | `openSession()` | [Node API](docs/guide.md#node-api) |
 | Give an agent access to one page | `node cli.mjs mcp examples/directory.html` | [MCP configuration](docs/guide.md#mcp) |

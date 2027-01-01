@@ -61,6 +61,9 @@ try {
   const example = readFileSync(join(installed, 'README.md'), 'utf8').split('~~~js\n')[1].split('~~~')[0]
   writeFileSync(path('inspect.mjs'), example)
   assert.match(node('inspect.mjs'), /Catalog/)
+  const batch = readFileSync(join(installed, 'README.md'), 'utf8').split('~~~js\n')[2].split('~~~')[0]
+  writeFileSync(path('batch.mjs'), batch)
+  assert.match(node('batch.mjs'), /# Catalog/)
   assert.equal(readFileSync(path('mobile.png')).readUInt32BE(16), 390)
   cli('pdf', 'sample.html', '--out', 'sample.pdf')
   assert.equal(readFileSync(path('sample.pdf')).subarray(0, 5).toString(), '%PDF-')

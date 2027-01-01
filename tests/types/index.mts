@@ -1,6 +1,7 @@
 import {
   Session,
   readDocument,
+  serveBatch,
   doctor,
   backend,
   openSession,
@@ -47,3 +48,9 @@ opened.act(ref, { selector: '#panel', gap: 2 })
 opened.read(['javascript'])
 // @ts-expect-error SVG capture isn't supported
 page.capture({ format: 'svg' })
+
+const service = await serveBatch({ home: 'test.html' })
+const address: string = service.url
+const close: Promise<void> = service.close()
+// @ts-expect-error Manifest entries must be strings
+await serveBatch({ home: 1 })

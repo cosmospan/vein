@@ -66,6 +66,7 @@ node cli.mjs --help
 | `text`, `markdown`, `html`, `links`, `metadata`, `tables` | [Document exports](#document-exports) with optional file output |
 | `render` | PNG capture at the requested viewport |
 | `screenshot`, `pdf` | PNG or raster PDF with optional `--full-page` |
+| `batch` | [Fresh screenshots and Markdown by source ID](#batch-requests) |
 | `serve` | [Authenticated local HTTP session](#local-http-session) |
 | `run` | A job with optional action, expectation, extraction and capture |
 | `crawl` | Page records, failures, skipped links and the remaining queue |
@@ -128,6 +129,10 @@ Treat all exported content as untrusted. Sanitize HTML and rendered Markdown bef
 
 `session.capture()` returns PNG bytes. PDF embeds one raster image at 96 CSS pixels per inch. Text in the PDF is part of the image. With `fullPage: true`, Vein extends the output vertically to include laid-out content at the original viewport width. Height media queries, viewport units and control references retain their original values. Fixed overlays appear once. Pages taller than 4,096 px return an error. Use viewport capture for longer documents.
 
+### Text rendering
+
+The CLI uses the system text renderer and looks up fonts on demand. Set `VEIN_TEXT_RENDERER=portable` for the canvas library's portable renderer. Font availability and fallback still affect line breaks and pixels. The Node API respects the host application's canvas settings. For consistent results, pin the OS, font files and renderer. Vein estimates the normal line gap for Times New Roman, Arial and their Liberation equivalents. Use explicit line heights for precise spacing.
+
 ## Local HTTP session
 
 Run `node cli.mjs serve examples/directory.html`. The first line contains a loopback URL and a fresh bearer token. Keep that line private. Pass the two values as `VEIN_URL` and `VEIN_TOKEN` in a second terminal.
@@ -140,6 +145,32 @@ curl -fsS "$VEIN_URL/read" -H "Authorization: Bearer $VEIN_TOKEN" \
 Each POST uses the same page. The routes `/observe`, `/resize`, `/act`, `/extract`, `/read` and `/capture` take the JSON arguments in the [MCP table](#mcp). Send `{}` to observe. Capture returns raw PNG or PDF bytes. Check `X-Vein-Snapshot` to correlate responses with the current session.
 
 The server binds only to 127.0.0.1 on an OS-assigned port. Requests with an Origin header, an invalid token or a body over 64 KiB are refused. The launching command chooses the document. Clients cannot navigate, evaluate scripts or write server files. The API uses Vein's own routes. CDP and WebDriver are unsupported. Stop the process with Ctrl+C to invalidate the token.
+
+## Batch requests
+
+Use `batch` to capture independent pages without starting a process per page. The launcher supplies a trusted JSON object mapping IDs to HTML paths or HTTP(S) URLs. Local paths resolve from the launch directory. Each request opens the source again. DOMs, popovers and action references stay local to one request.
+
+~~~sh
+node cli.mjs batch examples/sources.json
+~~~
+
+Keep the printed URL and token private. Set `VEIN_URL` and `VEIN_TOKEN` in another terminal as for the local session.
+
+~~~sh
+curl -fsS "$VEIN_URL/v1/markdown" -H "Authorization: Bearer $VEIN_TOKEN" \
+  -H 'Content-Type: application/json' -d '{"id":"directory"}'
+curl -fsS "$VEIN_URL/v1/screenshot" -H "Authorization: Bearer $VEIN_TOKEN" \
+  -H 'Content-Type: application/json' -d '{"id":"overlay","width":800,"height":600}' -o overlay.png
+~~~
+
+The endpoints return Markdown or PNG bytes and an `X-Vein-Backend` header. Markdown reads the source DOM. PNG uses the full static renderer. Scripts remain inert. Use `observe` separately to inspect layout warnings. Requests cannot supply URLs, paths or code. Only register sources you trust the client to read repeatedly, including any private network destinations.
+
+- Up to 1,024 IDs of 1–64 ASCII letters, digits, hyphens or underscores.
+- Both screenshot dimensions are required. Each must be 1–4,096 and their product at most 2,097,152.
+- The service accepts up to 16 outstanding requests and runs four jobs at once. Retry HTTP 503 with backoff. HTTP 400 indicates invalid arguments, a failed source read or an unsupported operation.
+- The loopback, token, Origin and body limits match the local session. Source reads retain the HTML content type, redirect refusal, timeout and size checks. The service does not crawl links.
+
+In Node, `const service = await serveBatch({ directory: 'examples/directory.html' })` returns `url`, `token` and `close()`. Import `serveBatch` from `./index.mjs` in the checkout. Call `await service.close()` in a `finally` block.
 
 ## Compare viewports
 

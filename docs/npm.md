@@ -51,6 +51,29 @@ await writeFile('mobile.png', page.capture(), { flag: 'wx' })
 
 Use `readDocument` for source data. It skips layout and painting. Use `openSession` for control bounds, responsive layouts, popover actions and captures. Treat exported HTML, Markdown and URLs as untrusted input.
 
+## Repeated requests
+
+Start one local service for a set of trusted sources. Each request reads the selected source again. The client can only request IDs from the manifest.
+
+~~~js
+import { serveBatch } from 'vein-engine'
+
+const service = await serveBatch({ catalog: 'sample.html' })
+try {
+  const response = await fetch(service.url + '/v1/markdown', {
+    method: 'POST',
+    headers: { authorization: 'Bearer ' + service.token, 'content-type': 'application/json' },
+    body: JSON.stringify({ id: 'catalog' }),
+  })
+  if (!response.ok) throw Error('HTTP ' + response.status)
+  console.log(await response.text())
+} finally {
+  await service.close()
+}
+~~~
+
+For PNG bytes, POST `{"id":"catalog","width":800,"height":600}` to `/v1/screenshot`. Keep the token private. See the [batch limits](https://github.com/cosmospan/vein/blob/main/docs/guide.md#batch-requests).
+
 ## MCP
 
 Replace the source with an absolute HTML path or a trusted URL. This configuration gives the client access to one document.

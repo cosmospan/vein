@@ -139,7 +139,7 @@ test('batch only accepts fixed IDs, re-reads each source and isolates concurrent
   assert.equal(hits, 3)
   const jobs = Array.from({ length: 16 }, (_, i) => ({
     id: i % 2 ? 'home' : 'other',
-    width: 360 + i,
+    width: i < 8 ? 360 + i : 370,
     height: 240,
   }))
   const buffers = await Promise.all(
