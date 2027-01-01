@@ -10,6 +10,7 @@
     "build:reader": "npm run build:core && sh tools/build-reader.sh",
     "test:reader": "node --test tests/reader.mjs",
     "bench:service": "node tests/service-bench.mjs",
+    "bench:size": "npm run pack:beta && node tests/size-bench.mjs",
     "bench:reader": "node tests/reader-bench.mjs",
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
     "render": "node cli.mjs render",

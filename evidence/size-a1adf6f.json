@@ -1,0 +1,727 @@
+{
+  "revision": "a1adf6f950317982c9081e9a85af31a2101a04dc",
+  "platform": "linux",
+  "arch": "x64",
+  "node": "v26.8.1",
+  "npm": "11.19.1",
+  "clients": [
+    {
+      "name": "vein",
+      "version": "vein 0.2.0-beta.1",
+      "installedBytes": 59379451,
+      "compressedBytes": 19587115,
+      "packages": [
+        {
+          "name": "@hono/node-server",
+          "version": "2.2.0",
+          "integrity": "sha512-eRiJ2DMgLE5RPSUmU/MApJpXf5TqK3RnGdqXldPExzX/90FdXN4o92r4TDSXowMSEJ6HSNJB6XfBiuiGsqdP4g==",
+          "bytes": 38689
+        },
+        {
+          "name": "@modelcontextprotocol/sdk",
+          "version": "1.32.3",
+          "integrity": "sha512-S6tReHTa9RR8WYYnofFPnLG4nqKWAQV6Oso4565HRMaPf0UwwMnfjM1SM+7wwVWhnleXTxuf0C1C6CAqUjE90w==",
+          "bytes": 620790
+        },
+        {
+          "name": "@napi-rs/canvas",
+          "version": "1.2.1",
+          "integrity": "sha512-dTFJYKi4eE9Yr9FlLi7hN/Q+15VVmpnA1HrKkTzGQuWiVw5MWBL2reLXAaXUMENmzKxtlqYCtCp1NIeQqx+uEA==",
+          "bytes": 50673
+        },
+        {
+          "name": "@napi-rs/canvas-linux-x64-gnu",
+          "version": "1.2.1",
+          "integrity": "sha512-1/7y8Yx589PcQE8Xuvc0ZLRwEsjA1FonfV+ZWUS4s+pwI6Aa5i+VHUhAv+pR1692A+mIjuaH5FpH89+CFK0Nng==",
+          "bytes": 14887919
+        },
+        {
+          "name": "accepts",
+          "version": "2.0.0",
+          "integrity": "sha512-5cvg6CtKwfgdmVqY1WIiXKc3Q1bkRqGLi+2W/6ao+6Y7gu/RCwRuAhGEzh5B4KlszSuTLgZYuqFqo5bImjNKng==",
+          "bytes": 5460
+        },
+        {
+          "name": "ajv",
+          "version": "8.21.0",
+          "integrity": "sha512-Eyl0v5TPG03C86vR1zCZ0FWzVkgnLBKhjRcw9UgatB4nKgQtjdyJkfz2ZZtELcr8Mi/8hYgaHs8dDN5vRkwgTA==",
+          "bytes": 219687
+        },
+        {
+          "name": "ajv-formats",
+          "version": "3.0.1",
+          "integrity": "sha512-8iUql50EUR+uUcdRQ3HDqa6EVyo3docL8g5WJ3FNcWmu62IbkGUue/pEyLBW8VGKKucTPgqeks4fIU1DA4yowQ==",
+          "bytes": 15999
+        },
+        {
+          "name": "async-function",
+          "version": "1.0.0",
+          "integrity": "sha512-hsU18Ae8CDTR6Kgu9DYf0EbCr/a5iGL0rytQDobUcdpYOKokk8LEjVphnXkDkgpi0wYVsqrXuP0bZxJaTqdgoA==",
+          "bytes": 4380
+        },
+        {
+          "name": "async-generator-function",
+          "version": "1.0.0",
+          "integrity": "sha512-+NAXNqgCrB95ya4Sr66i1CL2hqLVckAk7xwRYWdcm39/ELQ6YNn1aw5r0bdQtqNZgQpEWzc5yc/igXc7aL5SLA==",
+          "bytes": 4504
+        },
+        {
+          "name": "body-parser",
+          "version": "2.4.0",
+          "integrity": "sha512-Ifk1KcLrxaGt1occQagQNFNNOqRt1LFuehEnHHzB8Z6cRgIxRU1TBaiIsUiCdA+gy5PL7Y1IX31DNKkRmxtXjQ==",
+          "bytes": 11417
+        },
+        {
+          "name": "content-type",
+          "version": "2.1.0",
+          "integrity": "sha512-mj7UPXE0jaqaOsukNZRUEfEi2AcL7C/vwmwcHV0O97eO1E1pxBZuyjlZrx5seTaNBg1U6+o35wpa35Qfcc+7ag==",
+          "bytes": 6227
+        },
+        {
+          "name": "boolbase",
+          "version": "2.0.0",
+          "integrity": "sha512-DkVaaQHymRhpYEYo9x1oo7Q7B0Y6KJUsjm3c9eTyFDby4MHLBTwZ6ZDWBel5zrYxj1WsZgC5oLpiz+93MluXeA==",
+          "bytes": 1622
+        },
+        {
+          "name": "bytes",
+          "version": "3.1.2",
+          "integrity": "sha512-/Nf7TyzTx6S3yRJObOAV7956r8cr2+Oj8AC5dt8wSP3BQAoeX58NoHyCU8P8zGkNXStjTSi6fzO6F0pBdcYbEg==",
+          "bytes": 4496
+        },
+        {
+          "name": "call-bind-apply-helpers",
+          "version": "1.0.2",
+          "integrity": "sha512-Sp1ablJ0ivDkSzjcaJdxEunN5/XvksFJ2sMBFfq6x0ryhQV/2b/KwFe21cMpmHtPOSij8K99/wSfoEuTObmuMQ==",
+          "bytes": 6067
+        },
+        {
+          "name": "call-bound",
+          "version": "1.0.4",
+          "integrity": "sha512-+ys997U96po4Kx/ABpBCqhA9EuxJaQWDQg7295H4hBphv3IZg0boBKuwYpt4YXp6MZ5AmZQnU/tyMTlRpaSejg==",
+          "bytes": 6382
+        },
+        {
+          "name": "content-disposition",
+          "version": "2.0.1",
+          "integrity": "sha512-e+H0ZXHSWYrENhQzw1LPuP4oF5MzVKmDU6d3hxlvaPEYLLg62MxtQNPRx4SYSuYJSBUgnQIG4HIN2tEtNv7Dog==",
+          "bytes": 11612
+        },
+        {
+          "name": "content-type",
+          "version": "1.0.5",
+          "integrity": "sha512-nTjqfcBFEipKdXCv4YDQWCfmcLZKm81ldF0pAopTvyrFGVbcR6P/VAAd5G7N+0tTr8QqiU0tFadD6FK4NtJwOA==",
+          "bytes": 3914
+        },
+        {
+          "name": "cookie",
+          "version": "0.7.2",
+          "integrity": "sha512-yki5XnKuf750l50uGTllt6kKILY4nQ1eNIQatoXEByZ5dWgnKqbnqmTrBE5B4N7lrMJKQ2ytWMiTO2o0v6Ew/w==",
+          "bytes": 8220
+        },
+        {
+          "name": "cookie-signature",
+          "version": "1.2.2",
+          "integrity": "sha512-D76uU73ulSXrD1UXF4KE2TMxVVwhsnCgfAyTg9k8P6KGZjlXKrOLe4dJQKI3Bxi5wjesZoFXJWElNWBjPZMbhg==",
+          "bytes": 2524
+        },
+        {
+          "name": "cors",
+          "version": "2.8.6",
+          "integrity": "sha512-tJtZBBHA6vjIAaF6EnIaq6laBBP9aq/Y3ouVJjEfoHbRBcHBAHYcMh/w8LDrk2PvIMMq8gmopa5D4V8RmbrxGw==",
+          "bytes": 6456
+        },
+        {
+          "name": "cross-spawn",
+          "version": "7.1.2",
+          "integrity": "sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==",
+          "bytes": 8790
+        },
+        {
+          "name": "css-select",
+          "version": "7.0.0",
+          "integrity": "sha512-snmjEVXy+1LnwXdxhYvTMj1d9tOh4HxkA1YmoayVBeeyR2C14Pum7fcxJIm4SswYspVy866eYNwlH6xC3/VH5g==",
+          "bytes": 44543
+        },
+        {
+          "name": "css-tree",
+          "version": "3.1.0",
+          "integrity": "sha512-0eW44TGN5SQXU1mWSkKwFstI/22X2bG1nYzZTYMAWjylYURhse752YgbE4Cx46AC+bAvI+/dYTPRk1LqSUnu6w==",
+          "bytes": 308019
+        },
+        {
+          "name": "css-what",
+          "version": "8.1.0",
+          "integrity": "sha512-P7VMq265N8+Qgb8o6dPpyGgq4oPa8kLaLKOadQva5Tk+JwPALXRh9TIqN3U4moxXJIUFrMFbgqg9D54FuWpGgQ==",
+          "bytes": 40655
+        },
+        {
+          "name": "cssomnom",
+          "version": "0.1.13",
+          "integrity": "sha512-vK9QTnTYcibHYRZACA+IQXonlEkhuEvngdSqKFS3h2ZWMlV83sgbUvLgFFC+sPq7MRCEi9JlYbFHgwTYK2oXUg==",
+          "bytes": 201954
+        },
+        {
+          "name": "debug",
+          "version": "4.4.3",
+          "integrity": "sha512-RGwwWnwQvkVfavKVt22FGLw+xYSdzARwm0ru6DhTVA3umU5hZc28V3kO4stgYryrTlLpuvgI9GiijltAjNbcqA==",
+          "bytes": 13449
+        },
+        {
+          "name": "depd",
+          "version": "2.0.0",
+          "integrity": "sha512-g7nH6P6dyDioJogAAGprGpCtVImJhpPk/roCzdb3fIh61/s/nPsfR6onyMwkCAR/OlC3yBC0lESvUoQEAssIrw==",
+          "bytes": 8374
+        },
+        {
+          "name": "dom-serializer",
+          "version": "3.2.0",
+          "integrity": "sha512-qSwy2wBIDAEcElArdIvo2TIarfWJuyKrtmNFPQ43l3ADeEdvXxTcmjFKb+Xw+1ryolATMQLCsecVnypTnFeHKg==",
+          "bytes": 15316
+        },
+        {
+          "name": "domelementtype",
+          "version": "3.0.0",
+          "integrity": "sha512-umCQid3jKbDmVjx8jGaW7uUykm4DEUeyV21hPxNMo2nV955DhUThwqyOIDtreepP31hl84X7G5U9ZfsWvIB3Pg==",
+          "bytes": 2678
+        },
+        {
+          "name": "domhandler",
+          "version": "6.0.1",
+          "integrity": "sha512-gYzvtM72ZtxQO0T048kd6HWSbbGCNOUwcnfQ01cqIJ4X2IYKFFHZ5mKvrQETcFXxsRObZulDaKmy//R7TPtsBg==",
+          "bytes": 8823
+        },
+        {
+          "name": "domutils",
+          "version": "4.1.2",
+          "integrity": "sha512-oSgrKh9KaGyxAsJSThQksmgAExC1H+pns6jiR63KYshmOIO96L5mt77RwcjsVT9SyRH/AyjLOVqORK49HQ+XAg==",
+          "bytes": 37145
+        },
+        {
+          "name": "dunder-proto",
+          "version": "1.0.1",
+          "integrity": "sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A==",
+          "bytes": 5049
+        },
+        {
+          "name": "ee-first",
+          "version": "1.1.1",
+          "integrity": "sha512-WMwm9LhRUo+WUaRN+vRuETqG89IgZphVSNkdFgeb6sS/E4OrDIN7t48CAewSHXc6C8lefD8KKfr5vY61brQlow==",
+          "bytes": 2733
+        },
+        {
+          "name": "encodeurl",
+          "version": "2.0.3",
+          "integrity": "sha512-mIteYONiEfc4xWf2F1WXovh1c8npzS00vNeiUPdwFF+QlVJni+gNvpQltLMQhob8rew/bWWc/bGTuUr0EUGt0w==",
+          "bytes": 3359
+        },
+        {
+          "name": "entities",
+          "version": "9.0.0",
+          "integrity": "sha512-oJFNDJg3kTPwAD1cNn2+WmUq4wFoo09npc3Ydf1D7ED4smRiWrsKnaLxykrTWgyGEcusc87P5dxlAleol9kpkg==",
+          "bytes": 92324
+        },
+        {
+          "name": "es-define-property",
+          "version": "1.0.1",
+          "integrity": "sha512-e3nRfgfUZ4rNGL232gUgX06QNyyez04KdjFrF+LTRoOXmrOgFKDg4BCdsjW8EnT69eqdYGmRpJwiPVYNrCaW3g==",
+          "bytes": 4431
+        },
+        {
+          "name": "es-errors",
+          "version": "1.3.0",
+          "integrity": "sha512-Zf5H2Kxt2xjTvbJvP2ZWLEICxA6j+hAmMzIlypy4xcBg1vKVnx89Wy0GbS+kf5cwCVFFzdCFh2XSCFNULS6csw==",
+          "bytes": 5338
+        },
+        {
+          "name": "es-object-atoms",
+          "version": "1.1.2",
+          "integrity": "sha512-HWcBoN6NileqtSydK2FqHbS/LoDd2pqrnQHLyJzBj4kOp/ky2MWMN694xOfkK8/SnUsW2DH7EfyVlydKCsm1Zw==",
+          "bytes": 4820
+        },
+        {
+          "name": "escape-html",
+          "version": "1.0.3",
+          "integrity": "sha512-NiSupZ4OeuGwr68lGIeym/ksIZMJodUGOSCZ/FSnTxcrekbvqrgdUxlJOMpijaKZVjAJrWrGs/6Jy8OMuyj9ow==",
+          "bytes": 1917
+        },
+        {
+          "name": "etag",
+          "version": "1.8.1",
+          "integrity": "sha512-aIL5Fx7mawVa300al2BnEE4iNvo1qETxLrPI/o05L7z6go7fCw1J6EQmbK4FmJ2AS7kgVF/KEZWufBfdClMcPg==",
+          "bytes": 4386
+        },
+        {
+          "name": "eventsource",
+          "version": "3.0.7",
+          "integrity": "sha512-CRT1WTyuQoD771GW56XEZFQ/ZoSfWid1alKGDYMmkt2yl8UXrVR4pspqWNEcqKvVIzg6PAltWjxcSSPrboA4iA==",
+          "bytes": 24507
+        },
+        {
+          "name": "eventsource-parser",
+          "version": "3.1.2",
+          "integrity": "sha512-/5t4SYyW9BKNYLq0xUpyZlEILwcKHo60oz4fQWIUuLiWuP1rCOfEj+yKX2Yby2dgwFW+Uz3mGPN+VUKIXq+FYA==",
+          "bytes": 24199
+        },
+        {
+          "name": "express",
+          "version": "5.3.0",
+          "integrity": "sha512-qCqy1xSoaugxOD4IVHb1ZWdkvCF2W3aE2okKouWj8VwJ+ztskSiXoBnCSJqfKT+cVPJhuJqe9YLbY425+Zh00g==",
+          "bytes": 22968
+        },
+        {
+          "name": "express-rate-limit",
+          "version": "8.7.6",
+          "integrity": "sha512-dJhOEVq65pkGdDvM1sw/w8FbZTC+zvbfK53sW/7wXLnIaNw6p9lD9R5jz87T1XAyOKrxU8ICDlibW9VvlZ9p4Q==",
+          "bytes": 33943
+        },
+        {
+          "name": "fast-deep-equal",
+          "version": "3.1.5",
+          "integrity": "sha512-FtbypQDYF6ec2oKHa0VSv9i/6OLyorn5YhL0q72e4VVu8Inec6UaCbRBhvEVluXXr6JO3Y/612ajh9VnS1N2wQ==",
+          "bytes": 3545
+        },
+        {
+          "name": "fast-uri",
+          "version": "3.1.9",
+          "integrity": "sha512-hS/0Wt3Ya043oKXs0sIxrMpKQITXhMLIrVAKKXi4gozGC9v7YRWVnXIZzjNPTO02M9BdxLCWqK1yRXgNziVyJQ==",
+          "bytes": 50086
+        },
+        {
+          "name": "finalhandler",
+          "version": "2.1.1",
+          "integrity": "sha512-S8KoZgRZN+a5rNwqTxlZZePjT/4cnm0ROV70LedRHZ0p8u9fRID0hJUZQpkKLzro8LfmC8sx23bY6tVNxv8pQA==",
+          "bytes": 6341
+        },
+        {
+          "name": "forwarded",
+          "version": "0.2.0",
+          "integrity": "sha512-buRG0fpBtRHSTCOASe6hD258tEubFoRLb4ZNA6NxMVHNw2gOcwHo9wyablzMzOA5z9xA9L1KNjk/Nt6MT9aYow==",
+          "bytes": 2696
+        },
+        {
+          "name": "fresh",
+          "version": "2.0.0",
+          "integrity": "sha512-Rx/WycZ60HOaqLKAi6cHRKKI7zxWbJ31MhntmtwMoaTeF7XFH9hhBp8vITaMidfljRQ6eYWCKkaTK+ykVJHP2A==",
+          "bytes": 4330
+        },
+        {
+          "name": "function-bind",
+          "version": "1.1.2",
+          "integrity": "sha512-7XHNxH7qX9xG5mIwxkhumTox/MIRNcOgDrxWsMt2pAr23WHp6MrRlN7FBSFpCpr+oVO0F744iUgR82nJMfG2SA==",
+          "bytes": 9799
+        },
+        {
+          "name": "generator-function",
+          "version": "2.0.1",
+          "integrity": "sha512-SFdFmIJi+ybC0vjlHN0ZGVGHc3lgE0DxPAT0djjVg+kjOnSqclqmj0KQ7ykTOLP6YxoqOvuAODGdcHJn+43q3g==",
+          "bytes": 4441
+        },
+        {
+          "name": "get-intrinsic",
+          "version": "1.3.2",
+          "integrity": "sha512-o5Gl5nl0wVPUgfrwuy7ALBD75jqN3BmAYUmd0+nn5OiRaJByHKuJJBh2VTqny43STuxj3UPsjXnXPzBklwpLYQ==",
+          "bytes": 14513
+        },
+        {
+          "name": "get-proto",
+          "version": "1.0.1",
+          "integrity": "sha512-sTSfBjoXBp89JvIKIefqw7U2CCebsc74kiY6awiGogKtoSGbgjYE/G/+l9sF3MWFPNc9IcoOC4ODfKHfxFmp0g==",
+          "bytes": 4474
+        },
+        {
+          "name": "gopd",
+          "version": "1.2.0",
+          "integrity": "sha512-ZUKRh6/kUFoAiTAtTYPZJ3hw9wNxx+BIBOijnlG9PnrJsCcSjs1wyyD6vJpaYtgnzDrKYRSqf3OO6Rfa93xsRg==",
+          "bytes": 4584
+        },
+        {
+          "name": "has-symbols",
+          "version": "1.1.0",
+          "integrity": "sha512-1cDNdwJ2Jaohmb3sg4OmKaMBwuC48sYni5HUw2DvsC8LjGTLK9h+eb1X6RyuOHe4hT0ULCW68iomhjUoKUqlPQ==",
+          "bytes": 8059
+        },
+        {
+          "name": "hasown",
+          "version": "2.0.4",
+          "integrity": "sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A==",
+          "bytes": 4608
+        },
+        {
+          "name": "hono",
+          "version": "4.13.28",
+          "integrity": "sha512-LasKPaq2ZPkVTAOZj374th7lD1UXJx3Pl6dBmGzMi1KAoLd9JIiRABP8mlA3oKKF5JQmVD3EtBMUjVY6CtCwtw==",
+          "bytes": 251315
+        },
+        {
+          "name": "htmlparser2",
+          "version": "11.0.0",
+          "integrity": "sha512-dhrUOrq2hZwr75OOIEXskUwOI9+EOkYc7BE+DlPvNuku2nuICjppK4nJc9O5Dv4N1+SEHmrYFCaZ/tAiCWWfFQ==",
+          "bytes": 37316
+        },
+        {
+          "name": "entities",
+          "version": "8.1.0",
+          "integrity": "sha512-kxL7msIffSuh9aaFAMD7rxAIuTRMAHMeBtgHW2yUdWw732ZNh4MehkF2gdjvtdmikkaIP9bFDDJOPlsvm7avrA==",
+          "bytes": 100412
+        },
+        {
+          "name": "http-errors",
+          "version": "2.0.1",
+          "integrity": "sha512-4FbRdAX+bSdmo4AUFuS0WNiPz8NgFt+r8ThgNWmlrjQjt1Q7ZR9+zTlce2859x4KSXrwIsaeTqDoKQmtP8pLmQ==",
+          "bytes": 6448
+        },
+        {
+          "name": "iconv-lite",
+          "version": "0.7.4",
+          "integrity": "sha512-JIWRI772uq3lLY2dGXobofJrNapseScFiTWtnDpC4PP+QnoFjP6AFx0xgTofV5NWnK8U3ZxapTj7HV6jOumurA==",
+          "bytes": 190064
+        },
+        {
+          "name": "inherits",
+          "version": "2.0.4",
+          "integrity": "sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ==",
+          "bytes": 2030
+        },
+        {
+          "name": "ip-address",
+          "version": "10.7.8",
+          "integrity": "sha512-+8FnKCMojco38ZaIPeXH3tuGvPugGeu9qn3047/yst8m7wfd4B9H4rXTi9rD3hRTIQqYEj8EAea0MpBHR0m6Lg==",
+          "bytes": 86568
+        },
+        {
+          "name": "ipaddr.js",
+          "version": "1.9.1",
+          "integrity": "sha512-0KI/607xoxSToH7GjN1FfSbLoU0+btTicjsQSWQlh/hZykN8KpmMf7uYwPW3R+akZ6R/w18ZlXSHBYXiYUPO3g==",
+          "bytes": 11501
+        },
+        {
+          "name": "is-promise",
+          "version": "4.0.0",
+          "integrity": "sha512-hvpoI6korhJMnej285dSg6nu1+e6uxs7zG3BYAm5byqDsgJNWwxzM6z6iZiAgQR4TJ30JmBTOwqZUw3WlyH3AQ==",
+          "bytes": 1620
+        },
+        {
+          "name": "isexe",
+          "version": "2.0.0",
+          "integrity": "sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw==",
+          "bytes": 3756
+        },
+        {
+          "name": "jose",
+          "version": "6.3.1",
+          "integrity": "sha512-mk93iX+xGxYGLrE4ClUZQ7ejfBIr6BO8ZZJ0/sFHlMAA1lJJRkVTN1eOOf+OWHvX6d0yEAixxyPOE7P6oZhOEg==",
+          "bytes": 51097
+        },
+        {
+          "name": "json-schema-traverse",
+          "version": "1.1.0",
+          "integrity": "sha512-//F+WGC8uFp9ueYWUKQhHohF6O7Gud7No1BI/o8OsZ/i/m3AshiQbfgyz3tsTrdpATdM9o8/ngzoK2OmGRGeWw==",
+          "bytes": 3416
+        },
+        {
+          "name": "json-schema-typed",
+          "version": "8.0.2",
+          "integrity": "sha512-fQhoXdcvc3V28x7C7BMs4P5+kNlgUURe2jmUT1T//oBRMDrqy1QPelJimwZGo7Hg9VPV3EQV5Bnq4hbFy2vetA==",
+          "bytes": 37491
+        },
+        {
+          "name": "math-intrinsics",
+          "version": "1.1.0",
+          "integrity": "sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g==",
+          "bytes": 6355
+        },
+        {
+          "name": "mdn-data",
+          "version": "2.12.2",
+          "integrity": "sha512-IEn+pegP1aManZuckezWCO+XZQDplx1366JoVhTpMpBB1sPey/SbveZQUosKiKiGYjg1wH4pMlNgXbCiYgihQA==",
+          "bytes": 93625
+        },
+        {
+          "name": "media-typer",
+          "version": "1.1.1",
+          "integrity": "sha512-yz3xRaG20c6/BOzvYoDaGtPmGscs7YivItZEEqe6GbwNfHuxu9YNmvnEkMzKldAGY4/80pRcQRZSEnhquk9XuQ==",
+          "bytes": 3751
+        },
+        {
+          "name": "merge-descriptors",
+          "version": "2.0.0",
+          "integrity": "sha512-Snk314V5ayFLhp3fkUREub6WtjBfPdCPY1Ln8/8munuLuiYhsABgBVWsozAG+MWMbVEvcdcpbi9R7ww22l9Q3g==",
+          "bytes": 2013
+        },
+        {
+          "name": "mime-db",
+          "version": "1.54.0",
+          "integrity": "sha512-aU5EJuIN2WDemCcAp2vFBfp/m4EAhWJnUNSSw0ixs7/kXbd6Pg64EmwJkNdFhB8aWt1sH2CTXrLxo/iAGV3oPQ==",
+          "bytes": 29535
+        },
+        {
+          "name": "mime-types",
+          "version": "3.0.2",
+          "integrity": "sha512-Lbgzdk0h4juoQ9fCKXW4by0UJqj+nOOrI9MJ1sSj4nI8aI2eo1qmvQEie4VD1glsS250n15LsWsYtCugiStS5A==",
+          "bytes": 7375
+        },
+        {
+          "name": "ms",
+          "version": "2.1.3",
+          "integrity": "sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==",
+          "bytes": 2967
+        },
+        {
+          "name": "negotiator",
+          "version": "1.1.0",
+          "integrity": "sha512-NMPBRMJgiQHjbd8phG3Vebdx4kZ1H121rbl5IkMqeOsahptB9BKo/d7oJ3zTXqTgagn2bWlNSXkh0QUGM31RYg==",
+          "bytes": 5630
+        },
+        {
+          "name": "nth-check",
+          "version": "3.0.1",
+          "integrity": "sha512-GX0gsdbGVCgnRgbeGaubfjpBXyYRWOOCVeYh08bSQvDZqxz5ndXs1OTfAt/h36G1xvI94YIspsI0sVFqAV9+RQ==",
+          "bytes": 7259
+        },
+        {
+          "name": "object-assign",
+          "version": "4.1.1",
+          "integrity": "sha512-rJgTQnkUnH1sFw8yT6VSU3zD3sWmu6sZhIseY8VX+GRu3P6F7Fu+JNDoXfklElbLJSnc3FUQHVe4cU5hj+BcUg==",
+          "bytes": 2675
+        },
+        {
+          "name": "object-inspect",
+          "version": "1.14.0",
+          "integrity": "sha512-IVgHNlp/jwQX271+Xzoq9LZNTWXxZK+cEOrGBOBxXNbn7fapnZ+Ts6TVMgNOuAezwG2wdtnMX97tTPK6VEnuOQ==",
+          "bytes": 25896
+        },
+        {
+          "name": "on-finished",
+          "version": "2.4.2",
+          "integrity": "sha512-ATWUv387i+nLD49EiDoOft5scf32Vsdz3ktrQJG9bi7jRFmaXTssvyvj1EmeKVVgvesbqUtvQQvaS2TpTukAZQ==",
+          "bytes": 4534
+        },
+        {
+          "name": "once",
+          "version": "1.4.0",
+          "integrity": "sha512-lNaJgI+2Q5URQBkccEKHTQOPaXdUxnZZElQTZY0MFUAuaEqe1E+Nyvgdz/aIyNi6Z9MzO5dv1H8n58/GELp3+w==",
+          "bytes": 1979
+        },
+        {
+          "name": "parse5",
+          "version": "8.1.1",
+          "integrity": "sha512-EcR/6WDcU7b2N3vQSxKALCk9lXGtUMQxXio008OEMBE0kavu/7JLfBEeFPzi43nMqVDSbEn3QCK+BMCc9zO//w==",
+          "bytes": 69066
+        },
+        {
+          "name": "parseurl",
+          "version": "1.3.3",
+          "integrity": "sha512-CiyeOxFT/JZyN5m0z9PfXw4SCBJ6Sygz1Dpl0wqjlhDEGGBP1GnsUVEL0p63hoG1fcj3fHynXi9NYO4nWOL+qQ==",
+          "bytes": 3952
+        },
+        {
+          "name": "path-key",
+          "version": "3.1.1",
+          "integrity": "sha512-ojmeN0qd+y0jszEtoY48r0Peq5dwMEkIlCOu6Q5f41lfkswXuKtYrhgoTpLnyIcHm24Uhqx+5Tqm2InSwLhE6Q==",
+          "bytes": 2258
+        },
+        {
+          "name": "path-to-regexp",
+          "version": "8.4.2",
+          "integrity": "sha512-qRcuIdP69NPm4qbACK+aDogI5CBDMi1jKe0ry5rSQJz8JVLsC7jV8XpiJjGRLLol3N+R5ihGYcrPLTno6pAdBA==",
+          "bytes": 14900
+        },
+        {
+          "name": "pkce-challenge",
+          "version": "5.0.2",
+          "integrity": "sha512-vCc54+qyIfKC5e2UN28AZKElwqjLINgiIV3RKI8pDu93TjaAJoB3QrgMzEBouy8yOKsXVXdAinO1QArJf9x5WA==",
+          "bytes": 3298
+        },
+        {
+          "name": "proxy-addr",
+          "version": "2.0.8",
+          "integrity": "sha512-5nnx0yGyVUcY6t9RnWcARWtwT9F1D8O9rt08htPvnd49W1IgZtmLkhu9WfMzQj1cFxjHIO6connUNVW5k7AVyQ==",
+          "bytes": 5670
+        },
+        {
+          "name": "qs",
+          "version": "6.17.2",
+          "integrity": "sha512-bvpC1/FAyCs9N4zOou5SfKHfyzEnDadNuspMmBKFU7enxU6Mx2DMtDhXavBs2G3SC1SpyDhJkOk5InIIMMEksw==",
+          "bytes": 118230
+        },
+        {
+          "name": "range-parser",
+          "version": "1.3.0",
+          "integrity": "sha512-hek2mFQpPuI4E1BBKrSto+BU3e3x4xuarsbiwr3+lf7p44juvFMV0XFWQAP3xUyqXA4RrXLIoaSUGbSt056ZMw==",
+          "bytes": 3783
+        },
+        {
+          "name": "raw-body",
+          "version": "3.0.2",
+          "integrity": "sha512-K5zQjDllxWkf7Z5xJdV0/B0WTNqx6vxG70zJE4N0kBs4LovmEYWJzQGxC9bS9RAKu3bgM40lrd5zoLJ12MQ5BA==",
+          "bytes": 6308
+        },
+        {
+          "name": "require-from-string",
+          "version": "2.0.2",
+          "integrity": "sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw==",
+          "bytes": 1816
+        },
+        {
+          "name": "router",
+          "version": "2.3.0",
+          "integrity": "sha512-bpowRfGjEPe8t9R6fJIzhwmyCGAXwKvxBUsgJm+bJukwdcWmUXbMo7p22w7aYmQBPQTUMNqMV39YX0kMou3z8w==",
+          "bytes": 23864
+        },
+        {
+          "name": "safer-buffer",
+          "version": "2.1.2",
+          "integrity": "sha512-YZo3K82SD7Riyi0E1EQPojLz7kpepnSQI9IyPbHHg1XXXevb5dJI7tpyN2ADxGcQbHG7vcyRHk0cbwqcQriUtg==",
+          "bytes": 12035
+        },
+        {
+          "name": "send",
+          "version": "1.2.1",
+          "integrity": "sha512-1gnZf7DFcoIcajTjTwjwuDjzuz4PPcY2StKPlsGAQ1+YH20IRVrBaXSWmdjowTJ6u8Rc01PoYOGHXfP1mYcZNQ==",
+          "bytes": 10317
+        },
+        {
+          "name": "serve-static",
+          "version": "2.2.1",
+          "integrity": "sha512-xRXBn0pPqQTVQiC8wyQrKs2MOlX24zQ0POGaj0kultvoOCstBQM5yvOhAVSUwOMjQtTvsPWoNCHfPGwaaQJhTw==",
+          "bytes": 5463
+        },
+        {
+          "name": "setprototypeof",
+          "version": "1.2.0",
+          "integrity": "sha512-E5LDX7Wrp85Kil5bhZv46j8jOeboKq5JMmYM3gVGdGH8xFpPWXUMsNrlODCrkoxMEeNi/XZIwuRvY4XNwYMJpw==",
+          "bytes": 1969
+        },
+        {
+          "name": "shebang-command",
+          "version": "2.0.0",
+          "integrity": "sha512-kHxr2zZpYtdmrN1qDjrrX/Z1rR1kG8Dx+gkpK1G4eXmvXswmcE1hTWBWYUzlraYw1/yZp6YuDY77YtvbN0dmDA==",
+          "bytes": 1506
+        },
+        {
+          "name": "shebang-regex",
+          "version": "3.0.0",
+          "integrity": "sha512-7++dFhtcx3353uBaq8DDR4NuxBetBzC7ZQOhmTQInHEd6bSrXdiEyzCvG07Z44UYdLShWUyXt5M/yhz8ekcb1A==",
+          "bytes": 1503
+        },
+        {
+          "name": "side-channel",
+          "version": "1.1.1",
+          "integrity": "sha512-6x6dK6zJdpTzF4sQeNYxwtvBzf6Eg4GtlesS94HOvTudUeyK2WXAaIfmDgsyslYrRBeFIlsi54AYsFGUuhmvrQ==",
+          "bytes": 8083
+        },
+        {
+          "name": "side-channel-list",
+          "version": "1.0.1",
+          "integrity": "sha512-mjn/0bi/oUURjc5Xl7IaWi/OJJJumuoJFQJfDDyO46+hBWsfaVM65TBHq2eoZBhzl9EchxOijpkbRC8SVBQU0w==",
+          "bytes": 6135
+        },
+        {
+          "name": "side-channel-map",
+          "version": "1.0.1",
+          "integrity": "sha512-VCjCNfgMsby3tTdo02nbjtM/ewra6jPHmpThenkTYh8pG9ucZ/1P8So4u4FGBek/BjpOVsDCMoLA/iuBKIFXRA==",
+          "bytes": 5280
+        },
+        {
+          "name": "side-channel-weakmap",
+          "version": "1.0.2",
+          "integrity": "sha512-WPS/HvHQTYnHisLo9McqBHOJk2FkHO/tlpvldyrnem4aeQp4hai3gythswg6p01oSoTl58rcpiFAjF2br2Ak2A==",
+          "bytes": 5442
+        },
+        {
+          "name": "source-map-js",
+          "version": "1.3.0",
+          "integrity": "sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==",
+          "bytes": 42223
+        },
+        {
+          "name": "statuses",
+          "version": "2.0.2",
+          "integrity": "sha512-DvEy55V3DB7uknRo+4iOGT5fP1slR8wQohVdknigZPMpMstaKJQWhwiYBACJE3Ul2pTnATihhBYnRhZQHGBiRw==",
+          "bytes": 4797
+        },
+        {
+          "name": "toidentifier",
+          "version": "1.0.1",
+          "integrity": "sha512-o5sSPKEkg/DIQNmH43V0/uerLrpzVedkUh8tGNvaeXpfpuwjKenlSox/2O/BTlZUtEe+JG7s5YhEz608PlAHRA==",
+          "bytes": 2347
+        },
+        {
+          "name": "type-is",
+          "version": "2.1.0",
+          "integrity": "sha512-faYHw0anBbc/kWF3zFTEnxSFOAGUX9GFbOBthvDdLsIlEoWOFOtS0zgCiQYwIskL9iGXZL3kAXD8OoZ4GmMATA==",
+          "bytes": 6752
+        },
+        {
+          "name": "uhyphen",
+          "version": "0.2.0",
+          "integrity": "sha512-qz3o9CHXmJJPGBdqzab7qAYuW8kQGKNEuoHFYrBwV6hWIMcpAmxDLXojcHfFr9US1Pe6zUswEIJIbLI610fuqA==",
+          "bytes": 1917
+        },
+        {
+          "name": "unpipe",
+          "version": "1.0.0",
+          "integrity": "sha512-pjy2bYhSsufwWlKwPc+l3cN7+wuJlK6uz0YdJEOlQDbl6jo/YlPi4mb8agUkVC8BF7V8NuzeyPNqRksA3hztKQ==",
+          "bytes": 2096
+        },
+        {
+          "name": "vary",
+          "version": "1.1.2",
+          "integrity": "sha512-BNGbWLfd0eUPabhkXUVm0j8uuvREyTh5ovRa/dyow/BqAbZJyC+5fU+IzQOzmAKzYqYRAISoRhdQr3eIZ/PXqg==",
+          "bytes": 3772
+        },
+        {
+          "name": "vein-engine",
+          "version": "0.2.0-beta.1",
+          "integrity": "sha512-sXsfmP6ANw9ikyChmqC3tGlIlsKGbjahpas+sWzkDaWAMSUU69R0wUHNO3kgX8jwyvWs+A2nin/1PBTN1/BZLQ==",
+          "bytes": 86996
+        },
+        {
+          "name": "which",
+          "version": "2.0.2",
+          "integrity": "sha512-BLI3Tl1TW3Pvl70l3yq3Y64i+awpwXqsGBYWkkqMtnbXgrMD+yj7rhW0kuEDxzJaYXGjEW5ogapKNMEKNMjibA==",
+          "bytes": 4496
+        },
+        {
+          "name": "wrappy",
+          "version": "1.0.2",
+          "integrity": "sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==",
+          "bytes": 1676
+        },
+        {
+          "name": "zod",
+          "version": "4.6.7",
+          "integrity": "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==",
+          "bytes": 1141941
+        },
+        {
+          "name": "zod-to-json-schema",
+          "version": "3.25.2",
+          "integrity": "sha512-O/PgfnpT1xKSDeQYSCfRI5Gy3hPf91mKVDuYLUHZJMiDFptvP41MSnWofm8dnCm0256ZNfZIM7DSzuSMAFnjHA==",
+          "bytes": 46362
+        }
+      ]
+    },
+    {
+      "name": "blood-browser",
+      "version": "blood-browser 0.1.14",
+      "installedBytes": 28635293,
+      "compressedBytes": 14253512,
+      "packages": [
+        {
+          "name": "@context-dot-dev/blood-browser",
+          "version": "0.1.14",
+          "integrity": "sha512-NHq0O49pdxpv4JY5bJ/peaQk7YQOB8qx60w95iA5zVwOt9zaR8HTu3EoDtVYYNB9z5lLO0CLE7a68n5moCwwkA==",
+          "bytes": 7569
+        },
+        {
+          "name": "@context-dot-dev/blood-browser-linux-x64",
+          "version": "0.1.14",
+          "integrity": "sha512-rS0oMTb+4RdVZUZr4UhapvFrdc31ffqAjYz+j1ZebOe2DgC6AUO3aF8w3e7w2kQdGAOYiMeTur2RtcI4W1B5YQ==",
+          "bytes": 14245943
+        }
+      ]
+    }
+  ]
+}

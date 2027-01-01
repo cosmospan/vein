@@ -1,0 +1,725 @@
+{
+  "html": "<!doctype html><meta charset=utf-8><title>Local news</title><h1>Local news</h1><p>The library opens at nine on Monday.</p>",
+  "width": 800,
+  "height": 600,
+  "revision": "3d5447508d3aea1d02a33013a20dd5311d062c07",
+  "baseline": "fd7492b4269d278bcfaff07772dffe5b1f3a7152",
+  "kernel": "6.18.64",
+  "arch": "x64",
+  "node": "v26.8.1",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "platform": "linux",
+  "blood": "blood-browser 0.1.14",
+  "check": {
+    "reader": {
+      "digest": "4d13a2b87608d10c01d2b85f2f7c639683bc355a9f198674dea0580122591d92",
+      "refInk": 2527,
+      "ink": 2544,
+      "identical": 0.9947145833333333,
+      "different": 2537,
+      "foreground": 3097,
+      "exactForeground": 0.18082014853083628
+    },
+    "full": {
+      "digest": "c874395778193f8ff02a6098a8a1c5b781d72a4defee62bd3c26ab00bac7b301",
+      "refInk": 2527,
+      "ink": 2526,
+      "identical": 0.9972895833333333,
+      "different": 1301,
+      "foreground": 2682,
+      "exactForeground": 0.5149142431021625
+    },
+    "base": {
+      "digest": "1dea0593de67376be12381a7eaad1028313ee76dc9eaae00c389ce71566fb89b",
+      "refInk": 2527,
+      "ink": 2472,
+      "identical": 0.9954666666666667,
+      "different": 2176,
+      "foreground": 3007,
+      "exactForeground": 0.27635517126704356
+    },
+    "blood-browser": {
+      "digest": "e54fba8f49b979599f223c4df302ac6ae7ca8a1f4300f08cf35f3cc09afafe50",
+      "refInk": 2527,
+      "ink": 2527,
+      "identical": 0.9967645833333333,
+      "different": 1553,
+      "foreground": 2690,
+      "exactForeground": 0.42267657992565055
+    }
+  },
+  "trials": [
+    {
+      "engine": "full",
+      "round": 1,
+      "ms": 1765.9615220000005,
+      "pss": 58.9267578125,
+      "rss": 77.75390625,
+      "samples": 290
+    },
+    {
+      "engine": "base",
+      "round": 1,
+      "ms": 1602.3977510000004,
+      "pss": 68.8671875,
+      "rss": 97.85546875,
+      "samples": 288
+    },
+    {
+      "engine": "blood-browser",
+      "round": 1,
+      "ms": 18.124941000000035,
+      "pss": 20.251953125,
+      "rss": 20.96875,
+      "samples": 2
+    },
+    {
+      "engine": "reader",
+      "round": 1,
+      "ms": 25.511397999998735,
+      "pss": 6.1181640625,
+      "rss": 7.3515625,
+      "samples": 3
+    },
+    {
+      "engine": "base",
+      "round": 2,
+      "ms": 1007.900717999999,
+      "pss": 67.75390625,
+      "rss": 96.73828125,
+      "samples": 182
+    },
+    {
+      "engine": "blood-browser",
+      "round": 2,
+      "ms": 33.29984299999887,
+      "pss": 19.216796875,
+      "rss": 19.93359375,
+      "samples": 4
+    },
+    {
+      "engine": "reader",
+      "round": 2,
+      "ms": 28.541517999999996,
+      "pss": 9.2568359375,
+      "rss": 10.4921875,
+      "samples": 4
+    },
+    {
+      "engine": "full",
+      "round": 2,
+      "ms": 751.2626600000003,
+      "pss": 59.0322265625,
+      "rss": 77.87890625,
+      "samples": 131
+    },
+    {
+      "engine": "blood-browser",
+      "round": 3,
+      "ms": 23.208174999999756,
+      "pss": 19.908203125,
+      "rss": 20.6328125,
+      "samples": 3
+    },
+    {
+      "engine": "reader",
+      "round": 3,
+      "ms": 20.785391999999774,
+      "pss": 6.8505859375,
+      "rss": 8.0859375,
+      "samples": 3
+    },
+    {
+      "engine": "full",
+      "round": 3,
+      "ms": 657.8747569999996,
+      "pss": 57.5966796875,
+      "rss": 76.63671875,
+      "samples": 121
+    },
+    {
+      "engine": "base",
+      "round": 3,
+      "ms": 2197.429548,
+      "pss": 68.6396484375,
+      "rss": 97.6171875,
+      "samples": 368
+    },
+    {
+      "engine": "reader",
+      "round": 4,
+      "ms": 72.76217300000098,
+      "pss": 9.2646484375,
+      "rss": 10.5,
+      "samples": 9
+    },
+    {
+      "engine": "full",
+      "round": 4,
+      "ms": 1243.503756,
+      "pss": 58.5302734375,
+      "rss": 77.35546875,
+      "samples": 217
+    },
+    {
+      "engine": "base",
+      "round": 4,
+      "ms": 1952.363680999999,
+      "pss": 69.0068359375,
+      "rss": 98.04296875,
+      "samples": 331
+    },
+    {
+      "engine": "blood-browser",
+      "round": 4,
+      "ms": 36.270243999999366,
+      "pss": 19.369140625,
+      "rss": 20.0859375,
+      "samples": 5
+    },
+    {
+      "engine": "full",
+      "round": 5,
+      "ms": 1666.7751239999998,
+      "pss": 58.7939453125,
+      "rss": 77.6953125,
+      "samples": 275
+    },
+    {
+      "engine": "base",
+      "round": 5,
+      "ms": 1954.6582630000012,
+      "pss": 68.3251953125,
+      "rss": 97.32421875,
+      "samples": 334
+    },
+    {
+      "engine": "blood-browser",
+      "round": 5,
+      "ms": 57.95737000000008,
+      "pss": 19.681640625,
+      "rss": 20.3984375,
+      "samples": 6
+    },
+    {
+      "engine": "reader",
+      "round": 5,
+      "ms": 54.20871100000295,
+      "pss": 8.9521484375,
+      "rss": 10.1875,
+      "samples": 8
+    },
+    {
+      "engine": "base",
+      "round": 6,
+      "ms": 2618.3291470000004,
+      "pss": 68.091796875,
+      "rss": 97.06640625,
+      "samples": 395
+    },
+    {
+      "engine": "blood-browser",
+      "round": 6,
+      "ms": 43.800357000000076,
+      "pss": 19.494140625,
+      "rss": 20.2109375,
+      "samples": 4
+    },
+    {
+      "engine": "reader",
+      "round": 6,
+      "ms": 28.2948699999979,
+      "pss": 9.2099609375,
+      "rss": 10.4453125,
+      "samples": 4
+    },
+    {
+      "engine": "full",
+      "round": 6,
+      "ms": 1260.5504819999987,
+      "pss": 58.3427734375,
+      "rss": 77.1953125,
+      "samples": 202
+    },
+    {
+      "engine": "blood-browser",
+      "round": 7,
+      "ms": 117.31481799999892,
+      "pss": 20.865234375,
+      "rss": 21.58203125,
+      "samples": 16
+    },
+    {
+      "engine": "reader",
+      "round": 7,
+      "ms": 54.98313499999858,
+      "pss": 9.2607421875,
+      "rss": 10.49609375,
+      "samples": 8
+    },
+    {
+      "engine": "full",
+      "round": 7,
+      "ms": 1361.8166610000007,
+      "pss": 57.6279296875,
+      "rss": 76.45703125,
+      "samples": 243
+    },
+    {
+      "engine": "base",
+      "round": 7,
+      "ms": 1256.4184339999993,
+      "pss": 69.1826171875,
+      "rss": 98.19140625,
+      "samples": 230
+    },
+    {
+      "engine": "reader",
+      "round": 8,
+      "ms": 28.06293899999946,
+      "pss": 6.8505859375,
+      "rss": 8.0859375,
+      "samples": 4
+    },
+    {
+      "engine": "full",
+      "round": 8,
+      "ms": 940.2102740000009,
+      "pss": 57.6142578125,
+      "rss": 76.62109375,
+      "samples": 172
+    },
+    {
+      "engine": "base",
+      "round": 8,
+      "ms": 1036.9286549999997,
+      "pss": 67.7216796875,
+      "rss": 96.6875,
+      "samples": 189
+    },
+    {
+      "engine": "blood-browser",
+      "round": 8,
+      "ms": 20.363428000000567,
+      "pss": 20.212890625,
+      "rss": 20.9296875,
+      "samples": 2
+    },
+    {
+      "engine": "full",
+      "round": 9,
+      "ms": 683.707956000002,
+      "pss": 57.8935546875,
+      "rss": 76.86328125,
+      "samples": 127
+    },
+    {
+      "engine": "base",
+      "round": 9,
+      "ms": 784.6701619999985,
+      "pss": 69.2412109375,
+      "rss": 98.23828125,
+      "samples": 140
+    },
+    {
+      "engine": "blood-browser",
+      "round": 9,
+      "ms": 32.45095199999923,
+      "pss": 20.185546875,
+      "rss": 20.91015625,
+      "samples": 4
+    },
+    {
+      "engine": "reader",
+      "round": 9,
+      "ms": 28.939526999994996,
+      "pss": 6.5029296875,
+      "rss": 7.73828125,
+      "samples": 4
+    },
+    {
+      "engine": "base",
+      "round": 10,
+      "ms": 863.2808060000025,
+      "pss": 67.39453125,
+      "rss": 96.5546875,
+      "samples": 164
+    },
+    {
+      "engine": "blood-browser",
+      "round": 10,
+      "ms": 29.06400500000018,
+      "pss": 19.955078125,
+      "rss": 20.6796875,
+      "samples": 4
+    },
+    {
+      "engine": "reader",
+      "round": 10,
+      "ms": 24.445347000000766,
+      "pss": 6.86328125,
+      "rss": 8.1015625,
+      "samples": 4
+    },
+    {
+      "engine": "full",
+      "round": 10,
+      "ms": 1636.4162460000007,
+      "pss": 57.42578125,
+      "rss": 76.44140625,
+      "samples": 269
+    },
+    {
+      "engine": "blood-browser",
+      "round": 11,
+      "ms": 20.632478999999876,
+      "pss": 19.896484375,
+      "rss": 20.62109375,
+      "samples": 3
+    },
+    {
+      "engine": "reader",
+      "round": 11,
+      "ms": 20.825225999993563,
+      "pss": 9.2607421875,
+      "rss": 10.49609375,
+      "samples": 3
+    },
+    {
+      "engine": "full",
+      "round": 11,
+      "ms": 1677.0888589999959,
+      "pss": 59.0986328125,
+      "rss": 77.94921875,
+      "samples": 287
+    },
+    {
+      "engine": "base",
+      "round": 11,
+      "ms": 2291.7711679999993,
+      "pss": 69.16015625,
+      "rss": 98.16015625,
+      "samples": 359
+    },
+    {
+      "engine": "reader",
+      "round": 12,
+      "ms": 31.438299999994342,
+      "pss": 9.2646484375,
+      "rss": 10.5,
+      "samples": 4
+    },
+    {
+      "engine": "full",
+      "round": 12,
+      "ms": 1094.2835790000026,
+      "pss": 58.45703125,
+      "rss": 77.31640625,
+      "samples": 191
+    },
+    {
+      "engine": "base",
+      "round": 12,
+      "ms": 1383.0023789999977,
+      "pss": 69.3388671875,
+      "rss": 98.37109375,
+      "samples": 255
+    },
+    {
+      "engine": "blood-browser",
+      "round": 12,
+      "ms": 46.11855099999957,
+      "pss": 20.767578125,
+      "rss": 21.484375,
+      "samples": 7
+    },
+    {
+      "engine": "full",
+      "round": 13,
+      "ms": 1441.3360509999984,
+      "pss": 58.7333984375,
+      "rss": 77.58203125,
+      "samples": 241
+    },
+    {
+      "engine": "base",
+      "round": 13,
+      "ms": 1849.7547479999994,
+      "pss": 68.9150390625,
+      "rss": 97.88671875,
+      "samples": 318
+    },
+    {
+      "engine": "blood-browser",
+      "round": 13,
+      "ms": 39.79646599999978,
+      "pss": 20.935546875,
+      "rss": 21.65234375,
+      "samples": 5
+    },
+    {
+      "engine": "reader",
+      "round": 13,
+      "ms": 43.44685400000162,
+      "pss": 9.2646484375,
+      "rss": 10.5,
+      "samples": 5
+    },
+    {
+      "engine": "base",
+      "round": 14,
+      "ms": 2045.4657890000017,
+      "pss": 67.4453125,
+      "rss": 96.58984375,
+      "samples": 338
+    },
+    {
+      "engine": "blood-browser",
+      "round": 14,
+      "ms": 48.732359999994515,
+      "pss": 20.470703125,
+      "rss": 21.1875,
+      "samples": 7
+    },
+    {
+      "engine": "reader",
+      "round": 14,
+      "ms": 48.08719800000108,
+      "pss": 6.2294921875,
+      "rss": 7.46484375,
+      "samples": 5
+    },
+    {
+      "engine": "full",
+      "round": 14,
+      "ms": 1392.2920779999986,
+      "pss": 57.7392578125,
+      "rss": 76.7109375,
+      "samples": 233
+    },
+    {
+      "engine": "blood-browser",
+      "round": 15,
+      "ms": 46.88600800000131,
+      "pss": 20.412109375,
+      "rss": 21.12890625,
+      "samples": 7
+    },
+    {
+      "engine": "reader",
+      "round": 15,
+      "ms": 47.305890000003274,
+      "pss": 8.6865234375,
+      "rss": 9.921875,
+      "samples": 7
+    },
+    {
+      "engine": "full",
+      "round": 15,
+      "ms": 1410.9712500000023,
+      "pss": 58.7548828125,
+      "rss": 77.58203125,
+      "samples": 245
+    },
+    {
+      "engine": "base",
+      "round": 15,
+      "ms": 1929.0954100000017,
+      "pss": 69.169921875,
+      "rss": 98.171875,
+      "samples": 323
+    },
+    {
+      "engine": "reader",
+      "round": 16,
+      "ms": 39.07470299999841,
+      "pss": 6.7919921875,
+      "rss": 8.02734375,
+      "samples": 6
+    },
+    {
+      "engine": "full",
+      "round": 16,
+      "ms": 1268.040531000006,
+      "pss": 58.9736328125,
+      "rss": 77.82421875,
+      "samples": 221
+    },
+    {
+      "engine": "base",
+      "round": 16,
+      "ms": 2338.613602999998,
+      "pss": 68.984375,
+      "rss": 98.1015625,
+      "samples": 369
+    },
+    {
+      "engine": "blood-browser",
+      "round": 16,
+      "ms": 42.629205999997794,
+      "pss": 20.416015625,
+      "rss": 21.1328125,
+      "samples": 6
+    },
+    {
+      "engine": "full",
+      "round": 17,
+      "ms": 1397.1694149999967,
+      "pss": 59.8349609375,
+      "rss": 78.66796875,
+      "samples": 247
+    },
+    {
+      "engine": "base",
+      "round": 17,
+      "ms": 1429.8688919999986,
+      "pss": 67.638671875,
+      "rss": 96.61328125,
+      "samples": 257
+    },
+    {
+      "engine": "blood-browser",
+      "round": 17,
+      "ms": 66.3688239999974,
+      "pss": 20.849609375,
+      "rss": 21.56640625,
+      "samples": 9
+    },
+    {
+      "engine": "reader",
+      "round": 17,
+      "ms": 56.9619029999958,
+      "pss": 9.1474609375,
+      "rss": 10.3828125,
+      "samples": 8
+    },
+    {
+      "engine": "base",
+      "round": 18,
+      "ms": 1743.4408320000002,
+      "pss": 69.078125,
+      "rss": 98.08984375,
+      "samples": 277
+    },
+    {
+      "engine": "blood-browser",
+      "round": 18,
+      "ms": 34.7166320000033,
+      "pss": 19.404296875,
+      "rss": 20.12109375,
+      "samples": 4
+    },
+    {
+      "engine": "reader",
+      "round": 18,
+      "ms": 18.208620999997947,
+      "pss": 5.8369140625,
+      "rss": 7.01953125,
+      "samples": 2
+    },
+    {
+      "engine": "full",
+      "round": 18,
+      "ms": 1271.4387969999952,
+      "pss": 58.263671875,
+      "rss": 77.09375,
+      "samples": 220
+    },
+    {
+      "engine": "blood-browser",
+      "round": 19,
+      "ms": 35.113625999998476,
+      "pss": 20.154296875,
+      "rss": 20.87109375,
+      "samples": 4
+    },
+    {
+      "engine": "reader",
+      "round": 19,
+      "ms": 57.086403000001155,
+      "pss": 9.2021484375,
+      "rss": 10.4375,
+      "samples": 6
+    },
+    {
+      "engine": "full",
+      "round": 19,
+      "ms": 1190.734190999996,
+      "pss": 59.0166015625,
+      "rss": 77.8515625,
+      "samples": 211
+    },
+    {
+      "engine": "base",
+      "round": 19,
+      "ms": 1910.649701000002,
+      "pss": 67.75390625,
+      "rss": 96.9140625,
+      "samples": 303
+    },
+    {
+      "engine": "reader",
+      "round": 20,
+      "ms": 34.97007899999153,
+      "pss": 7.4404296875,
+      "rss": 8.703125,
+      "samples": 4
+    },
+    {
+      "engine": "full",
+      "round": 20,
+      "ms": 1186.7009220000036,
+      "pss": 59.1533203125,
+      "rss": 78.0078125,
+      "samples": 201
+    },
+    {
+      "engine": "base",
+      "round": 20,
+      "ms": 1104.4128259999998,
+      "pss": 69.45703125,
+      "rss": 98.4921875,
+      "samples": 201
+    },
+    {
+      "engine": "blood-browser",
+      "round": 20,
+      "ms": 31.57258799999545,
+      "pss": 19.791015625,
+      "rss": 20.5078125,
+      "samples": 3
+    }
+  ],
+  "chrome": "161.0.8219.4",
+  "fullBackend": "native",
+  "summary": [
+    {
+      "engine": "reader",
+      "ms": 33.204189499992935,
+      "pssMiB": 8.8193359375,
+      "rssMiB": 10.0546875,
+      "minSamples": 2
+    },
+    {
+      "engine": "full",
+      "ms": 1269.7396640000006,
+      "pssMiB": 58.6318359375,
+      "rssMiB": 77.46875,
+      "minSamples": 121
+    },
+    {
+      "engine": "base",
+      "ms": 1796.5977899999998,
+      "pssMiB": 68.89111328125,
+      "rssMiB": 97.87109375,
+      "minSamples": 140
+    },
+    {
+      "engine": "blood-browser",
+      "ms": 35.69193499999892,
+      "pssMiB": 20.169921875,
+      "rssMiB": 20.890625,
+      "minSamples": 2
+    }
+  ]
+}

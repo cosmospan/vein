@@ -113,6 +113,8 @@ Vein does not run page JavaScript, fetch external stylesheets or images, or scro
 
 ## Measure performance
 
+Use `npm run bench:service` for warm PNG and Markdown throughput. The [paired HTTP results](BENCHMARKS.md#warm-http-service) cover 32 static pages at one and 16 concurrent requests. The [cold startup comparison](BENCHMARKS.md#cold-cli-startup) includes process launch and font loading.
+
 The [997-page navigation comparison](BENCHMARKS.md#checked-navigation-at-dee2463) reports throughput, tail latency and process-tree RSS for Vein and Blood Browser. The [Linux reading view](docs/guide.md#linux-reading-view) has a separate [cold screenshot benchmark](BENCHMARKS.md#cold-reader-screenshots) for unstyled documents.
 
 Run `BENCH_VIEWPORTS=1 npm run bench` to measure a fresh CLI process checking three widths. In [six paired trials](BENCHMARKS.md#cold-navigation-and-viewport-checks-at-db53512), median time to the first verified loopback page fell from 328 to 224 ms native and 328 to 268 ms WASM. Warm native throughput fell 5%, and standalone extraction took longer on both backends.

@@ -2,7 +2,70 @@
 
 Run `npm run bench` in a checkout with production dependencies. It prints trial tables and writes `build/bench.json`. The default runs three independent Vein processes. Use `VEIN_BACKEND=wasm` for the bundled module or `VEIN_BACKEND=native` after `npm run build:core`. An unavailable explicit choice fails.
 
+## Warm HTTP service
+
+On 32 small static pages, Vein returned more PNGs and Markdown documents per second than Blood Browser. **Blood Browser used less memory.** These are measurements of the [batch service](docs/guide.md#batch-requests) on a shared Linux machine. The upstream benchmark uses a different set of pages, including JavaScript applications.
+
+| Output | Concurrent requests | Engine | Requests/s | p50 / p95, ms | Peak tree RSS, MiB |
+| --- | ---: | --- | ---: | ---: | ---: |
+| PNG | 1 | Vein | 98.8 | 9.36 / 17.47 | 136.5 |
+| PNG | 1 | Blood Browser | 66.1 | 14.29 / 21.52 | 110.7 |
+| PNG | 16 | Vein | 188.7 | 73.85 / 92.25 | 137.9 |
+| PNG | 16 | Blood Browser | 134.5 | 101.24 / 140.99 | 111.2 |
+| Markdown | 1 | Vein | 248.1 | 3.60 / 6.67 | 138.3 |
+| Markdown | 1 | Blood Browser | 162.6 | 5.04 / 11.09 | 110.3 |
+| Markdown | 16 | Vein | 852.9 | 16.35 / 25.28 | 138.3 |
+| Markdown | 16 | Blood Browser | 392.1 | 35.63 / 48.03 | 110.1 |
+
+[All 20 paired rounds at `5943b3e`](evidence/service-5943b3e.json) used native Blood, Node 26.8.1 and Blood Browser 0.1.14 on Linux x64, AMD EPYC 9V74 with a four-CPU quota. Each service completed 2,560 measured requests without a failure. At 16 concurrent requests Vein led in 16 of 20 PNG rounds and 17 of 20 Markdown rounds. Page scripts, XHR and dynamic script loads are unsupported in Vein and excluded from the workload.
+
+### How to reproduce
+
+Build the native core and put a verified `blood-browser` executable on PATH for the optional comparison. Omit `BENCH_BLOOD` for Vein alone. Use `VEIN_BACKEND=wasm` to measure the bundled backend.
+
+~~~sh
+VEIN_BACKEND=native BENCH_BLOOD=1 npm run bench:service
+~~~
+
+The [driver](tests/service-bench.mjs) writes `build/service-bench.json`. Each service stays running after one warmup per case. Each round rotates the 32 page IDs and alternates which service runs first. Both receive authenticated loopback HTTP requests. Vein resolves registered IDs, while Blood Browser accepts the corresponding URLs. Vein allows four active jobs on one Node process with asynchronous PNG encoding. Blood Browser starts with four workers. Both fetch each document once per request. The harness checks fresh reads, HTTP status, media type, normalized Markdown, 800 × 600 PNG dimensions, a page-specific color marker and text coverage. After the first decode, each PNG must match that engine's per-page SHA-256. These checks establish consistency and basic content, not exact visual equivalence.
+
+Timings include the client request through the full response body. Decoding and hash checks follow each wave. Cells are medians of per-round results, including nearest-rank latency percentiles. RSS sums the service process and descendants at wave boundaries and every 25 ms. It excludes the common client and origin, can double-count shared memory and can miss brief peaks. Markdown measurements include memory retained after screenshots.
+
+### Memory and variability
+
+The [initial service](evidence/service-f59367b.json) created a new canvas for each screenshot. Reusing up to four private surfaces and skipping session metadata reduced the **highest sampled RSS across all waves** from 166.5 to 138.8 MiB. The median peak during concurrent PNG waves changed from 139.0 to 137.9 MiB. Every per-page PNG hash stayed the same. Separate runs on a shared host do not isolate the contribution of each change.
+
+The [small-heap run](evidence/compact-a1adf6f.json) used `BENCH_COMPACT=1` to pass `--optimize-for-size --max-semi-space-size=1` to the Vein service. At 16 concurrent PNG requests, median peak RSS was 113.9 MiB for Vein and 113.4 MiB for Blood Browser. Throughput was 144.9 and 107.9 PNGs/s respectively. At concurrency one, Vein's PNG p95 was slower at 28.58 versus 27.12 ms. The default CLI leaves Node's heap settings unchanged.
+
+## Cold CLI startup
+
+The full CLI now looks up system fonts on demand. Relative heading sizes, paired fractional margins and baseline placement also changed. In [20 rotating trials](evidence/cold-system-3d54475.json), median time to a complete PNG fell **29%** and median sampled peak RSS fell **21%**. Blood Browser still started much faster and used less memory.
+
+| CLI | Median / p95 time to PNG, ms | Peak PSS / RSS, MiB | Different pixels vs Chromium |
+| --- | ---: | ---: | ---: |
+| Vein native `fd7492b` | 1,796.60 / 2,338.61 | 68.89 / 97.87 | 2,176 |
+| Vein native `3d54475` | 1,269.74 / 1,677.09 | 58.63 / 77.47 | 1,301 |
+| Blood Browser 0.1.14 | 35.69 / 66.37 | 20.17 / 20.89 | 1,553 |
+
+These fresh processes ran the same [Local news check](#cold-reader-screenshots) at 800 × 600. The harness also ran the reduced-feature system-curl reader. PSS and RSS are medians of sampled peaks for the CLI PID through PNG completion. P95 uses nearest rank. The foreground union with Chromium 161.0.8219.4 contained just 2,682 pixels for the new Vein CLI. Most of the frame is blank. Small differences in font rasterization count as mismatches. This single image cannot establish broader rendering fidelity. Compare builds within one run because host load varies.
+
+To repeat, build the reader and the native core in the current checkout, then build the baseline in a separate worktree.
+
+~~~sh
+git worktree add --detach ../vein-before fd7492b
+(cd ../vein-before && npm ci --ignore-scripts && npm run build:core)
+BENCH_FULL=1 BENCH_BASE=../vein-before BENCH_REV=fd7492b BENCH_BLOOD=1 VEIN_BACKEND=native npm run bench:reader
+~~~
+
+## Distribution size
+
+The [production-only npm installs](evidence/size-a1adf6f.json) used Linux x64, Node 26.8.1 and npm 11.19.1. Vein's private WASM package and dependencies totaled 18.68 MiB compressed and 56.63 MiB installed. Blood Browser 0.1.14 and its Linux package totaled 13.59 and 27.31 MiB. Size is informational for this development cycle.
+
+Run `BENCH_BLOOD=1 npm run bench:size` to generate `build/size-bench.json`. This stages a private package while the release hold is active. It installs each client separately with lifecycle scripts disabled and checks the CLI version and Vein WASM doctor. The compressed measurement sums unique installed package tarballs verified against npm integrity records. Installed bytes count regular files under node_modules, excluding the hidden lockfile. Both omit Node itself, OS libraries, font files, metadata traffic and filesystem overhead.
+
 ## Cold screenshots with the full renderer
+
+The next two experiments predate the CLI font and spacing changes above.
 
 **Blood Browser started faster than Vein's full Node CLI** and used less memory. Our optional reduced reader was the fastest client on this unstyled input. The reader cannot substitute for a styled screenshot. The [four-client comparison](evidence/reader-comparison.json) repeats the Local news test below, adding `node cli.mjs screenshot` with native Blood. Each client produced 20 checked PNGs after its smoke check. Times vary between runs on the shared host.
 
@@ -21,7 +84,7 @@ VEIN_BACKEND=native BENCH_FULL=1 BENCH_READER_ALT=build/vein-reader-lite BENCH_B
 
 ### Restrict fonts for a dedicated capture process
 
-The test host has 583 font entries. For a known corpus you can preload a trusted directory with a smaller set. The [font comparison](evidence/fonts-comparison.json) used 12 Liberation faces. At 20 launches per configuration, median time to PNG went from 920.78 to 624.76 ms. Sampled peak RSS went from 90.97 to 71.16 MiB. Every PNG matched byte for byte. Different fonts, scripts and missing glyphs can change text metrics and output. Vein keeps the system font catalog by default.
+The test host has 583 font entries. For a known corpus you can preload a trusted directory with a smaller set. The [font comparison](evidence/fonts-comparison.json) used 12 Liberation faces. At 20 launches per configuration, median time to PNG went from 920.78 to 624.76 ms. Sampled peak RSS went from 90.97 to 71.16 MiB. Every PNG matched byte for byte. Different fonts, scripts and missing glyphs can change text metrics and output. The current CLI looks up system fonts on demand. Explicit font preloads can change the result.
 
 ~~~sh
 export VEIN_FONT_DIR=/usr/share/fonts/truetype/liberation
@@ -29,7 +92,7 @@ node --import ./tools/fonts.mjs cli.mjs screenshot examples/directory.html --out
 VEIN_BACKEND=native BENCH_FONTS=1 npm run bench:reader
 ~~~
 
-The font comparison writes `build/fonts-comparison.json` and fails if the full and restricted runs differ in PNG bytes. Both full-renderer comparisons used application revision `1fceab0` with the benchmark extensions in this checkout.
+The font comparison explicitly preloads both catalogs, writes `build/fonts-comparison.json` and fails if the full and restricted runs differ in PNG bytes. Both full-renderer comparisons used application revision `1fceab0` with the benchmark extensions in this checkout.
 
 ## Cold reader screenshots
 
