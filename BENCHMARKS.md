@@ -2,6 +2,35 @@
 
 Run `npm run bench` in a checkout with production dependencies. It prints trial tables and writes `build/bench.json`. The default runs three independent Vein processes. Use `VEIN_BACKEND=wasm` for the bundled module or `VEIN_BACKEND=native` after `npm run build:core`. An unavailable explicit choice fails.
 
+## Cold screenshots with the full renderer
+
+**Blood Browser started faster than Vein's full Node CLI** and used less memory. Our optional reduced reader was the fastest client on this unstyled input. The reader cannot substitute for a styled screenshot. The [four-client comparison](evidence/reader-comparison.json) repeats the Local news test below, adding `node cli.mjs screenshot` with native Blood. Each client produced 20 checked PNGs after its smoke check. Times vary between runs on the shared host.
+
+| Linux CLI | Median time to PNG | Median sampled peak PSS | Median sampled peak RSS | Exact pixels vs Chromium |
+| --- | ---: | ---: | ---: | ---: |
+| Vein Node CLI, native | 788.78 ms | 61.65 MiB | 90.07 MiB | 99.55% |
+| Vein reader, system curl | 25.81 ms | 9.20 MiB | 10.44 MiB | 99.47% |
+| Vein reader, reduced curl | 20.76 ms | 6.99 MiB | 8.20 MiB | 99.47% |
+| Blood Browser 0.1.14 | 23.08 ms | 20.01 MiB | 20.73 MiB | 99.68% |
+
+After [building the reader clients](#repeat-the-reader-comparison), run the following from the checkout. The four-client run writes `build/reader-comparison.json`.
+
+~~~sh
+VEIN_BACKEND=native BENCH_FULL=1 BENCH_READER_ALT=build/vein-reader-lite BENCH_BLOOD=1 npm run bench:reader
+~~~
+
+### Restrict fonts for a dedicated capture process
+
+The test host has 583 font entries. For a known corpus you can preload a trusted directory with a smaller set. The [font comparison](evidence/fonts-comparison.json) used 12 Liberation faces. At 20 launches per configuration, median time to PNG went from 920.78 to 624.76 ms. Sampled peak RSS went from 90.97 to 71.16 MiB. Every PNG matched byte for byte. Different fonts, scripts and missing glyphs can change text metrics and output. Vein keeps the system font catalog by default.
+
+~~~sh
+export VEIN_FONT_DIR=/usr/share/fonts/truetype/liberation
+node --import ./tools/fonts.mjs cli.mjs screenshot examples/directory.html --out subset.png
+VEIN_BACKEND=native BENCH_FONTS=1 npm run bench:reader
+~~~
+
+The font comparison writes `build/fonts-comparison.json` and fails if the full and restricted runs differ in PNG bytes. Both full-renderer comparisons used application revision `1fceab0` with the benchmark extensions in this checkout.
+
 ## Cold reader screenshots
 
 On the [Local news fixture](https://github.com/context-dot-dev/blood-browser/blob/main/bench/main.mjs), a smaller HTTP build cut Vein reader startup by **28%**. It produced the first PNG 25% sooner than Blood Browser 0.1.14 with 67% lower sampled peak PSS. The standard reader took 4% longer than Blood Browser. Both Vein builds produced byte-identical PNGs.

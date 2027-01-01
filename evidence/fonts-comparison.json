@@ -1,0 +1,536 @@
+{
+  "html": "<!doctype html><meta charset=utf-8><title>Local news</title><h1>Local news</h1><p>The library opens at nine on Monday.</p>",
+  "width": 800,
+  "height": 600,
+  "revision": "1fceab00b5a8377c3e6adefb3ae1ced186ed2bf0",
+  "node": "v26.8.1",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "platform": "linux",
+  "check": {
+    "reader": {
+      "digest": "4d13a2b87608d10c01d2b85f2f7c639683bc355a9f198674dea0580122591d92",
+      "refInk": 2527,
+      "ink": 2544,
+      "identical": 0.9947145833333333
+    },
+    "full": {
+      "digest": "1dea0593de67376be12381a7eaad1028313ee76dc9eaae00c389ce71566fb89b",
+      "refInk": 2527,
+      "ink": 2472,
+      "identical": 0.9954666666666667
+    },
+    "fonts": {
+      "digest": "1dea0593de67376be12381a7eaad1028313ee76dc9eaae00c389ce71566fb89b",
+      "refInk": 2527,
+      "ink": 2472,
+      "identical": 0.9954666666666667
+    }
+  },
+  "trials": [
+    {
+      "engine": "full",
+      "round": 1,
+      "ms": 966.6248409999998,
+      "pss": 63.2119140625,
+      "rss": 91.734375,
+      "samples": 182
+    },
+    {
+      "engine": "fonts",
+      "round": 1,
+      "ms": 560.8073880000002,
+      "pss": 51.943359375,
+      "rss": 70.546875,
+      "samples": 104
+    },
+    {
+      "engine": "reader",
+      "round": 1,
+      "ms": 25.82897200000025,
+      "pss": 6.1142578125,
+      "rss": 7.34765625,
+      "samples": 3
+    },
+    {
+      "engine": "fonts",
+      "round": 2,
+      "ms": 615.1497909999998,
+      "pss": 53.7470703125,
+      "rss": 72.32421875,
+      "samples": 116
+    },
+    {
+      "engine": "reader",
+      "round": 2,
+      "ms": 25.188116999999693,
+      "pss": 7.0771484375,
+      "rss": 8.33984375,
+      "samples": 3
+    },
+    {
+      "engine": "full",
+      "round": 2,
+      "ms": 711.5618970000005,
+      "pss": 59.830078125,
+      "rss": 86.5078125,
+      "samples": 136
+    },
+    {
+      "engine": "reader",
+      "round": 3,
+      "ms": 22.9849549999999,
+      "pss": 9.2841796875,
+      "rss": 10.51953125,
+      "samples": 3
+    },
+    {
+      "engine": "full",
+      "round": 3,
+      "ms": 830.1356679999999,
+      "pss": 62.9912109375,
+      "rss": 91.51171875,
+      "samples": 152
+    },
+    {
+      "engine": "fonts",
+      "round": 3,
+      "ms": 699.3409039999988,
+      "pss": 53.07421875,
+      "rss": 71.63671875,
+      "samples": 124
+    },
+    {
+      "engine": "full",
+      "round": 4,
+      "ms": 888.0581750000001,
+      "pss": 60.267578125,
+      "rss": 86.875,
+      "samples": 163
+    },
+    {
+      "engine": "fonts",
+      "round": 4,
+      "ms": 703.0175620000009,
+      "pss": 51.986328125,
+      "rss": 70.55078125,
+      "samples": 124
+    },
+    {
+      "engine": "reader",
+      "round": 4,
+      "ms": 21.24917899999855,
+      "pss": 9.2607421875,
+      "rss": 10.49609375,
+      "samples": 3
+    },
+    {
+      "engine": "fonts",
+      "round": 5,
+      "ms": 909.7739750000001,
+      "pss": 51.6376953125,
+      "rss": 68.296875,
+      "samples": 150
+    },
+    {
+      "engine": "reader",
+      "round": 5,
+      "ms": 31.575184999999692,
+      "pss": 6.86328125,
+      "rss": 8.1015625,
+      "samples": 5
+    },
+    {
+      "engine": "full",
+      "round": 5,
+      "ms": 1731.5747890000002,
+      "pss": 63.3076171875,
+      "rss": 91.859375,
+      "samples": 287
+    },
+    {
+      "engine": "reader",
+      "round": 6,
+      "ms": 78.7851810000011,
+      "pss": 8.7021484375,
+      "rss": 9.96484375,
+      "samples": 9
+    },
+    {
+      "engine": "full",
+      "round": 6,
+      "ms": 1728.8452080000006,
+      "pss": 61.9111328125,
+      "rss": 90.4296875,
+      "samples": 298
+    },
+    {
+      "engine": "fonts",
+      "round": 6,
+      "ms": 942.8174999999992,
+      "pss": 53.404296875,
+      "rss": 71.97265625,
+      "samples": 174
+    },
+    {
+      "engine": "full",
+      "round": 7,
+      "ms": 671.3540199999989,
+      "pss": 62.6416015625,
+      "rss": 91.16015625,
+      "samples": 128
+    },
+    {
+      "engine": "fonts",
+      "round": 7,
+      "ms": 634.3680120000026,
+      "pss": 53.2802734375,
+      "rss": 71.9140625,
+      "samples": 116
+    },
+    {
+      "engine": "reader",
+      "round": 7,
+      "ms": 29.7287490000017,
+      "pss": 8.6396484375,
+      "rss": 9.875,
+      "samples": 4
+    },
+    {
+      "engine": "fonts",
+      "round": 8,
+      "ms": 546.4055100000005,
+      "pss": 53.1044921875,
+      "rss": 71.6796875,
+      "samples": 100
+    },
+    {
+      "engine": "reader",
+      "round": 8,
+      "ms": 43.129494000000705,
+      "pss": 9.2216796875,
+      "rss": 10.45703125,
+      "samples": 6
+    },
+    {
+      "engine": "full",
+      "round": 8,
+      "ms": 716.1697440000025,
+      "pss": 61.462890625,
+      "rss": 90.02734375,
+      "samples": 136
+    },
+    {
+      "engine": "reader",
+      "round": 9,
+      "ms": 21.114595000002737,
+      "pss": 6.79296875,
+      "rss": 8.03125,
+      "samples": 3
+    },
+    {
+      "engine": "full",
+      "round": 9,
+      "ms": 1353.3973920000026,
+      "pss": 61.5478515625,
+      "rss": 88.1953125,
+      "samples": 230
+    },
+    {
+      "engine": "fonts",
+      "round": 9,
+      "ms": 638.5484849999993,
+      "pss": 53.474609375,
+      "rss": 72.03515625,
+      "samples": 118
+    },
+    {
+      "engine": "full",
+      "round": 10,
+      "ms": 1000.3890449999999,
+      "pss": 61.5439453125,
+      "rss": 90.12890625,
+      "samples": 182
+    },
+    {
+      "engine": "fonts",
+      "round": 10,
+      "ms": 464.036164000001,
+      "pss": 53.6259765625,
+      "rss": 72.203125,
+      "samples": 89
+    },
+    {
+      "engine": "reader",
+      "round": 10,
+      "ms": 22.419709999998304,
+      "pss": 9.2607421875,
+      "rss": 10.49609375,
+      "samples": 3
+    },
+    {
+      "engine": "fonts",
+      "round": 11,
+      "ms": 467.4990260000013,
+      "pss": 52.2734375,
+      "rss": 70.84375,
+      "samples": 88
+    },
+    {
+      "engine": "reader",
+      "round": 11,
+      "ms": 27.384538000002067,
+      "pss": 6.3701171875,
+      "rss": 7.60546875,
+      "samples": 3
+    },
+    {
+      "engine": "full",
+      "round": 11,
+      "ms": 760.6427519999997,
+      "pss": 61.416015625,
+      "rss": 88.03125,
+      "samples": 143
+    },
+    {
+      "engine": "reader",
+      "round": 12,
+      "ms": 25.842383999999583,
+      "pss": 9.2802734375,
+      "rss": 10.515625,
+      "samples": 3
+    },
+    {
+      "engine": "full",
+      "round": 12,
+      "ms": 839.4481180000002,
+      "pss": 62.2705078125,
+      "rss": 90.7890625,
+      "samples": 160
+    },
+    {
+      "engine": "fonts",
+      "round": 12,
+      "ms": 505.4547789999997,
+      "pss": 51.6572265625,
+      "rss": 68.31640625,
+      "samples": 94
+    },
+    {
+      "engine": "full",
+      "round": 13,
+      "ms": 734.2382629999993,
+      "pss": 62.1416015625,
+      "rss": 90.66015625,
+      "samples": 139
+    },
+    {
+      "engine": "fonts",
+      "round": 13,
+      "ms": 544.4280650000001,
+      "pss": 53.5576171875,
+      "rss": 72.125,
+      "samples": 101
+    },
+    {
+      "engine": "reader",
+      "round": 13,
+      "ms": 19.414785000000848,
+      "pss": 6.1103515625,
+      "rss": 7.34375,
+      "samples": 2
+    },
+    {
+      "engine": "fonts",
+      "round": 14,
+      "ms": 489.3147110000027,
+      "pss": 52.9150390625,
+      "rss": 71.484375,
+      "samples": 92
+    },
+    {
+      "engine": "reader",
+      "round": 14,
+      "ms": 19.913636000001134,
+      "pss": 6.1142578125,
+      "rss": 7.34765625,
+      "samples": 2
+    },
+    {
+      "engine": "full",
+      "round": 14,
+      "ms": 1039.5281359999972,
+      "pss": 63.1650390625,
+      "rss": 91.72265625,
+      "samples": 180
+    },
+    {
+      "engine": "reader",
+      "round": 15,
+      "ms": 19.362866000003123,
+      "pss": 6.1181640625,
+      "rss": 7.3515625,
+      "samples": 2
+    },
+    {
+      "engine": "full",
+      "round": 15,
+      "ms": 661.0732490000009,
+      "pss": 63.1162109375,
+      "rss": 91.671875,
+      "samples": 121
+    },
+    {
+      "engine": "fonts",
+      "round": 15,
+      "ms": 730.5020040000018,
+      "pss": 51.1416015625,
+      "rss": 67.80078125,
+      "samples": 134
+    },
+    {
+      "engine": "full",
+      "round": 16,
+      "ms": 948.6780790000012,
+      "pss": 63.3349609375,
+      "rss": 91.890625,
+      "samples": 174
+    },
+    {
+      "engine": "fonts",
+      "round": 16,
+      "ms": 776.6206199999979,
+      "pss": 51.7109375,
+      "rss": 68.375,
+      "samples": 138
+    },
+    {
+      "engine": "reader",
+      "round": 16,
+      "ms": 25.90853799999968,
+      "pss": 9.2607421875,
+      "rss": 10.49609375,
+      "samples": 3
+    },
+    {
+      "engine": "fonts",
+      "round": 17,
+      "ms": 556.1100149999984,
+      "pss": 51.5947265625,
+      "rss": 68.25390625,
+      "samples": 105
+    },
+    {
+      "engine": "reader",
+      "round": 17,
+      "ms": 21.516397999999754,
+      "pss": 9.2021484375,
+      "rss": 10.4375,
+      "samples": 3
+    },
+    {
+      "engine": "full",
+      "round": 17,
+      "ms": 986.5438909999975,
+      "pss": 63.212890625,
+      "rss": 91.7734375,
+      "samples": 173
+    },
+    {
+      "engine": "reader",
+      "round": 18,
+      "ms": 32.804472999996506,
+      "pss": 6.1298828125,
+      "rss": 7.36328125,
+      "samples": 4
+    },
+    {
+      "engine": "full",
+      "round": 18,
+      "ms": 1196.2241500000018,
+      "pss": 63.1064453125,
+      "rss": 91.6640625,
+      "samples": 221
+    },
+    {
+      "engine": "fonts",
+      "round": 18,
+      "ms": 668.5270769999988,
+      "pss": 53.1982421875,
+      "rss": 71.76953125,
+      "samples": 123
+    },
+    {
+      "engine": "full",
+      "round": 19,
+      "ms": 1015.630680000002,
+      "pss": 63.2138671875,
+      "rss": 91.734375,
+      "samples": 180
+    },
+    {
+      "engine": "fonts",
+      "round": 19,
+      "ms": 703.9160540000012,
+      "pss": 49.994140625,
+      "rss": 66.6875,
+      "samples": 125
+    },
+    {
+      "engine": "reader",
+      "round": 19,
+      "ms": 26.26999600000272,
+      "pss": 6.1064453125,
+      "rss": 7.33984375,
+      "samples": 3
+    },
+    {
+      "engine": "fonts",
+      "round": 20,
+      "ms": 566.4400150000001,
+      "pss": 51.6318359375,
+      "rss": 70.23828125,
+      "samples": 107
+    },
+    {
+      "engine": "reader",
+      "round": 20,
+      "ms": 27.350375000001804,
+      "pss": 6.7880859375,
+      "rss": 8.0234375,
+      "samples": 3
+    },
+    {
+      "engine": "full",
+      "round": 20,
+      "ms": 892.8876610000007,
+      "pss": 61.4541015625,
+      "rss": 89.97265625,
+      "samples": 161
+    }
+  ],
+  "chrome": "161.0.8219.4",
+  "fullBackend": "native",
+  "summary": [
+    {
+      "engine": "reader",
+      "ms": 25.835677999999916,
+      "pssMiB": 6.97021484375,
+      "rssMiB": 8.220703125,
+      "minSamples": 2
+    },
+    {
+      "engine": "full",
+      "ms": 920.7828700000009,
+      "pssMiB": 62.4560546875,
+      "rssMiB": 90.974609375,
+      "minSamples": 121
+    },
+    {
+      "engine": "fonts",
+      "ms": 624.7589015000012,
+      "pssMiB": 52.59423828125,
+      "rssMiB": 71.1640625,
+      "minSamples": 88
+    }
+  ]
+}

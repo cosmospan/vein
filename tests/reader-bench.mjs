@@ -22,6 +22,8 @@ await once(server, 'listening')
 const url = 'http://127.0.0.1:' + server.address().port + '/small'
 const clients = { reader: 'build/vein-reader' }
 if (process.env.BENCH_READER_ALT) clients.alternate = process.env.BENCH_READER_ALT
+if (process.env.BENCH_FULL === '1' || process.env.BENCH_FONTS === '1') clients.full = process.execPath
+if (process.env.BENCH_FONTS === '1') clients.fonts = process.execPath
 if (process.env.BENCH_BLOOD === '1') clients['blood-browser'] = 'blood-browser'
 const engines = Object.keys(clients)
 const stats = {
@@ -70,10 +72,13 @@ const end = Buffer.from('0000000049454e44ae426082', 'hex')
 async function capture(engine, round) {
   const name = engine + '-' + round + '.png',
     dst = dir + '/' + name
+  const full = engine === 'full'
   const blood = engine === 'blood-browser'
   const args = blood
     ? ['screenshot', '--width', '800', '--height', '600', '--scale', '1', '-o', dst, url]
     : ['screenshot', url, '--width', '800', '--height', '600', '--out', dst]
+  if (full) args.unshift('cli.mjs')
+  if (engine === 'fonts') args.unshift('--import', './tools/fonts.mjs', 'cli.mjs')
   let png,
     ms,
     pss = 0,
@@ -116,7 +121,13 @@ async function capture(engine, round) {
     stats.check[engine] = { digest, refInk, ink: ink(p), identical }
     console.log(engine, stats.check[engine])
     assert(refInk > 100 && identical >= 0.99 && Math.abs(ink(p) / refInk - 1) < 0.25, 'image gate')
-    const { stdout } = await promisify(execFile)(clients[engine], ['text', url], { timeout: 15000 })
+    const textArgs = full || engine === 'fonts' ? ['cli.mjs', 'text', url] : ['text', url]
+    let { stdout } = await promisify(execFile)(clients[engine], textArgs, { timeout: 15000 })
+    if (full || engine === 'fonts') {
+      const doc = JSON.parse(stdout)
+      stats.fullBackend = doc.backend
+      stdout = doc.data.text
+    }
     assert.equal(stdout.trim().replace(/\s+/g, ' '), 'Local news The library opens at nine on Monday.')
   } else {
     assert.equal(digest, stats.check[engine].digest)
@@ -135,6 +146,8 @@ try {
   for (let i = 0; i <= 20; i++) {
     for (let j = 0; j < engines.length; j++) await capture(engines[(i + j) % engines.length], i)
   }
+  if (clients.fonts)
+    assert.equal(stats.check.full.digest, stats.check.fonts.digest, 'font subset changed pixels')
   stats.summary = engines.map((engine) => {
     const rows = stats.trials.filter((t) => t.engine === engine)
     const median = (k) => {
@@ -150,7 +163,14 @@ try {
     }
   })
   console.table(stats.summary)
-  fs.writeFileSync('build/reader-bench.json', JSON.stringify(stats, null, 2) + '\n')
+  fs.writeFileSync(
+    clients.fonts
+      ? 'build/fonts-comparison.json'
+      : clients.full
+        ? 'build/reader-comparison.json'
+        : 'build/reader-bench.json',
+    JSON.stringify(stats, null, 2) + '\n',
+  )
 } finally {
   server.close()
   fs.rmSync(dir, { recursive: true, force: true })
