@@ -2,6 +2,35 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Session, openSession } from '../index.mjs'
 import { catalog, viewports } from './bench-catalog.mjs'
+import { viewport } from '../lib/schema.mjs'
+import { parseViewport } from '../lib/viewport.mjs'
+
+test('standalone viewport validation matches job bounds and snapshots input before I/O', async () => {
+  for (const value of [
+    null,
+    [],
+    {},
+    '800',
+    { width: 300 },
+    { width: 1, height: 2, scale: 3 },
+    ...[0, -1, 1.2, Infinity, NaN, '3', 4097, undefined].flatMap((n) => [
+      { width: n, height: 1 },
+      { width: 4096, height: n },
+    ]),
+  ]) {
+    assert.equal(viewport.safeParse(value).success, false)
+    await assert.rejects(openSession('missing.html', value), /bad viewport/)
+  }
+  for (const value of [
+    { width: 1, height: 4096 },
+    { width: 4096, height: 1 },
+  ])
+    assert.deepEqual(parseViewport(value), viewport.parse(value))
+  const size = { width: 390, height: 500 }
+  const opening = openSession('examples/directory.html', size)
+  size.width = 0
+  assert.deepEqual((await opening).observe().viewport, { width: 390, height: 500 })
+})
 
 function compare(session, html, width, height) {
   const fresh = new Session(html, 'about:blank', width, height)

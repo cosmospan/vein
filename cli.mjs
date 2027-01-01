@@ -2,6 +2,7 @@
 import { parseArgs } from 'node:util'
 import { readFile, writeFile } from 'node:fs/promises'
 import { version } from './lib/version.mjs'
+import { parseViewport } from './lib/viewport.mjs'
 
 const help = `Vein v${version} · Blood layout and static HTML tools
 Usage   node cli.mjs COMMAND [SOURCE] [options]
@@ -69,26 +70,8 @@ async function main() {
     !['observe', 'viewports', 'render', 'extract', 'run', 'crawl', 'mcp'].includes(cmd)
   )
     throw Error(help)
-  const { run, openSession } = await import('./lib/run.mjs')
-  // Jobs still go through the strict schema. An unconfigured observation
-  // needs only the default session, with no job to validate.
-  if (cmd === 'observe' && !v.job && !v.out && v.width === undefined && v.height === undefined) {
-    console.log(JSON.stringify((await openSession(source)).observe()))
-    return
-  }
-  // A fields-only job goes through the same strict field validator as the
-  // Node extractor. Any other keys require the complete action schema.
-  const raw =
-    v.job && cmd !== 'viewports' && cmd !== 'mcp' ? JSON.parse(await readFile(v.job, 'utf8')) : undefined
-  const staticJob =
-    (cmd === 'extract' || cmd === 'crawl') &&
-    !v.out &&
-    v.width === undefined &&
-    v.height === undefined &&
-    raw &&
-    Object.hasOwn(raw, 'fields') &&
-    Object.keys(raw).length === 1
-  const { config, fields, viewport } = staticJob ? {} : await import('./lib/schema.mjs')
+  const size = (width) =>
+    parseViewport({ width: Number(width ?? 1280), height: Number(v.height ?? 800) })
   if (cmd === 'viewports') {
     if (
       Object.keys(v).some((k) => k !== 'width' && k !== 'height') ||
@@ -96,9 +79,8 @@ async function main() {
     )
       throw Error('viewports requires --width with 1 to 16 comma-separated widths and optional --height')
     // Check every size before the first read. Retain observations only.
-    const sizes = v.width
-      .split(',')
-      .map((w) => viewport.parse({ width: Number(w), height: Number(v.height ?? 800) }))
+    const sizes = v.width.split(',').map(size)
+    const { openSession } = await import('./lib/run.mjs')
     const session = await openSession(source, sizes[0])
     const views = sizes.map(({ width, height }, i) =>
       i ? session.resize(width, height) : session.observe(),
@@ -106,11 +88,28 @@ async function main() {
     console.log(JSON.stringify({ engine: 'vein', backend: views[0].backend, views }))
     return
   }
-  const view =
-    v.width !== undefined || v.height !== undefined
-      ? viewport.parse({ width: Number(v.width ?? 1280), height: Number(v.height ?? 800) })
-      : undefined
+  const view = v.width !== undefined || v.height !== undefined ? size(v.width) : undefined
   if (cmd === 'mcp') return (await import('./lib/mcp.mjs')).serve(source, view)
+  if (cmd === 'render' && !v.out) throw Error('render requires --out')
+  const { run, openSession } = await import('./lib/run.mjs')
+  if (!v.job && ['observe', 'render', 'run'].includes(cmd)) {
+    const session = await openSession(source, view)
+    const result = session.observe()
+    if (v.out) await writeFile(v.out, session.frame.png(), { flag: 'wx' })
+    console.log(JSON.stringify(result))
+    return
+  }
+  // A fields-only job goes through the same strict field validator as the
+  // Node extractor. Any other keys require the complete action schema.
+  const raw = v.job ? JSON.parse(await readFile(v.job, 'utf8')) : undefined
+  const staticJob =
+    (cmd === 'extract' || cmd === 'crawl') &&
+    !v.out &&
+    !view &&
+    raw &&
+    Object.hasOwn(raw, 'fields') &&
+    Object.keys(raw).length === 1
+  const { config, fields } = staticJob ? {} : await import('./lib/schema.mjs')
   const job = staticJob ? raw : v.job ? config.parse(raw) : {}
   if (job.capture && !v.out) throw Error('capture requires --out')
   if (view) job.viewport = view
@@ -131,7 +130,6 @@ async function main() {
     if (result.finished && !result.complete) process.exitCode = 2
     return
   }
-  if (cmd === 'render' && !v.out) throw Error('render requires --out')
   if (cmd !== 'run' && (job.click || job.expect)) throw Error('only run accepts actions')
   if (cmd === 'extract' && !v.out && !job.waitFor && !job.viewport) {
     const { scrape } = await import('./lib/source.mjs')

@@ -94,16 +94,15 @@ const server = createServer((req, res) => {
 server.listen(0, '127.0.0.1')
 await once(server, 'listening')
 const base = 'http://127.0.0.1:' + server.address().port
-// Measure a fresh CLI separately, after shutting down the navigation
-// worker. Include process exit and validate the same local extraction.
-async function cliTrial(engine, backend) {
+// Each command gets a fresh CLI after the navigation worker shuts down.
+// Both revisions see the same local directory fixture. Include process exit.
+async function cliTrial(engine, backend, command = 'extract') {
   const root = engine === 'base' ? env.BENCH_BASE : '.'
   const args = [
     resolve(root, 'cli.mjs'),
-    'extract',
+    command,
     'examples/directory.html',
-    '--job',
-    'examples/fields.json',
+    ...(command === 'viewports' ? ['--width', '390,900,1280'] : ['--job', 'examples/fields.json']),
   ]
   const start = performance.now()
   const child = spawn(process.execPath, args, {
@@ -122,11 +121,27 @@ async function cliTrial(engine, backend) {
   try {
     const [code] = await once(child, 'close')
     const ms = performance.now() - start
-    assert.equal(code, 0, 'CLI extraction failed')
+    assert.equal(code, 0, 'CLI ' + command + ' failed')
     const response = JSON.parse(output)
-    assert.equal(response.complete, true)
-    assert.equal(response.data.heading, 'Package index')
-    assert.deepEqual(response.data.names, ['Viewport', 'Waypoint', 'Ledger', 'Palette'])
+    if (command === 'viewports') {
+      assert.equal(response.backend, backend)
+      assert.equal(response.views.length, 3)
+      for (const [i, width] of [390, 900, 1280].entries()) {
+        const view = response.views[i]
+        assert.deepEqual(view.viewport, { width, height: 800 })
+        const [button, archive] = view.controls
+        assert.equal(button.name, 'Categories')
+        assert.equal(button.actionable, true)
+        assert.equal(button.box[0] + button.box[2], Math.min(width, 1160))
+        assert.equal(archive.name, 'Browse archive →')
+        assert.equal(archive.box[2], Math.min(width, 1040))
+      }
+      assert.equal(new Set(response.views.map((v) => v.snapshot)).size, 3)
+    } else {
+      assert.equal(response.complete, true)
+      assert.equal(response.data.heading, 'Package index')
+      assert.deepEqual(response.data.names, ['Viewport', 'Waypoint', 'Ledger', 'Palette'])
+    }
     if (response.backend) assert.equal(response.backend, backend)
     return { ms, peakTreeMiB: peak || null }
   } finally {
@@ -180,6 +195,10 @@ async function trial(engine, run) {
     run,
     coldMs,
     cli: result.backend && env.BENCH_CLI !== '0' ? await cliTrial(engine, result.backend) : undefined,
+    viewports:
+      result.backend && env.BENCH_VIEWPORTS === '1'
+        ? await cliTrial(engine, result.backend, 'viewports')
+        : undefined,
     coldPeakMiB: coldPeak || null,
     crawlPeakMiB: crawlPeak || null,
     peakTreeMiB: peak || null,
@@ -243,6 +262,12 @@ report.summary = engines.map((engine) => {
     completed: trials.length,
     cliMs: median(trials.map((t) => t.cli?.ms)),
     cliPeakMiB: median(trials.map((t) => t.cli?.peakTreeMiB)),
+    ...(env.BENCH_VIEWPORTS === '1'
+      ? {
+          viewportsMs: median(trials.map((t) => t.viewports?.ms)),
+          viewportsPeakMiB: median(trials.map((t) => t.viewports?.peakTreeMiB)),
+        }
+      : {}),
     coldMs: median(trials.map((t) => t.coldMs)),
     freshResizeMs: median(trials.map((t) => t.rows.find((row) => row.name === 'freshResize')?.p50)),
     reflowMs: median(trials.map((t) => t.rows.find((row) => row.name === 'reflow')?.p50)),

@@ -424,6 +424,38 @@ test('network reads preserve split UTF-8, decompress HTML and bound decoded byte
   }
 })
 
+test('plain HTTP viewport requests avoid HTTPS, compression and job dependencies', async (t) => {
+  const server = createServer((req, res) => {
+    res
+      .writeHead(200, { 'Content-Type': 'text/html' })
+      .end('<a href="/next" style="display:block;width:150px;height:44px">Next</a>')
+  })
+  await new Promise((r) => server.listen(0, '127.0.0.1', r))
+  t.after(() => server.close())
+  const url = 'http://127.0.0.1:' + server.address().port
+  const block = `
+    import { registerHooks } from 'node:module'
+    registerHooks({resolve(name, context, next) {
+      if (['node:https','node:zlib','zod','@napi-rs/canvas'].includes(name))
+        throw Error('Unexpected dependency ' + name)
+      return next(name, context)
+    }})
+  `
+  for (const command of ['observe', 'viewports']) {
+    const { stdout } = await promisify(execFile)(process.execPath, [
+      '--import',
+      'data:text/javascript,' + encodeURIComponent(block),
+      'cli.mjs',
+      command,
+      url,
+      '--width',
+      '390',
+    ])
+    const result = JSON.parse(stdout)
+    assert.deepEqual((result.views?.[0] ?? result).controls[0].box, [8, 8, 150, 44])
+  }
+})
+
 test('viewports validates all sizes before I/O and reuses one document', async (t) => {
   const missing = 'examples/does-not-exist.html'
   for (const widths of ['0', '390,', '390,4097', '1.5', '1,'.repeat(16) + '2']) {
