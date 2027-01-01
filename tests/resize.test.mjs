@@ -81,3 +81,38 @@ test('repeated styles still debit CSS application and variable budgets', () => {
     /CSS variable budget/,
   )
 })
+
+test('short labels and mixed whitespace agree with Blood and preserve snapshot digests', async () => {
+  const { clean } = await import('../lib/core.mjs')
+  const { wasmBindings } = await import('../lib/abi.mjs')
+  const { readFileSync } = await import('node:fs')
+  const { createHash } = await import('node:crypto')
+  const wasm = wasmBindings(readFileSync('runtime/vein.wasm'))
+  for (const s of [
+    'Record 42',
+    ' hello',
+    'trailing ',
+    'line\n',
+    'a  b',
+    'a\t\rb',
+    '\ud800',
+    'a\x00b',
+    'a\u00a0b',
+    '',
+    'x'.repeat(513),
+    ...Array.from({ length: 128 }, (_, n) => 'A ' + String.fromCharCode(n) + ' z'),
+  ]) {
+    const bytes = Buffer.from(s),
+      out = Buffer.alloc(bytes.length)
+    const length = wasm.text(bytes, out)
+    assert.equal(clean(s), out.toString('utf8', 0, length))
+  }
+  assert.throws(() => clean('a'.repeat(4194305)), /4 MiB/)
+  const s = new Session('<button>Save →</button>')
+  assert.equal(
+    s.digest,
+    createHash('sha256')
+      .update(s.doc.documentElement.outerHTML + '[]')
+      .digest('hex'),
+  )
+})
