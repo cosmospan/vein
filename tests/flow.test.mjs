@@ -4,6 +4,53 @@ import { Session, parseDoc } from '../lib/session.mjs'
 import { stylesheet } from '../lib/style.mjs'
 const rect = (s, sel) => s.frame.elements.get(s.doc.querySelector(sel))?.box
 
+test('PNG buffers belong to the caller across cache hits, eviction and mutable canvas access', () => {
+  for (const width of [128, 2049]) {
+    const source = '<div style="background:red;width:100px;height:64px">Original</div>'
+    const s = new Session(source, 'test', width, 1024)
+    const frame = s.frame
+    const first = frame.png()
+    const expected = Buffer.from(first)
+    first.fill(0)
+    const repeat = frame.png()
+    assert.deepEqual(repeat, expected)
+    repeat.fill(1)
+    assert.deepEqual(frame.png(), expected)
+    s.doc.querySelector('div').textContent = 'Replacement'
+    s.refresh()
+    assert.notDeepEqual(s.frame.png(), expected)
+    assert.deepEqual(frame.png(), expected)
+    const ctx = frame.canvas.getContext('2d')
+    assert.deepEqual(frame.png(), expected)
+    ctx.clearRect(0, 0, 64, 64)
+    assert.notDeepEqual(frame.png(), expected)
+    ctx.fillRect(0, 0, 64, 64)
+    assert.deepEqual(
+      frame.png(),
+      frame.canvas.toBuffer('image/png', { compressionLevel: 1, filters: 8 }),
+    )
+  }
+})
+
+test('large PNGs above the cache limit redraw after another turn and DOM edits', async () => {
+  const words = Array.from({ length: 1700 }, (_, i) => (i * 5345637).toString(36))
+  const s = new Session(
+    '<p style="font-size:26px;line-height:30px">' + words.join(' ') + '</p>',
+    'test',
+    2560,
+    1440,
+  )
+  const saved = s.frame
+  const expected = saved.png()
+  assert.ok(expected.length > 256 * 1024)
+  await new Promise((resolve) => setImmediate(resolve))
+  s.doc.querySelector('p').textContent = 'Replacement'
+  s.refresh()
+  assert.notDeepEqual(s.frame.png(), expected)
+  assert.deepEqual(saved.png(), expected)
+  assert.deepEqual(saved.canvas.toBuffer('image/png', { compressionLevel: 1, filters: 8 }), expected)
+})
+
 test('lazy captures trim long runs without losing visible words, underlines or later reflow', () => {
   const block =
     '<style>body{margin:0}p{margin:0;line-height:20px;font-family:monospace;text-decoration:underline}</style><p>'

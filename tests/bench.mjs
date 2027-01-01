@@ -143,7 +143,7 @@ async function trial(engine, run) {
     : ''
   const start = performance.now()
   const child = fork(new URL('./bench-worker.mjs', import.meta.url), [engine, base, String(pages)], {
-    execArgv: env.BENCH_RETAIN === '1' ? ['--expose-gc'] : process.execArgv,
+    execArgv: env.BENCH_RETAIN === '1' || env.BENCH_PNG === '1' ? ['--expose-gc'] : process.execArgv,
     env: {
       ...env,
       VEIN_BACKEND:
@@ -194,6 +194,11 @@ try {
     for (const engine of run % 2 ? engines : [...engines].reverse()) {
       try {
         const t = await trial(engine, run)
+        if (t.captures) {
+          const reference = report.trials.find((trial) => trial.captures)
+          if (reference)
+            assert.deepEqual(t.captures.png, reference.captures.png, 'high-resolution PNG mismatch')
+        }
         if (t.retained) {
           const reference = report.trials.find((trial) => trial.retained)
           if (reference)
@@ -248,6 +253,15 @@ report.summary = engines.map((engine) => {
     p95: stat('p95'),
     crawlPeakMiB: median(trials.map((t) => t.crawlPeakMiB)),
     peakTreeMiB: median(trials.map((t) => t.peakTreeMiB)),
+    ...(trials.length && trials.every((t) => t.captures)
+      ? {
+          firstPngMs: median(trials.map((t) => t.rows.find((r) => r.name === 'firstPNG').p50)),
+          repeatPngMs: median(trials.map((t) => t.rows.find((r) => r.name === 'repeatLargePNG').p50)),
+          pngRssDeltaMiB: median(
+            trials.map(({ captures: c }) => (c.after.rss - c.before.rss) / 1048576),
+          ),
+        }
+      : {}),
     ...(trials.length && trials.every((t) => t.retained)
       ? Object.fromEntries(
           ['heapUsed', 'arrayBuffers', 'rss'].map((key) => [

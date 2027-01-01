@@ -10,8 +10,14 @@ import assert from 'node:assert/strict'
 const [engine, base, count] = process.argv.slice(2)
 const rows = []
 const now = () => performance.now()
-let browser, service, load, version, backend, core, retain
-async function measure(name, n, fn, prepare) {
+let browser, service, load, version, backend, core, retain, snapshots
+function memory() {
+  global.gc()
+  global.gc()
+  const { heapUsed, arrayBuffers, rss } = process.memoryUsage()
+  return { heapUsed, arrayBuffers, rss }
+}
+async function measure(name, n, fn, prepare, verify) {
   const samples = []
   const start = now()
   for (let i = 0; i < n; i++) {
@@ -20,8 +26,9 @@ async function measure(name, n, fn, prepare) {
     const result = fn(i, input)
     if (result?.then) await result
     samples.push(now() - t)
+    verify?.(i, result)
   }
-  const ms = prepare ? samples.reduce((sum, value) => sum + value, 0) : now() - start
+  const ms = prepare || verify ? samples.reduce((sum, value) => sum + value, 0) : now() - start
   const rssMiB = process.memoryUsage().rss / 1048576
   samples.sort((a, b) => a - b)
   rows.push({
@@ -64,12 +71,6 @@ async function vein() {
       )
     // Warm font loading and the PNG encoder separately from retained pages.
     make(0).frame.png()
-    function memory() {
-      global.gc()
-      global.gc()
-      const { heapUsed, arrayBuffers, rss } = process.memoryUsage()
-      return { heapUsed, arrayBuffers, rss }
-    }
     const before = memory()
     await measure('retain', 24, (i) => {
       const s = make(i)
@@ -84,6 +85,49 @@ async function vein() {
     const png = pages.map((s) => hash('sha256', s.frame.png(), 'hex'))
     assert.equal(new Set(png).size, pages.length)
     return { sessions: pages.length, wordsPerParagraph: 60002, before, after, png }
+  }
+  snapshots = async () => {
+    const { hash } = await import('node:crypto')
+    const html = readFileSync('examples/directory.html', 'utf8')
+    const width = 2560,
+      height = 1440
+    const make = (i) =>
+      new Session(html.replaceAll('Package index', 'Directory ' + i), 'capture', width, height)
+    make(-1).frame.png()
+    const pages = [],
+      png = []
+    const before = memory()
+    // Only time the export. Check each returned image outside the timed
+    // interval, keeping the session but releasing the caller's PNG buffer.
+    const exportFrame = (i) => pages[i].frame.png()
+    await measure(
+      'firstPNG',
+      12,
+      exportFrame,
+      (i) => pages.push(make(i)),
+      (i, bytes) => {
+        assert.equal(bytes.readUInt32BE(16), width)
+        assert.equal(bytes.readUInt32BE(20), height)
+        png.push(hash('sha256', bytes))
+      },
+    )
+    assert.equal(new Set(png).size, pages.length)
+    const after = memory()
+    const last = pages.length - 1
+    await measure(
+      'repeatLargePNG',
+      12,
+      () => exportFrame(last),
+      undefined,
+      (_, bytes) => {
+        assert.equal(hash('sha256', bytes), png[last])
+      },
+    )
+    // Revisit the other frames after sampling to prove they stayed live.
+    await measure('revisitPNG', pages.length, exportFrame, undefined, (i, bytes) => {
+      assert.equal(hash('sha256', bytes), png[i])
+    })
+    return { width, height, sessions: pages.length, before, after, png }
   }
   core = async () => {
     const html = readFileSync('examples/directory.html', 'utf8')
@@ -103,11 +147,12 @@ async function vein() {
       extract: () => s.extract(fields),
       paint: () => assert.equal(paint(pixels, cmd, state, damage, 1280, 800, 0xffffff, 1), 1000),
       capture: () => new Session(html).frame.png(),
-      encode: () => s.frame.png(),
+      repeatPNG: () => s.frame.png(),
+      encode: () => s.frame.canvas.toBuffer('image/png', { compressionLevel: 1, filters: 8 }),
     }
     for (const [key, fn] of Object.entries(ops)) {
       for (let j = 0; j < 3; j++) fn()
-      await measure(key, ['capture', 'encode'].includes(key) ? 12 : 100, fn)
+      await measure(key, ['capture', 'repeatPNG', 'encode'].includes(key) ? 12 : 100, fn)
     }
     // Same live DOM and full observation on both revisions. The old API
     // needs a manual refresh after setting viewport dimensions.
@@ -210,7 +255,8 @@ try {
   process.send({ crawled: true })
   if (core && process.env.BENCH_CORE !== '0') await core()
   const retained = retain && process.env.BENCH_RETAIN === '1' ? await retain() : undefined
-  process.send({ version, backend, rows, retained })
+  const captures = snapshots && process.env.BENCH_PNG === '1' ? await snapshots() : undefined
+  process.send({ version, backend, rows, retained, captures })
 } finally {
   await browser?.close().finally(() => service?.kill())
   service?.kill()
