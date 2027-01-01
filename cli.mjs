@@ -6,7 +6,7 @@ import { version } from './lib/version.mjs'
 import { parseViewport } from './lib/viewport.mjs'
 
 const help = `Vein v${version} · Blood layout and static HTML tools
-Usage   node cli.mjs COMMAND [SOURCE] [options]
+Usage   vein COMMAND [SOURCE] [options]
 SOURCE  Local HTML path or HTTP(S) URL. Page scripts stay inert.
 
   doctor                         Check layout, resizing, hit testing and PNG output
@@ -29,10 +29,12 @@ Crawl          --pages N --depth N --batch N --link SELECTOR
 Runtime        VEIN_BACKEND=auto|native|wasm (auto prefers a local build)
 Exit           0 success or paused, 1 error, 2 incomplete or unverified
 
-node cli.mjs doctor
-node cli.mjs viewports examples/directory.html --width 390,800,1280
-node cli.mjs run examples/directory.html --job examples/job.json
-node cli.mjs render examples/directory.html --width 390 --out mobile.png`
+vein doctor
+vein viewports page.html --width 390,800,1280
+vein markdown page.html
+vein screenshot page.html --width 390 --out mobile.png
+
+Guide  https://vein.cosmospan.com/docs/`
 
 async function doctor() {
   const { doctor } = await import('./lib/doctor.mjs')
@@ -195,7 +197,7 @@ main().catch((e) => {
     e.code === 'EEXIST'
       ? 'Choose a new output or checkpoint path.'
       : e.code === 'ERR_MODULE_NOT_FOUND'
-        ? 'Run npm ci --omit=dev --ignore-scripts.'
+        ? 'Install vein-engine with optional dependencies enabled. From source, run npm ci --ignore-scripts.'
         : undefined
   console.error(JSON.stringify({ error: e.message, hint }))
   process.exitCode = 1

@@ -1,7 +1,7 @@
 {
   "name": "vein-engine",
   "private": true,
-  "version": "0.2.0-dev.0",
+  "version": "0.2.0-beta.1",
   "type": "module",
   "scripts": {
     "build": "sh build.sh",
@@ -19,7 +19,10 @@
     "test:repro": "node tests/repro.mjs",
     "test:stress": "node --expose-gc tests/stress.mjs",
     "test:production": "node tests/production.mjs",
-    "playground": "node demo/build.mjs --bundled"
+    "playground": "node demo/build.mjs --bundled",
+    "pack:beta": "node tools/package.mjs",
+    "test:package": "node tests/package.mjs",
+    "test:types": "tsc -p tests/types"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",
@@ -27,7 +30,7 @@
     "css-tree": "3.1.0",
     "koffi": "3.6.0",
     "linkedom": "0.18.15",
-    "parse5": "7.3.0",
+    "parse5": "8.1.1",
     "zod": "4.6.7"
   },
   "bin": {
@@ -37,7 +40,51 @@
     "esbuild": "0.28.2",
     "marked": "18.4.5",
     "playwright": "1.66.1",
-    "prettier": "3.10.3"
+    "prettier": "3.10.3",
+    "@types/node": "26.6.12",
+    "typescript": "5.9.3"
   },
-  "exports": "./index.mjs"
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs",
+      "default": "./index.mjs"
+    }
+  },
+  "description": "Inspect static HTML, verify interactions and capture pages from Node.js, the command line or MCP. Powered by Blood.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cosmospan/vein.git"
+  },
+  "homepage": "https://vein.cosmospan.com/",
+  "bugs": {
+    "url": "https://github.com/cosmospan/vein/issues"
+  },
+  "keywords": [
+    "browser-engine",
+    "html",
+    "web-scraping",
+    "layout",
+    "screenshot",
+    "mcp",
+    "blood",
+    "webassembly"
+  ],
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "types": "./index.d.ts",
+  "files": [
+    "index.mjs",
+    "index.d.ts",
+    "cli.mjs",
+    "lib/*.mjs",
+    "VERSION",
+    "runtime/vein.wasm"
+  ],
+  "overrides": {
+    "linkedom": {
+      "htmlparser2": "11.0.0"
+    }
+  }
 }
