@@ -2,6 +2,38 @@
 
 Run `npm run bench` in a checkout with production dependencies. It prints trial tables and writes `build/bench.json`. The default runs three independent Vein processes. Use `VEIN_BACKEND=wasm` for the bundled module or `VEIN_BACKEND=native` after `npm run build:core`. An unavailable explicit choice fails.
 
+## High-resolution PNG exports at `493944c`
+
+With 12 different 2560 × 1440 pages open, **sampled peak process-tree RSS fell by 63% on both backends**. First exports were faster in all eight pairs. The previous build kept a native canvas for each of these frames. The new build shares one staging image during a synchronous batch, releases the private canvas after encoding and keeps a compressed copy when the file fits in 256 KiB.
+
+| Backend | First export p50 / p95, ms | Repeat p50, ms | Revisit p50, ms | Added RSS, MiB | Peak tree RSS, MiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Native](evidence/exports-native.json) | 64.06 / 107.17 → 37.32 / 49.67 | 14.112 → 0.016 | 13.498 → 0.017 | 368.34 → 20.28 | 534.98 → 198.53 |
+| [WASM](evidence/exports-wasm.json) | 93.58 / 133.00 → 44.77 / 67.03 | 16.340 → 0.016 | 14.623 → 0.017 | 368.21 → 20.72 | 549.17 → 204.58 |
+
+Each column compares the median of four runs at `3d48249` with four at `493944c`. Order reversed every round. After a checked 997-page loopback crawl and one warm-up export, each worker opened 12 copies of the directory with different headings. **First export** times only `frame.png()` on each fresh frame. **Repeat** reads the last frame 12 times. **Revisit** reads each frame again in order. Each timed group has 12 samples per worker, so its p95 is the slowest sample. The worker checked dimensions and SHA-256 digests outside the timed intervals. All corresponding images matched across revisions and backends.
+
+Every file fit the compressed cache. Repeat and revisit measure copying the saved bytes into a caller-owned buffer. Large frames whose PNG exceeds 256 KiB require another raster pass on each request. Reading `frame.canvas` keeps the writable canvas alive and disables caching. The standard benchmark separates repeated PNG reads (`repeatPNG`) from re-encoding an exposed canvas (`encode`).
+
+Added RSS is the worker's change from after warm-up to after the first 12 exports with two explicit collections at each endpoint. The synchronous batch still holds the staging image at the second sample. Peak tree RSS covers the whole worker including navigation, with sampling every 150 ms and at milestones. Short peaks can be missed. Native cold navigation rose from 355 to 405 ms and WASM from 335 to 377 ms. Warm throughput moved from 1,035 to 1,051 pages/s native and 660 to 915 pages/s WASM. Navigation precedes the first capture and never calls the changed export path. Shared host load varied between trials.
+
+### Repeat the PNG comparison
+
+Linux x64, AMD EPYC 9V74, four-CPU quota, 16 GiB limit, Node 26.8.1, Blood 0.0.27. The two builds share identical Blood sources and dependencies. The recorded trials used a baseline archive with the same installed modules and native library. From the measured revision with dependencies installed, use a separate checkout to build the baseline independently.
+
+~~~sh
+export BLOOD_CPU=generic
+npm run build:core
+git worktree add --detach ../vein-3d48249 3d48249
+(cd ../vein-3d48249 && npm ci --ignore-scripts && npm run build:core)
+export BENCH_BASE=../vein-3d48249 BENCH_REV=3d48249 BENCH_RUNS=4
+export BENCH_CLI=0 BENCH_CORE=0 BENCH_PNG=1
+BENCH_ENGINES=base,vein VEIN_BACKEND=native BENCH_BASE_BACKEND=native \
+  BENCH_OUT=build/exports-native.json npm run bench
+BENCH_ENGINES=base,wasm VEIN_BACKEND=wasm BENCH_BASE_BACKEND=wasm \
+  BENCH_OUT=build/exports-wasm.json npm run bench
+~~~
+
 ## Fixed-height navigation at `de155a0`
 
 [All twelve trials and operation timings](evidence/navigation-rc.json) · Two sequential rounds with client order reversed. A worker loads one cold page and follows 997 more links, one at a time. Every load must return the expected record text, exact next href and a 160 × 32 px link at (12, 12). Each column shows the mean of the two worker results. The p50 and p95 columns summarize each worker's warm latencies. They are not percentiles of a pooled sample.

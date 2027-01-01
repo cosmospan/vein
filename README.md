@@ -80,6 +80,8 @@ Vein does not run page JavaScript, fetch external stylesheets or images, or scro
 
 ## Measure performance
 
+For screenshot workloads, run `BENCH_PNG=1 npm run bench`. In a [12-page export test](BENCHMARKS.md#high-resolution-png-exports-at-493944c) at 2560 × 1440, median peak process-tree RSS fell from 535 to 199 MiB native and 549 to 205 MiB WASM. All 12 PNGs matched the earlier build. Each fit the 256 KiB cache for large frames.
+
 A [997-page loopback comparison](BENCHMARKS.md#fixed-height-navigation-at-de155a0) measured 1,097 pages/s native and 969 pages/s WASM on a fixed-height link fixture. Each page had to return the expected text, next link and geometry. The two runs include browser connection overhead for external clients. In a separate six-pair comparison with the previous Vein checkout, CLI extraction improved on both backends and native navigation slowed down.
 
 With 24 long pages open, additional JavaScript heap fell from **30.6 to 8.3 MiB native** and **30.3 to 8.2 MiB WASM**. All delayed PNG exports matched the previous build. These four-round medians compare `055266f` and `55fc70c` on a shared Linux host. Cold navigation took longer on both backends. See the [memory and latency report](BENCHMARKS.md#long-pages-at-55fc70c) for peak RSS, page sizes and raw results.

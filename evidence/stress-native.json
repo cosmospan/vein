@@ -4,41 +4,41 @@
   "samples": [
     {
       "sessions": 500,
-      "heapUsed": 14446064,
-      "arrayBuffers": 333867,
-      "rss": 125800448
+      "heapUsed": 14451336,
+      "arrayBuffers": 336511,
+      "rss": 133976064
     },
     {
       "sessions": 1000,
-      "heapUsed": 14545864,
-      "arrayBuffers": 333867,
-      "rss": 147505152
+      "heapUsed": 14551136,
+      "arrayBuffers": 336390,
+      "rss": 147902464
     },
     {
       "sessions": 1500,
-      "heapUsed": 14584784,
-      "arrayBuffers": 333867,
-      "rss": 160653312
+      "heapUsed": 14590328,
+      "arrayBuffers": 336398,
+      "rss": 159543296
     },
     {
       "sessions": 2000,
-      "heapUsed": 14621216,
-      "arrayBuffers": 333867,
-      "rss": 174280704
+      "heapUsed": 14626200,
+      "arrayBuffers": 336447,
+      "rss": 172072960
     },
     {
       "sessions": 2500,
-      "heapUsed": 14642608,
-      "arrayBuffers": 333867,
-      "rss": 180178944
+      "heapUsed": 14647568,
+      "arrayBuffers": 336457,
+      "rss": 176398336
     },
     {
       "sessions": 3000,
-      "heapUsed": 14635320,
-      "arrayBuffers": 333867,
-      "rss": 174809088
+      "heapUsed": 14639824,
+      "arrayBuffers": 336506,
+      "rss": 176488448
     }
   ],
-  "heapGrowth": 189256,
-  "bufferGrowth": 0
+  "heapGrowth": 188488,
+  "bufferGrowth": -5
 }

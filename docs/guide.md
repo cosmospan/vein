@@ -156,7 +156,9 @@ Failed fields return `null` and an error such as `missing`, `ambiguous`, `incomp
 
 Plain CLI `extract` without a viewport, output file or `waitFor`, and all `crawl` jobs, skip loading Canvas and the CSS parser. DOM text can include hidden content. Page scripts remain inactive.
 
-For rendered sessions, Vein measures text during layout when it affects box size or placement. Short labels in fixed-size boxes can wait until capture. Reading `frame.canvas` gives the caller a dedicated, mutable surface. Use `frame.png()` for a buffer when you do not need to draw on the frame. The Node renderer can reuse one private surface per worker for exports up to 2,097,152 pixels.
+For rendered sessions, Vein measures text during layout when it affects box size or placement. Short labels in fixed-size boxes can wait until capture. Use `frame.png()` to get an independent PNG buffer. Editing it leaves the frame and later exports intact.
+
+For exports up to 2,097,152 pixels, the Node renderer can reuse one private canvas per worker and cache its last PNG up to 1 MiB. Larger frames release their private canvas after export. Each can keep up to 256 KiB of compressed PNG data. Larger files require a redraw on the next request. Reading `frame.canvas` gives the caller a dedicated, mutable canvas and disables PNG reuse for that frame. Any subsequent export includes your edits.
 
 | Input | Limit |
 | --- | --- |
@@ -292,6 +294,8 @@ Use trusted fixtures for browser comparisons. Run `npm run gate` before an engin
 Run `npm run bench` for three fresh processes and a JSON report in `build/bench.json`. The fixed-height fixture checks link text, destination and geometry over 997 sequential loopback requests. Use `BENCH_FIXTURE=flow BENCH_OUT=build/flow.json npm run bench` to measure text-dependent height separately. Both commands exercise rendered sessions. The CLI crawl command uses source extraction and retains its normal pacing.
 
 Set `BENCH_RETAIN=1` to keep 24 long pages open and measure the change in heap, array buffers and RSS after garbage collection. The worker checks every PNG after the memory sample. Use `BENCH_CORE=0` with this option to omit the other core operations while keeping the checked crawl.
+
+Run `BENCH_PNG=1 npm run bench` to measure first exports, repeat reads and revisits across 12 different 2560 × 1440 pages. The worker checks image dimensions and hashes and reports the change in RSS while all pages are still open. The default core tests also time repeated PNG reads and direct canvas encoding separately.
 
 The `firstResize` row times the first viewport change on a 120-card catalog. The `reflow` row measures 24 further changes after one pass through all three widths. Each change checks every link box against a fresh session. The summary lists the median warm p50 as `reflowMs`. The `freshResize` row measures the first resize from 1280 to 390 px for each of 16 new sessions in a warm worker. Setup is excluded from those samples. `freshResizeMs` reports the median of the worker p50s. The `threeWidths` row times a fresh session at 390 px and changes to 800 and 1280 px, with full observation and rectangle checks at every size.
 

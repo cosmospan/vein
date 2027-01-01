@@ -1,0 +1,755 @@
+{
+  "machine": {
+    "node": "v26.8.1",
+    "platform": "linux",
+    "arch": "x64",
+    "kernel": "6.18.64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "parallelism": 4,
+    "ramBytes": 18882637824,
+    "quota": "400000 100000",
+    "memoryLimit": "17179869184"
+  },
+  "revision": "493944c5fe7f0a1e690934b71153df06926b9632",
+  "pages": 997,
+  "fixture": "fixed",
+  "runs": 4,
+  "engines": [
+    "base",
+    "wasm"
+  ],
+  "unsupported": [
+    "Vein JS + XHR + fetch",
+    "Vein dynamic scripts"
+  ],
+  "trials": [
+    {
+      "engine": "base",
+      "run": 1,
+      "coldMs": 354.61358,
+      "coldPeakMiB": 64.734375,
+      "crawlPeakMiB": 110.37109375,
+      "peakTreeMiB": 550.30078125,
+      "version": "3d48249",
+      "backend": "wasm",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 160.70732500000003,
+          "p50": 160.691982,
+          "p95": 160.691982,
+          "perSec": 6.222491725252722,
+          "driverMiB": 64.1796875
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 1296.064061,
+          "p50": 0.7751589999999169,
+          "p95": 3.101175999999896,
+          "perSec": 769.2520994917087,
+          "driverMiB": 109.6796875
+        },
+        {
+          "name": "firstPNG",
+          "n": 12,
+          "ms": 1108.9205270000002,
+          "p50": 91.12502500000028,
+          "p95": 124.96551100000033,
+          "perSec": 10.821334539152234,
+          "driverMiB": 549.69921875
+        },
+        {
+          "name": "repeatLargePNG",
+          "n": 12,
+          "ms": 227.91937900000084,
+          "p50": 18.715553999999884,
+          "p95": 29.370542000000114,
+          "perSec": 52.65019610289459,
+          "driverMiB": 549.82421875
+        },
+        {
+          "name": "revisitPNG",
+          "n": 12,
+          "ms": 187.4761999999996,
+          "p50": 14.364130999999816,
+          "p95": 19.485024000000067,
+          "perSec": 64.00812476463693,
+          "driverMiB": 549.82421875
+        }
+      ],
+      "captures": {
+        "width": 2560,
+        "height": 1440,
+        "sessions": 12,
+        "before": {
+          "heapUsed": 17132504,
+          "arrayBuffers": 399322,
+          "rss": 190398464
+        },
+        "after": {
+          "heapUsed": 16540776,
+          "arrayBuffers": 399322,
+          "rss": 576532480
+        },
+        "png": [
+          "6cee455d44286cba3de18365139f23c6bbe683b1b4b4de120404f8c5f1ba4c3e",
+          "b10c0335a90f261fe0705d6bf5efce464c659c0269e6a73f294633126abba08d",
+          "776da4591bec17366af935c5d177ae294e3003c60f951ad9daf987c4da1ccc52",
+          "8c4439c62ffc4a0aff1b30a78b4d36cff3fb11bcb3e54d3f219b5d575f762911",
+          "9e84230bb63a1e3840d7300360d5d3fe0e9b91072c1e6425994636292d3040fe",
+          "8ae51e423599c1147a2dcc3f0cbd6059ee786c6c110f2bea68596aa207765a9a",
+          "dd913159da9a85f2e696511a98e939b6a360b48be7ac9e8b81baef33a7e30838",
+          "a3fcbd4d95e7f02326a4028e84db8c01c2c19c16f5b1ec5519575c41963b6827",
+          "f61e26e95fb61291016632e045c3aff0be9c82bdd1ae4b9ed8caac1f9a3a5156",
+          "3e552cd71078845197998c7183015e3ee718936dda3aa3a398211bd38f519535",
+          "55c32581b48de69103ad3e084dad644b24e759b0d786156da88076e875d47d1f",
+          "b8620c0bab648dbdd81257794cbaaad71b8d5c46ec1237a4aea4bd9d0d2fda5f"
+        ]
+      }
+    },
+    {
+      "engine": "wasm",
+      "run": 1,
+      "coldMs": 388.6832949999998,
+      "coldPeakMiB": 64.75,
+      "crawlPeakMiB": 108.80078125,
+      "peakTreeMiB": 206.52734375,
+      "version": "0.2.0-dev.0",
+      "backend": "wasm",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 141.21753999999999,
+          "p50": 141.20786500000003,
+          "p95": 141.20786500000003,
+          "perSec": 7.08127333191047,
+          "driverMiB": 64.0859375
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 1612.4087410000002,
+          "p50": 1.031575000000089,
+          "p95": 4.421898999999996,
+          "perSec": 618.3295678375387,
+          "driverMiB": 107.9609375
+        },
+        {
+          "name": "firstPNG",
+          "n": 12,
+          "ms": 707.6603129999999,
+          "p50": 55.79732400000012,
+          "p95": 83.77218099999982,
+          "perSec": 16.95728837629475,
+          "driverMiB": 187.25
+        },
+        {
+          "name": "repeatLargePNG",
+          "n": 12,
+          "ms": 0.4068239999992329,
+          "p50": 0.016283999999814114,
+          "p95": 0.16354699999965305,
+          "perSec": 29496.78485050692,
+          "driverMiB": 187.25
+        },
+        {
+          "name": "revisitPNG",
+          "n": 12,
+          "ms": 0.47267400000055204,
+          "p50": 0.018629000000146334,
+          "p95": 0.2166069999998399,
+          "perSec": 25387.47635788299,
+          "driverMiB": 187.25
+        }
+      ],
+      "captures": {
+        "width": 2560,
+        "height": 1440,
+        "sessions": 12,
+        "before": {
+          "heapUsed": 17147344,
+          "arrayBuffers": 538994,
+          "rss": 175280128
+        },
+        "after": {
+          "heapUsed": 18155280,
+          "arrayBuffers": 2079445,
+          "rss": 196345856
+        },
+        "png": [
+          "6cee455d44286cba3de18365139f23c6bbe683b1b4b4de120404f8c5f1ba4c3e",
+          "b10c0335a90f261fe0705d6bf5efce464c659c0269e6a73f294633126abba08d",
+          "776da4591bec17366af935c5d177ae294e3003c60f951ad9daf987c4da1ccc52",
+          "8c4439c62ffc4a0aff1b30a78b4d36cff3fb11bcb3e54d3f219b5d575f762911",
+          "9e84230bb63a1e3840d7300360d5d3fe0e9b91072c1e6425994636292d3040fe",
+          "8ae51e423599c1147a2dcc3f0cbd6059ee786c6c110f2bea68596aa207765a9a",
+          "dd913159da9a85f2e696511a98e939b6a360b48be7ac9e8b81baef33a7e30838",
+          "a3fcbd4d95e7f02326a4028e84db8c01c2c19c16f5b1ec5519575c41963b6827",
+          "f61e26e95fb61291016632e045c3aff0be9c82bdd1ae4b9ed8caac1f9a3a5156",
+          "3e552cd71078845197998c7183015e3ee718936dda3aa3a398211bd38f519535",
+          "55c32581b48de69103ad3e084dad644b24e759b0d786156da88076e875d47d1f",
+          "b8620c0bab648dbdd81257794cbaaad71b8d5c46ec1237a4aea4bd9d0d2fda5f"
+        ]
+      }
+    },
+    {
+      "engine": "wasm",
+      "run": 2,
+      "coldMs": 341.8167880000001,
+      "coldPeakMiB": 64.84375,
+      "crawlPeakMiB": 104.671875,
+      "peakTreeMiB": 213.3359375,
+      "version": "0.2.0-dev.0",
+      "backend": "wasm",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 143.340041,
+          "p50": 143.32698100000002,
+          "p95": 143.32698100000002,
+          "perSec": 6.976417705922101,
+          "driverMiB": 64.328125
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 822.237862,
+          "p50": 0.49412500000005366,
+          "p95": 2.4910469999999805,
+          "perSec": 1212.5445033325407,
+          "driverMiB": 103.7265625
+        },
+        {
+          "name": "firstPNG",
+          "n": 12,
+          "ms": 440.9291040000003,
+          "p50": 32.618574999999964,
+          "p95": 52.097000999999864,
+          "perSec": 27.215259530702223,
+          "driverMiB": 210.5078125
+        },
+        {
+          "name": "repeatLargePNG",
+          "n": 12,
+          "ms": 0.3598639999995612,
+          "p50": 0.01646500000015294,
+          "p95": 0.1554839999998876,
+          "perSec": 33345.93068496608,
+          "driverMiB": 210.7578125
+        },
+        {
+          "name": "revisitPNG",
+          "n": 12,
+          "ms": 0.22448599999961516,
+          "p50": 0.015282999999726599,
+          "p95": 0.04679099999975733,
+          "perSec": 53455.44933768953,
+          "driverMiB": 210.7578125
+        }
+      ],
+      "captures": {
+        "width": 2560,
+        "height": 1440,
+        "sessions": 12,
+        "before": {
+          "heapUsed": 17150488,
+          "arrayBuffers": 538994,
+          "rss": 174116864
+        },
+        "after": {
+          "heapUsed": 18153000,
+          "arrayBuffers": 2079445,
+          "rss": 220995584
+        },
+        "png": [
+          "6cee455d44286cba3de18365139f23c6bbe683b1b4b4de120404f8c5f1ba4c3e",
+          "b10c0335a90f261fe0705d6bf5efce464c659c0269e6a73f294633126abba08d",
+          "776da4591bec17366af935c5d177ae294e3003c60f951ad9daf987c4da1ccc52",
+          "8c4439c62ffc4a0aff1b30a78b4d36cff3fb11bcb3e54d3f219b5d575f762911",
+          "9e84230bb63a1e3840d7300360d5d3fe0e9b91072c1e6425994636292d3040fe",
+          "8ae51e423599c1147a2dcc3f0cbd6059ee786c6c110f2bea68596aa207765a9a",
+          "dd913159da9a85f2e696511a98e939b6a360b48be7ac9e8b81baef33a7e30838",
+          "a3fcbd4d95e7f02326a4028e84db8c01c2c19c16f5b1ec5519575c41963b6827",
+          "f61e26e95fb61291016632e045c3aff0be9c82bdd1ae4b9ed8caac1f9a3a5156",
+          "3e552cd71078845197998c7183015e3ee718936dda3aa3a398211bd38f519535",
+          "55c32581b48de69103ad3e084dad644b24e759b0d786156da88076e875d47d1f",
+          "b8620c0bab648dbdd81257794cbaaad71b8d5c46ec1237a4aea4bd9d0d2fda5f"
+        ]
+      }
+    },
+    {
+      "engine": "base",
+      "run": 2,
+      "coldMs": 342.1243740000009,
+      "coldPeakMiB": 61.1171875,
+      "crawlPeakMiB": 104.85546875,
+      "peakTreeMiB": 549.0625,
+      "version": "3d48249",
+      "backend": "wasm",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 147.562952,
+          "p50": 147.546987,
+          "p95": 147.546987,
+          "perSec": 6.776768737995971,
+          "driverMiB": 60.49609375
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 1909.699847,
+          "p50": 0.9838940000001912,
+          "p95": 5.595816999999897,
+          "perSec": 522.0715713865792,
+          "driverMiB": 104.2578125
+        },
+        {
+          "name": "firstPNG",
+          "n": 12,
+          "ms": 1147.8508180000003,
+          "p50": 96.0420439999998,
+          "p95": 134.9037629999998,
+          "perSec": 10.454320205920693,
+          "driverMiB": 548.3828125
+        },
+        {
+          "name": "repeatLargePNG",
+          "n": 12,
+          "ms": 173.57105500000216,
+          "p50": 13.766145999999935,
+          "p95": 20.28488500000003,
+          "perSec": 69.13595126791071,
+          "driverMiB": 548.5078125
+        },
+        {
+          "name": "revisitPNG",
+          "n": 12,
+          "ms": 174.0847759999997,
+          "p50": 13.77869499999997,
+          "p95": 20.361730999999963,
+          "perSec": 68.93193233623153,
+          "driverMiB": 548.5078125
+        }
+      ],
+      "captures": {
+        "width": 2560,
+        "height": 1440,
+        "sessions": 12,
+        "before": {
+          "heapUsed": 17132552,
+          "arrayBuffers": 399322,
+          "rss": 189104128
+        },
+        "after": {
+          "heapUsed": 16540632,
+          "arrayBuffers": 399322,
+          "rss": 575152128
+        },
+        "png": [
+          "6cee455d44286cba3de18365139f23c6bbe683b1b4b4de120404f8c5f1ba4c3e",
+          "b10c0335a90f261fe0705d6bf5efce464c659c0269e6a73f294633126abba08d",
+          "776da4591bec17366af935c5d177ae294e3003c60f951ad9daf987c4da1ccc52",
+          "8c4439c62ffc4a0aff1b30a78b4d36cff3fb11bcb3e54d3f219b5d575f762911",
+          "9e84230bb63a1e3840d7300360d5d3fe0e9b91072c1e6425994636292d3040fe",
+          "8ae51e423599c1147a2dcc3f0cbd6059ee786c6c110f2bea68596aa207765a9a",
+          "dd913159da9a85f2e696511a98e939b6a360b48be7ac9e8b81baef33a7e30838",
+          "a3fcbd4d95e7f02326a4028e84db8c01c2c19c16f5b1ec5519575c41963b6827",
+          "f61e26e95fb61291016632e045c3aff0be9c82bdd1ae4b9ed8caac1f9a3a5156",
+          "3e552cd71078845197998c7183015e3ee718936dda3aa3a398211bd38f519535",
+          "55c32581b48de69103ad3e084dad644b24e759b0d786156da88076e875d47d1f",
+          "b8620c0bab648dbdd81257794cbaaad71b8d5c46ec1237a4aea4bd9d0d2fda5f"
+        ]
+      }
+    },
+    {
+      "engine": "base",
+      "run": 3,
+      "coldMs": 328.52639699999963,
+      "coldPeakMiB": 64.72265625,
+      "crawlPeakMiB": 109.3203125,
+      "peakTreeMiB": 549.26953125,
+      "version": "3d48249",
+      "backend": "wasm",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 156.653056,
+          "p50": 156.641419,
+          "p95": 156.641419,
+          "perSec": 6.383533303046447,
+          "driverMiB": 64.26953125
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 1812.0974489999999,
+          "p50": 0.8020689999998467,
+          "p95": 5.459832000000006,
+          "perSec": 550.1911613805269,
+          "driverMiB": 108.64453125
+        },
+        {
+          "name": "firstPNG",
+          "n": 12,
+          "ms": 1424.9153689999994,
+          "p50": 110.3097459999999,
+          "p95": 170.27323199999955,
+          "perSec": 8.421552789076559,
+          "driverMiB": 548.60546875
+        },
+        {
+          "name": "repeatLargePNG",
+          "n": 12,
+          "ms": 323.37120199999936,
+          "p50": 23.71243400000003,
+          "p95": 39.42621700000018,
+          "perSec": 37.10905586453559,
+          "driverMiB": 548.73046875
+        },
+        {
+          "name": "revisitPNG",
+          "n": 12,
+          "ms": 323.1819600000008,
+          "p50": 25.968716999999742,
+          "p95": 31.433544999999867,
+          "perSec": 37.13078539408564,
+          "driverMiB": 548.73046875
+        }
+      ],
+      "captures": {
+        "width": 2560,
+        "height": 1440,
+        "sessions": 12,
+        "before": {
+          "heapUsed": 17132872,
+          "arrayBuffers": 399322,
+          "rss": 189317120
+        },
+        "after": {
+          "heapUsed": 16543088,
+          "arrayBuffers": 399322,
+          "rss": 575385600
+        },
+        "png": [
+          "6cee455d44286cba3de18365139f23c6bbe683b1b4b4de120404f8c5f1ba4c3e",
+          "b10c0335a90f261fe0705d6bf5efce464c659c0269e6a73f294633126abba08d",
+          "776da4591bec17366af935c5d177ae294e3003c60f951ad9daf987c4da1ccc52",
+          "8c4439c62ffc4a0aff1b30a78b4d36cff3fb11bcb3e54d3f219b5d575f762911",
+          "9e84230bb63a1e3840d7300360d5d3fe0e9b91072c1e6425994636292d3040fe",
+          "8ae51e423599c1147a2dcc3f0cbd6059ee786c6c110f2bea68596aa207765a9a",
+          "dd913159da9a85f2e696511a98e939b6a360b48be7ac9e8b81baef33a7e30838",
+          "a3fcbd4d95e7f02326a4028e84db8c01c2c19c16f5b1ec5519575c41963b6827",
+          "f61e26e95fb61291016632e045c3aff0be9c82bdd1ae4b9ed8caac1f9a3a5156",
+          "3e552cd71078845197998c7183015e3ee718936dda3aa3a398211bd38f519535",
+          "55c32581b48de69103ad3e084dad644b24e759b0d786156da88076e875d47d1f",
+          "b8620c0bab648dbdd81257794cbaaad71b8d5c46ec1237a4aea4bd9d0d2fda5f"
+        ]
+      }
+    },
+    {
+      "engine": "wasm",
+      "run": 3,
+      "coldMs": 706.3913439999997,
+      "coldPeakMiB": 64.7578125,
+      "crawlPeakMiB": 104.65625,
+      "peakTreeMiB": 202.63671875,
+      "version": "0.2.0-dev.0",
+      "backend": "wasm",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 344.2119200000001,
+          "p50": 344.19789799999995,
+          "p95": 344.19789799999995,
+          "perSec": 2.9051870138605302,
+          "driverMiB": 64.21875
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 1635.8481840000002,
+          "p50": 0.6903210000000399,
+          "p95": 5.55266400000005,
+          "perSec": 609.4697599395323,
+          "driverMiB": 103.8046875
+        },
+        {
+          "name": "firstPNG",
+          "n": 12,
+          "ms": 499.8729519999997,
+          "p50": 41.85632600000008,
+          "p95": 48.927505999999994,
+          "perSec": 24.006099853948502,
+          "driverMiB": 185.91796875
+        },
+        {
+          "name": "repeatLargePNG",
+          "n": 12,
+          "ms": 0.5603140000002895,
+          "p50": 0.016244999999798893,
+          "p95": 0.3688460000003033,
+          "perSec": 21416.562855816203,
+          "driverMiB": 185.91796875
+        },
+        {
+          "name": "revisitPNG",
+          "n": 12,
+          "ms": 0.23221000000057757,
+          "p50": 0.016814999999951397,
+          "p95": 0.042633999999907246,
+          "perSec": 51677.361009302585,
+          "driverMiB": 185.91796875
+        }
+      ],
+      "captures": {
+        "width": 2560,
+        "height": 1440,
+        "sessions": 12,
+        "before": {
+          "heapUsed": 17147248,
+          "arrayBuffers": 538994,
+          "rss": 172564480
+        },
+        "after": {
+          "heapUsed": 18155160,
+          "arrayBuffers": 2079445,
+          "rss": 194949120
+        },
+        "png": [
+          "6cee455d44286cba3de18365139f23c6bbe683b1b4b4de120404f8c5f1ba4c3e",
+          "b10c0335a90f261fe0705d6bf5efce464c659c0269e6a73f294633126abba08d",
+          "776da4591bec17366af935c5d177ae294e3003c60f951ad9daf987c4da1ccc52",
+          "8c4439c62ffc4a0aff1b30a78b4d36cff3fb11bcb3e54d3f219b5d575f762911",
+          "9e84230bb63a1e3840d7300360d5d3fe0e9b91072c1e6425994636292d3040fe",
+          "8ae51e423599c1147a2dcc3f0cbd6059ee786c6c110f2bea68596aa207765a9a",
+          "dd913159da9a85f2e696511a98e939b6a360b48be7ac9e8b81baef33a7e30838",
+          "a3fcbd4d95e7f02326a4028e84db8c01c2c19c16f5b1ec5519575c41963b6827",
+          "f61e26e95fb61291016632e045c3aff0be9c82bdd1ae4b9ed8caac1f9a3a5156",
+          "3e552cd71078845197998c7183015e3ee718936dda3aa3a398211bd38f519535",
+          "55c32581b48de69103ad3e084dad644b24e759b0d786156da88076e875d47d1f",
+          "b8620c0bab648dbdd81257794cbaaad71b8d5c46ec1237a4aea4bd9d0d2fda5f"
+        ]
+      }
+    },
+    {
+      "engine": "wasm",
+      "run": 4,
+      "coldMs": 365.78794800000105,
+      "coldPeakMiB": 64.75,
+      "crawlPeakMiB": 104.046875,
+      "peakTreeMiB": 196.94140625,
+      "version": "0.2.0-dev.0",
+      "backend": "wasm",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 155.97412199999997,
+          "p50": 155.95923,
+          "p95": 155.95923,
+          "perSec": 6.411319949600359,
+          "driverMiB": 64.16015625
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 784.1113310000001,
+          "p50": 0.43701900000007754,
+          "p95": 2.6167750000000183,
+          "perSec": 1271.5031151615892,
+          "driverMiB": 103.1640625
+        },
+        {
+          "name": "firstPNG",
+          "n": 12,
+          "ms": 623.8324119999997,
+          "p50": 47.690607999999884,
+          "p95": 81.96545200000014,
+          "perSec": 19.23593543581382,
+          "driverMiB": 183.6015625
+        },
+        {
+          "name": "repeatLargePNG",
+          "n": 12,
+          "ms": 0.45776100000011866,
+          "p50": 0.012447999999949388,
+          "p95": 0.2937729999998737,
+          "perSec": 26214.55300909621,
+          "driverMiB": 183.6015625
+        },
+        {
+          "name": "revisitPNG",
+          "n": 12,
+          "ms": 0.39911099999972066,
+          "p50": 0.018126999999822146,
+          "p95": 0.2066820000000007,
+          "perSec": 30066.823515283715,
+          "driverMiB": 183.6015625
+        }
+      ],
+      "captures": {
+        "width": 2560,
+        "height": 1440,
+        "sessions": 12,
+        "before": {
+          "heapUsed": 17147728,
+          "arrayBuffers": 538994,
+          "rss": 173740032
+        },
+        "after": {
+          "heapUsed": 18155520,
+          "arrayBuffers": 2079445,
+          "rss": 192520192
+        },
+        "png": [
+          "6cee455d44286cba3de18365139f23c6bbe683b1b4b4de120404f8c5f1ba4c3e",
+          "b10c0335a90f261fe0705d6bf5efce464c659c0269e6a73f294633126abba08d",
+          "776da4591bec17366af935c5d177ae294e3003c60f951ad9daf987c4da1ccc52",
+          "8c4439c62ffc4a0aff1b30a78b4d36cff3fb11bcb3e54d3f219b5d575f762911",
+          "9e84230bb63a1e3840d7300360d5d3fe0e9b91072c1e6425994636292d3040fe",
+          "8ae51e423599c1147a2dcc3f0cbd6059ee786c6c110f2bea68596aa207765a9a",
+          "dd913159da9a85f2e696511a98e939b6a360b48be7ac9e8b81baef33a7e30838",
+          "a3fcbd4d95e7f02326a4028e84db8c01c2c19c16f5b1ec5519575c41963b6827",
+          "f61e26e95fb61291016632e045c3aff0be9c82bdd1ae4b9ed8caac1f9a3a5156",
+          "3e552cd71078845197998c7183015e3ee718936dda3aa3a398211bd38f519535",
+          "55c32581b48de69103ad3e084dad644b24e759b0d786156da88076e875d47d1f",
+          "b8620c0bab648dbdd81257794cbaaad71b8d5c46ec1237a4aea4bd9d0d2fda5f"
+        ]
+      }
+    },
+    {
+      "engine": "base",
+      "run": 4,
+      "coldMs": 269.1243699999977,
+      "coldPeakMiB": 61.07421875,
+      "crawlPeakMiB": 103.05078125,
+      "peakTreeMiB": 546.6796875,
+      "version": "3d48249",
+      "backend": "wasm",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 139.696257,
+          "p50": 139.68133500000002,
+          "p95": 139.68133500000002,
+          "perSec": 7.158387930179117,
+          "driverMiB": 60.49609375
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 1230.022057,
+          "p50": 0.7282880000000205,
+          "p95": 3.845286999999985,
+          "perSec": 810.5545704047485,
+          "driverMiB": 102.24609375
+        },
+        {
+          "name": "firstPNG",
+          "n": 12,
+          "ms": 933.8434239999988,
+          "p50": 80.49303199999986,
+          "p95": 131.09618200000023,
+          "perSec": 12.850119936166104,
+          "driverMiB": 546.1171875
+        },
+        {
+          "name": "repeatLargePNG",
+          "n": 12,
+          "ms": 171.47321300000021,
+          "p50": 13.963492000000315,
+          "p95": 17.10198300000002,
+          "perSec": 69.98177610400282,
+          "driverMiB": 546.2421875
+        },
+        {
+          "name": "revisitPNG",
+          "n": 12,
+          "ms": 245.0577400000002,
+          "p50": 14.881385000000137,
+          "p95": 80.70156599999973,
+          "perSec": 48.96805136618003,
+          "driverMiB": 546.2421875
+        }
+      ],
+      "captures": {
+        "width": 2560,
+        "height": 1440,
+        "sessions": 12,
+        "before": {
+          "heapUsed": 17134000,
+          "arrayBuffers": 399322,
+          "rss": 185597952
+        },
+        "after": {
+          "heapUsed": 16544072,
+          "arrayBuffers": 399322,
+          "rss": 572776448
+        },
+        "png": [
+          "6cee455d44286cba3de18365139f23c6bbe683b1b4b4de120404f8c5f1ba4c3e",
+          "b10c0335a90f261fe0705d6bf5efce464c659c0269e6a73f294633126abba08d",
+          "776da4591bec17366af935c5d177ae294e3003c60f951ad9daf987c4da1ccc52",
+          "8c4439c62ffc4a0aff1b30a78b4d36cff3fb11bcb3e54d3f219b5d575f762911",
+          "9e84230bb63a1e3840d7300360d5d3fe0e9b91072c1e6425994636292d3040fe",
+          "8ae51e423599c1147a2dcc3f0cbd6059ee786c6c110f2bea68596aa207765a9a",
+          "dd913159da9a85f2e696511a98e939b6a360b48be7ac9e8b81baef33a7e30838",
+          "a3fcbd4d95e7f02326a4028e84db8c01c2c19c16f5b1ec5519575c41963b6827",
+          "f61e26e95fb61291016632e045c3aff0be9c82bdd1ae4b9ed8caac1f9a3a5156",
+          "3e552cd71078845197998c7183015e3ee718936dda3aa3a398211bd38f519535",
+          "55c32581b48de69103ad3e084dad644b24e759b0d786156da88076e875d47d1f",
+          "b8620c0bab648dbdd81257794cbaaad71b8d5c46ec1237a4aea4bd9d0d2fda5f"
+        ]
+      }
+    }
+  ],
+  "summary": [
+    {
+      "engine": "base",
+      "completed": 4,
+      "cliMs": null,
+      "cliPeakMiB": null,
+      "coldMs": 335.32538550000027,
+      "freshResizeMs": null,
+      "reflowMs": null,
+      "firstMs": 152.108004,
+      "coldPeakMiB": 62.919921875,
+      "pagesPerSecond": 659.7216304361177,
+      "p50": 0.7886139999998818,
+      "p95": 4.652559499999995,
+      "crawlPeakMiB": 107.087890625,
+      "peakTreeMiB": 549.166015625,
+      "firstPngMs": 93.58353450000004,
+      "repeatPngMs": 16.3395230000001,
+      "pngRssDeltaMiB": 368.21484375
+    },
+    {
+      "engine": "wasm",
+      "completed": 4,
+      "cliMs": null,
+      "cliPeakMiB": null,
+      "coldMs": 377.23562150000043,
+      "freshResizeMs": null,
+      "reflowMs": null,
+      "firstMs": 149.6570815,
+      "coldPeakMiB": 64.75390625,
+      "pagesPerSecond": 915.4370355850397,
+      "p50": 0.5922230000000468,
+      "p95": 3.5193370000000073,
+      "crawlPeakMiB": 104.6640625,
+      "peakTreeMiB": 204.58203125,
+      "firstPngMs": 44.77346699999998,
+      "repeatPngMs": 0.016264499999806503,
+      "pngRssDeltaMiB": 20.71875
+    }
+  ]
+}
