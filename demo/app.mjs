@@ -43,10 +43,10 @@ function reportPlacement(box, menu) {
     : check.verified
       ? 'Verified · 8 px below'
       : 'Rejected · off target'
-  if (!detail) return
+  if (!detail) return null
   $('target').textContent = detail.expectedOrigin.join(', ')
   $('delta').textContent = detail.delta.join(', ') + ' px'
-  if (!mismatch) return
+  if (!mismatch) return check
   const [dx, dy] = detail.delta
   const deviations = []
   if (dx) deviations.push(Math.abs(dx) + ' px ' + (dx < 0 ? 'right' : 'left'))
@@ -61,11 +61,13 @@ function reportPlacement(box, menu) {
     width: (100 * w) / canvas.width + '%',
     height: (100 * h) / canvas.height + '%',
   })
+  return check
 }
 
 async function start() {
   await boot(Uint8Array.from(atob(BINARY), (c) => c.charCodeAt(0)))
   const resetHTML = copyButton('copy', $('source'))
+  const resetReport = copyButton('copy-report', $('layout-report'))
   const resetCommand = copyButton('copy-command', $('command'))
   const resetLink = copyButton('share', $('link'), () => {
     $('link').hidden = false
@@ -135,7 +137,25 @@ async function start() {
     $('number').textContent = String(++number)
     $('toggle').setAttribute('aria-expanded', String(open))
     $('toggle').textContent = open ? 'Close Categories' : 'Open Categories'
-    reportPlacement(box, menu)
+    const placement = reportPlacement(box, menu)
+    // Export layout coordinates, independent of the preview's CSS zoom.
+    $('layout-report').textContent = JSON.stringify(
+      {
+        engine: 'vein',
+        backend: 'wasm',
+        viewport: { width: settings.width, height: 800 },
+        replay: hash,
+        button: box,
+        menu: menu ?? null,
+        verified: placement?.verified ?? null,
+        placement: placement?.placement ?? null,
+        cards: cards.map(getBox),
+        warnings: frame.warnings,
+      },
+      null,
+      2,
+    )
+    resetReport()
     frame.canvas.onclick = (ev) => {
       const rect = frame.canvas.getBoundingClientRect()
       const x = ((ev.clientX - rect.left) * frame.canvas.width) / rect.width,

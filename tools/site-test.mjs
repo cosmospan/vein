@@ -375,6 +375,26 @@ try {
       }
       await p.click('[data-fixture="fixed"]')
       assert.ok(await p.isVisible('#fixed-results'))
+      await p.click('#navigation-results summary')
+      const navigation = await p
+        .locator('#navigation-results a[download]')
+        .evaluate((a) => fetch(a.href).then((r) => r.json()))
+      assert.equal(navigation.trials.length, 12)
+      const comparisons = await p.locator('#navigation-results dd').allTextContents()
+      assert.equal(comparisons.length, 6)
+      for (const { engine } of navigation.summary) {
+        const runs = navigation.trials.filter((t) => t.engine === engine)
+        assert.equal(runs.length, 2)
+        const mean = (metric) => (runs.reduce((sum, t) => sum + metric(t), 0) / 2).toFixed(1)
+        assert.ok(
+          comparisons.includes(
+            mean((t) => t.rows.find((r) => r.name === 'crawl').perSec) +
+              ' pages/s · ' +
+              mean((t) => t.crawlPeakMiB) +
+              ' MiB',
+          ),
+        )
+      }
       await p.click('#resize-results summary')
       for (const [i, backend] of ['native', 'wasm'].entries()) {
         const data = await p
@@ -436,7 +456,23 @@ try {
       assert.ok(+(await p.textContent('#menu')).split(',')[1] > +menu.split(',')[1])
       assert.match(await p.textContent('#result'), /Verified/)
       assert.equal(await p.textContent('#warnings'), 'No layout warnings')
-      await p.click('summary')
+      await p.click('#geometry-report summary')
+      const geometry = async () => JSON.parse(await p.textContent('#layout-report'))
+      const report = await geometry()
+      assert.equal(report.backend, 'wasm')
+      assert.deepEqual(report.viewport, { width: 390, height: 800 })
+      assert.equal(report.verified, true)
+      assert.equal(report.placement.observedGap, 8)
+      assert.deepEqual(report.menu, [110, 187, 264, 146])
+      assert.equal(report.cards.length, 4)
+      assert.equal(report.cards[0][2], 358)
+      await p.click('#copy-report')
+      await p
+        .locator('#copy-report')
+        .filter({ hasText: /Copied|Selected/ })
+        .waitFor({ timeout: 3500 })
+      await p.click('#geometry-report summary')
+      await p.getByText('View HTML and CSS', { exact: true }).click()
       await p.click('#copy')
       await p
         .locator('#copy')
@@ -473,6 +509,10 @@ try {
       const saved = p.waitForEvent('download')
       await p.click('#save')
       assert.equal(readFileSync(await (await saved).path()).toString('base64'), raw)
+      const misplaced = await geometry()
+      assert.equal(misplaced.verified, false)
+      assert.deepEqual(misplaced.menu.slice(0, 2), [0, 0])
+      assert.equal(await p.textContent('#copy-report'), 'Copy JSON')
       assert.match(await p.textContent('#source'), /#menu \{ top: 0;/)
       assert.doesNotMatch(await p.textContent('#source'), /position-anchor:/)
       assert.deepEqual(await originPixel(), [23, 32, 44, 255])

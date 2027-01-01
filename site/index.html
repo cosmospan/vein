@@ -604,6 +604,23 @@ node cli.mjs run examples/directory.html \
               >
             </div>
           </details>
+          <details class="help" id="navigation-results">
+            <summary>Compare six clients on the fixed-height fixture</summary>
+            <p>
+              Each client followed the same 997 links and checked the text, destination and rectangle on
+              every page. These figures average two runs in reverse order. Memory is sampled peak RSS for
+              the worker process tree through the end of navigation.
+            </p>
+            <dl class="method"><!-- navigation --></dl>
+            <p>
+              Vein runs in Node and can size these fixed boxes without measuring text or painting. The
+              other clients use Playwright and pay for navigation and evaluation across a browser
+              connection. The results cover static HTML on loopback. Vein does not run page scripts.
+            </p>
+            <div class="report-links">
+              <a class="text-link" href="/navigation.json" download>Versions and both runs (JSON)</a>
+            </div>
+          </details>
           <details class="help" id="resize-results">
             <summary>Resizing a 120-card directory</summary>
             <p>

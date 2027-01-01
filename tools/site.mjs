@@ -66,6 +66,46 @@ for (const [fixture, file] of [
   home = home.replace('<!-- chart ' + fixture + ' -->', chart)
   cpSync(path, output + '/' + file + '.json')
 }
+const navigation = JSON.parse(read('evidence/navigation-rc.json'))
+if (
+  navigation.fixture !== 'fixed' ||
+  navigation.pages !== 997 ||
+  navigation.runs !== 2 ||
+  !navigation.revision.startsWith('de155a0')
+)
+  throw Error('Unexpected navigation report')
+const labels = new Map([
+  ['vein', 'Vein native'],
+  ['wasm', 'Vein WASM'],
+  ['obscura', 'Obscura'],
+  ['blood-browser', 'Blood Browser'],
+  ['lightpanda', 'Lightpanda'],
+  ['chromium', 'Chromium'],
+])
+home = home.replace(
+  '<!-- navigation -->',
+  Array.from(labels, ([engine, label]) => {
+    const runs = navigation.trials.filter((t) => t.engine === engine)
+    const summary = navigation.summary.find((t) => t.engine === engine)
+    if (
+      runs.length !== 2 ||
+      summary?.completed !== 2 ||
+      runs.some((t) => t.rows?.find((r) => r.name === 'crawl')?.n !== 997) ||
+      ![summary.pagesPerSecond, summary.crawlPeakMiB].every(Number.isFinite)
+    )
+      throw Error('Incomplete navigation results for ' + engine)
+    return (
+      '<div><dt>' +
+      label +
+      '</dt><dd>' +
+      summary.pagesPerSecond.toFixed(1) +
+      ' pages/s · ' +
+      summary.crawlPeakMiB.toFixed(1) +
+      ' MiB</dd></div>'
+    )
+  }).join(''),
+)
+cpSync('evidence/navigation-rc.json', output + '/navigation.json')
 for (const backend of ['native', 'wasm']) {
   const file = 'resize-' + backend + '.json'
   const source = 'evidence/reflow-' + backend + '.json'

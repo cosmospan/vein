@@ -399,7 +399,8 @@
       summary:hover {
         color: var(--red);
       }
-      #copy {
+      #copy,
+      #copy-report {
         margin-top: 14px;
       }
       pre {
@@ -621,6 +622,15 @@
         <summary>View HTML and CSS</summary>
         <button id="copy">Copy HTML</button>
         <pre id="source" tabindex="0"></pre>
+      </details>
+      <details id="geometry-report">
+        <summary>Inspect layout geometry</summary>
+        <p>
+          Each rectangle lists x, y, width and height in CSS pixels. Copy the current viewport, menu
+          check and card positions for a regression test.
+        </p>
+        <button id="copy-report">Copy JSON</button>
+        <pre id="layout-report" tabindex="0" aria-label="Current layout geometry"></pre>
       </details>
       <p>
         The <a href="https://blood-lang.org/">Blood</a> core runs locally in WebAssembly. It computes
