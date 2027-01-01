@@ -37,7 +37,10 @@ node cli.mjs --help
 | `viewports` | One source read and an ordered `views` array of observations at each requested width |
 | `observe` | Laid-out controls, bounding boxes, references, warnings and snapshot ID |
 | `extract` | Selected fields, per-field errors and evidence |
+| `text`, `markdown`, `html`, `links`, `metadata`, `tables` | [Document exports](#document-exports) with optional file output |
 | `render` | PNG capture at the requested viewport |
+| `screenshot`, `pdf` | PNG or raster PDF with optional `--full-page` |
+| `serve` | [Authenticated local HTTP session](#local-http-session) |
 | `run` | A job with optional action, expectation, extraction and capture |
 | `crawl` | Page records, failures, skipped links and the remaining queue |
 | `mcp` | A stdio session bound to the selected page |
@@ -56,6 +59,61 @@ The CLI writes JSON to stdout and errors to stderr. Existing files are protected
 | `0` | Command succeeded. A deliberately paused crawl also returns 0 with `finished: false`. |
 | `1` | The command failed. Check stderr for the cause. |
 | `2` | Extraction was incomplete or the action failed verification. Check `errors`, `warnings` and `action.status`. |
+
+## Document exports
+
+Use one source read for any combination of six formats. The CLI prints JSON. Add `--out` to save plain text, Markdown or HTML directly, or the selected structured value as JSON.
+
+~~~sh
+node cli.mjs markdown examples/directory.html --out directory.md
+node cli.mjs links examples/directory.html
+node cli.mjs metadata examples/directory.html
+node cli.mjs screenshot examples/directory.html --width 390 --full-page --out directory.png
+node cli.mjs pdf examples/directory.html --width 390 --full-page --out directory.pdf
+~~~
+
+~~~sh
+node --input-type=module <<'JS'
+import { readDocument, openSession } from './index.mjs'
+
+const file = 'examples/directory.html'
+const { data, digest } = await readDocument(file, ['text', 'markdown', 'links', 'metadata', 'tables'])
+console.log(digest, data.links[0], data.markdown)
+
+const session = await openSession(file, { width: 390, height: 640 })
+console.log(session.read(['text']).snapshot)
+const pdf = session.capture({ format: 'pdf', fullPage: true })
+console.log(pdf.length)
+JS
+~~~
+
+`readDocument` parses once and returns a SHA-256 digest of the input string. It skips CSS, fonts and painting. `session.read` uses the current DOM and open popovers and returns the session snapshot ID. Both default to `['text']`. Text follows document order and omits scripts, templates, hidden attributes and closed popovers. CSS-hidden content can still appear.
+
+| Format | Output |
+| --- | --- |
+| `text` | Normalized lines with image alt text |
+| `markdown` | Headings, emphasis, lists, code, links and simple pipe-separated rows |
+| `links` | Label, raw `href` and resolved HTTP(S) `url` when available. No links are followed. |
+| `metadata` | Title, language, description, author and resolved HTTP(S) canonical URL |
+| `tables` | Captions and arrays of physical rows and cells. Spans remain unexpanded. |
+| `html` | Serialized document element, including scripts and hidden content |
+
+Treat all exported content as untrusted. Sanitize HTML and rendered Markdown before inserting them into another page. The source and export budgets are each 4 MiB. Requests for links accept up to 4,096 anchors.
+
+`session.capture()` returns PNG bytes. PDF embeds one raster image at 96 CSS pixels per inch. Text in the PDF is part of the image. With `fullPage: true`, Vein extends the output vertically to include laid-out content at the original viewport width. Height media queries, viewport units and control references retain their original values. Fixed overlays appear once. Pages taller than 4,096 px return an error. Use viewport capture for longer documents.
+
+## Local HTTP session
+
+Run `node cli.mjs serve examples/directory.html`. The first line contains a loopback URL and a fresh bearer token. Keep that line private. Pass the two values as `VEIN_URL` and `VEIN_TOKEN` in a second terminal.
+
+~~~sh
+curl -fsS "$VEIN_URL/read" -H "Authorization: Bearer $VEIN_TOKEN" \
+  -H 'Content-Type: application/json' -d '{"formats":["text","links"]}'
+~~~
+
+Each POST uses the same page. The routes `/observe`, `/resize`, `/act`, `/extract`, `/read` and `/capture` take the JSON arguments in the [MCP table](#mcp). Send `{}` to observe. Capture returns raw PNG or PDF bytes. Check `X-Vein-Snapshot` to correlate responses with the current session.
+
+The server binds only to 127.0.0.1 on an OS-assigned port. Requests with an Origin header, an invalid token or a body over 64 KiB are refused. The launching command chooses the document. Clients cannot navigate, evaluate scripts or write server files. The API uses Vein's own routes. CDP and WebDriver are unsupported. Stop the process with Ctrl+C to invalidate the token.
 
 ## Compare viewports
 
@@ -195,7 +253,8 @@ The server waits for an MCP client on stdio. It opens one page selected by the o
 | `resize` | `{"width":900,"height":600}` | The returned observation replaces earlier references. Capture uses the new dimensions. |
 | `act` | `ref` and the `expect` object from [job.json](../examples/job.json) | Look for `status: "verified"` and a new snapshot ID. |
 | `extract` | `fields` from the same job | Match the snapshot ID against the action result and check `complete`. |
-| `capture` | `{}` | Read the PNG from the current frame. |
+| `read` | `{"formats":["markdown","links"]}` | Read document content and check the current snapshot. |
+| `capture` | `{}` or `{"format":"pdf","fullPage":true}` | Receive a PNG image or an embedded PDF resource. |
 
 Only declarative button popovers are actionable. Center-point hit testing rejects covered and offscreen targets. For a geometry check, pass `expect` as described in [Placement checks](#placement-checks). Omitting the expectation leaves the action unverified. A successful geometry check cannot confirm a transaction outside the page.
 
@@ -288,6 +347,19 @@ npm run gate
 ~~~
 
 Use trusted fixtures for browser comparisons. Run `npm run gate` before an engine prerelease. The [release workflow](../.github/workflows/release.yml) assembles the static site from the committed WASM module, tests it with Chromium and publishes the static assets. The npm package remains private.
+
+### Linux reading view
+
+For unstyled text documents, the optional `vein-reader` executable calls Blood directly. On Debian or Ubuntu install a C++20 compiler, pkg-config, libcurl4-openssl-dev, libxml2-dev, libfreetype-dev, libdeflate-dev and fonts-liberation alongside the [native toolchain](#build-and-test).
+
+~~~sh
+npm run build:reader
+npm run test:reader
+build/vein-reader text examples/directory.html
+build/vein-reader screenshot examples/directory.html --width 800 --height 600 --out reading.png
+~~~
+
+This Linux host uses libxml2 to read static UTF-8, FreeType with Liberation Serif to draw text and libdeflate to encode grayscale PNG. It flattens content into headings and paragraphs, omits page CSS and media, and simplifies controls. Font coverage and malformed HTML handling differ from the Node renderer. Use `node cli.mjs screenshot` for styled layout. The reader is opt-in and never replaces the crawler, CLI or MCP renderer. See the [startup measurements](../BENCHMARKS.md#cold-reader-screenshots).
 
 ### Measure navigation and memory
 

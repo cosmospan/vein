@@ -2,6 +2,45 @@
 
 Run `npm run bench` in a checkout with production dependencies. It prints trial tables and writes `build/bench.json`. The default runs three independent Vein processes. Use `VEIN_BACKEND=wasm` for the bundled module or `VEIN_BACKEND=native` after `npm run build:core`. An unavailable explicit choice fails.
 
+## Cold reader screenshots
+
+On the [Local news fixture](https://github.com/context-dot-dev/blood-browser/blob/main/bench/main.mjs), a smaller HTTP build cut Vein reader startup by **28%**. It produced the first PNG 25% sooner than Blood Browser 0.1.14 with 67% lower sampled peak PSS. The standard reader took 4% longer than Blood Browser. Both Vein builds produced byte-identical PNGs.
+
+| Linux CLI | Median time to PNG | Median sampled peak PSS | Median sampled peak RSS | Exact pixels vs Chromium |
+| --- | ---: | ---: | ---: | ---: |
+| Vein reader, system curl | 32.58 ms | 9.20 MiB | 10.43 MiB | 99.47% |
+| Vein reader, reduced curl | 23.57 ms | 6.75 MiB | 7.96 MiB | 99.47% |
+| Blood Browser 0.1.14 | 31.33 ms | 20.27 MiB | 20.98 MiB | 99.68% |
+
+[All 60 samples and checks](evidence/reader-bench.json) were collected at `37eff9b` on a shared Linux x64 AMD EPYC 9V74 host with a four-CPU quota, 16 GiB memory limit and Node 26.8.1. Each client ran a smoke check followed by 20 fresh processes in rotating order. The timer starts just before spawning the CLI and ends when the harness reads a complete PNG. It includes file detection and local HTTP. Filesystem caches can be warm. Linux `smaps_rollup` samples cover the CLI PID every 5 ms until PNG detection. Some launches yielded only one sample. Short peaks and child processes can be missed. PSS apportions shared pages. These numbers cannot be compared directly with a cgroup peak or a different machine.
+
+The input is a title, heading and paragraph at 800 × 600 and scale 1. The harness checks extracted text, dimensions, nonwhite coverage and deterministic PNG hashes. Most of the page is blank. Chromium 161.0.8219.4 produced 2,527 dark pixels, Blood Browser 2,527 and Vein 2,544. The optional reading view flattens markup and omits author CSS. This experiment measures neither full Vein CLI startup nor general visual fidelity, JavaScript execution or the upstream crawl.
+
+### Repeat the reader comparison
+
+On Linux install the [reader dependencies](docs/guide.md#linux-reading-view), development dependencies and Playwright Chromium. For the smaller build supply an unpacked, patched curl source tree with a configure script. The measured build used Debian curl 8.14.1-2+deb13u7 with OpenSSL and zlib. The smaller build uses HTTP/1.1. Rebuild it when curl receives security updates.
+
+~~~sh
+npm run build:reader
+npm run test:reader
+sh tools/build-reader-http.sh /path/to/curl
+BENCH_READER_ALT=build/vein-reader-lite BENCH_BLOOD=1 npm run bench:reader
+~~~
+
+The optional comparison expects a verified `blood-browser` executable on PATH. Omit either environment variable to skip that client. The harness writes `build/reader-bench.json`.
+
+## Checked navigation at `dee2463`
+
+[Three runs per engine](evidence/navigation-dee2463.json) on the same cloud machine followed 997 consecutive loopback links per run after a separate first navigation. Each page had to return the expected text, relative destination and rectangle. The table shows medians of the trial results.
+
+| Client | Cold first page | Warm pages/s | Warm p50 / p95 | Crawl process-tree peak RSS |
+| --- | ---: | ---: | ---: | ---: |
+| Vein native | 253 ms | 696 | 0.78 / 3.72 ms | 92.8 MiB |
+| Vein WASM | 281 ms | 850 | 0.62 / 3.94 ms | 97.4 MiB |
+| Blood Browser 0.1.14 | 893 ms | 83.9 | 10.02 / 23.90 ms | 221.7 MiB |
+
+Reproduce with `BENCH_CORE=0 BENCH_CLI=0 BENCH_ENGINES=vein,wasm,blood-browser npm run bench`. Vein runs in-process. Blood Browser runs through a Playwright CDP connection. The measured difference includes the automation protocol and driver, and RSS counts shared pages in each process. The [upstream benchmarks](https://github.com/context-dot-dev/blood-browser/blob/main/docs/BENCHMARKS.md) use different workloads. Vein keeps page scripts inert, so script execution, XHR and dynamic loading remain unscored.
+
 ## Cold navigation and viewport checks at `db53512`
 
 Median time from process launch to the first verified page fell **32% on native and 18% on WASM** compared with `72142b3`. The HTTP client now loads only the selected transport and waits for a compressed response before loading decoders. Standalone viewport checks validate dimensions without loading the full job schema. Jobs and MCP still use their schemas. The Blood binaries are identical across the two revisions.

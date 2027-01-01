@@ -63,6 +63,9 @@ The first line lists **Viewport**, **Waypoint**, **Ledger**, and **Palette**. Th
 | Check multiple widths in one load | `node cli.mjs viewports examples/directory.html --width 900,1280` | [Compare viewports](docs/guide.md#compare-viewports) |
 | Diagnose a failed click | `action.placement.delta` | [Placement checks](docs/guide.md#placement-checks) |
 | Inspect a page or save a PNG | `node cli.mjs --help` | [CLI commands](docs/guide.md#cli) |
+| Export Markdown, links or tables | `node cli.mjs markdown examples/directory.html` | [Document formats](docs/guide.md#document-exports) |
+| Save a full-page PDF | `node cli.mjs pdf examples/directory.html --full-page --out directory.pdf` | [Capture options](docs/guide.md#document-exports) |
+| Connect a local HTTP client | `node cli.mjs serve examples/directory.html` | [HTTP session](docs/guide.md#local-http-session) |
 | Keep a session across actions | `openSession()` | [Node API](docs/guide.md#node-api) |
 | Give an agent access to one page | `node cli.mjs mcp examples/directory.html` | [MCP configuration](docs/guide.md#mcp) |
 | Resume a batch of pages | `crawl()` or `node cli.mjs crawl` | [Checkpoints and scope](docs/guide.md#crawl-and-resume) |
@@ -79,6 +82,8 @@ Vein does not run page JavaScript, fetch external stylesheets or images, or scro
 [Layout](src/layout.blood) · [Painting](src/paint.blood) · [Hit testing and verification](src/agent.blood) · [Field evidence](lib/fields.mjs) · [WebAssembly](runtime/vein.wasm)
 
 ## Measure performance
+
+The [997-page navigation comparison](BENCHMARKS.md#checked-navigation-at-dee2463) reports throughput, tail latency and process-tree RSS for Vein and Blood Browser. The [Linux reading view](docs/guide.md#linux-reading-view) has a separate [cold screenshot benchmark](BENCHMARKS.md#cold-reader-screenshots) for unstyled documents.
 
 Run `BENCH_VIEWPORTS=1 npm run bench` to measure a fresh CLI process checking three widths. In [six paired trials](BENCHMARKS.md#cold-navigation-and-viewport-checks-at-db53512), median time to the first verified loopback page fell from 328 to 224 ms native and 328 to 268 ms WASM. Warm native throughput fell 5%, and standalone extraction took longer on both backends.
 
