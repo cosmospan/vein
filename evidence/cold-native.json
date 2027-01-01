@@ -1,0 +1,521 @@
+{
+  "machine": {
+    "node": "v26.8.1",
+    "platform": "linux",
+    "arch": "x64",
+    "kernel": "6.18.64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "parallelism": 4,
+    "ramBytes": 18882637824,
+    "quota": "400000 100000",
+    "memoryLimit": "17179869184"
+  },
+  "revision": "db535120b66cfad380e2206725771de3fe6fe69f",
+  "pages": 997,
+  "fixture": "fixed",
+  "runs": 6,
+  "engines": [
+    "base",
+    "vein"
+  ],
+  "unsupported": [
+    "Vein JS + XHR + fetch",
+    "Vein dynamic scripts"
+  ],
+  "trials": [
+    {
+      "engine": "base",
+      "run": 1,
+      "coldMs": 341.673874,
+      "cli": {
+        "ms": 192.44926299999997,
+        "peakTreeMiB": 48.84765625
+      },
+      "viewports": {
+        "ms": 1083.0066510000001,
+        "peakTreeMiB": 98.16015625
+      },
+      "coldPeakMiB": 64.3046875,
+      "crawlPeakMiB": 106.8671875,
+      "peakTreeMiB": 106.8671875,
+      "version": "72142b3",
+      "backend": "native",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 169.549458,
+          "p50": 169.540565,
+          "p95": 169.540565,
+          "perSec": 5.897984056074069,
+          "driverMiB": 63.71484375
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 1519.071295,
+          "p50": 0.8538860000001023,
+          "p95": 4.422937999999931,
+          "perSec": 656.3220589327244,
+          "driverMiB": 106.33984375
+        }
+      ]
+    },
+    {
+      "engine": "vein",
+      "run": 1,
+      "coldMs": 527.4040620000001,
+      "cli": {
+        "ms": 207.17994999999974,
+        "peakTreeMiB": 46.8984375
+      },
+      "viewports": {
+        "ms": 1112.9888369999999,
+        "peakTreeMiB": 90.2421875
+      },
+      "coldPeakMiB": 57.57421875,
+      "crawlPeakMiB": 93.75,
+      "peakTreeMiB": 93.75,
+      "version": "0.2.0-dev.0",
+      "backend": "native",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 92.469381,
+          "p50": 92.459656,
+          "p95": 92.459656,
+          "perSec": 10.814390549451174,
+          "driverMiB": 57.0546875
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 1117.0437900000002,
+          "p50": 0.7031609999999091,
+          "p95": 3.085205999999971,
+          "perSec": 892.5343920492139,
+          "driverMiB": 94.94921875
+        }
+      ]
+    },
+    {
+      "engine": "vein",
+      "run": 2,
+      "coldMs": 217.5569570000007,
+      "cli": {
+        "ms": 250.7777329999999,
+        "peakTreeMiB": 48.5859375
+      },
+      "viewports": {
+        "ms": 819.8304529999996,
+        "peakTreeMiB": 86.875
+      },
+      "coldPeakMiB": 57.68359375,
+      "crawlPeakMiB": 98.51171875,
+      "peakTreeMiB": 98.51171875,
+      "version": "0.2.0-dev.0",
+      "backend": "native",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 70.62898799999999,
+          "p50": 70.618673,
+          "p95": 70.618673,
+          "perSec": 14.158492544166144,
+          "driverMiB": 57.25390625
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 1325.819746,
+          "p50": 0.7402260000001206,
+          "p95": 4.236717999999996,
+          "perSec": 751.9875933421195,
+          "driverMiB": 99.625
+        }
+      ]
+    },
+    {
+      "engine": "base",
+      "run": 2,
+      "coldMs": 313.70521800000097,
+      "cli": {
+        "ms": 170.5812760000008,
+        "peakTreeMiB": 50.50390625
+      },
+      "viewports": {
+        "ms": 817.5052180000002,
+        "peakTreeMiB": 97.671875
+      },
+      "coldPeakMiB": 60.69921875,
+      "crawlPeakMiB": 96.5859375,
+      "peakTreeMiB": 96.5859375,
+      "version": "72142b3",
+      "backend": "native",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 109.26612700000001,
+          "p50": 109.25607200000002,
+          "p95": 109.25607200000002,
+          "perSec": 9.151967105048026,
+          "driverMiB": 60.328125
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 1031.93589,
+          "p50": 0.7246470000000045,
+          "p95": 2.7756309999999758,
+          "perSec": 966.1452902854265,
+          "driverMiB": 101.953125
+        }
+      ]
+    },
+    {
+      "engine": "base",
+      "run": 3,
+      "coldMs": 300.4511789999997,
+      "cli": {
+        "ms": 169.1677039999995,
+        "peakTreeMiB": 50.92578125
+      },
+      "viewports": {
+        "ms": 1096.652881,
+        "peakTreeMiB": 98.44140625
+      },
+      "coldPeakMiB": 60.53515625,
+      "crawlPeakMiB": 102.828125,
+      "peakTreeMiB": 102.828125,
+      "version": "72142b3",
+      "backend": "native",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 113.38037500000002,
+          "p50": 113.36674399999998,
+          "p95": 113.36674399999998,
+          "perSec": 8.81986851781007,
+          "driverMiB": 59.828125
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 1253.162973,
+          "p50": 0.6824650000000929,
+          "p95": 3.7950690000000122,
+          "perSec": 795.5868641835463,
+          "driverMiB": 102.4453125
+        }
+      ]
+    },
+    {
+      "engine": "vein",
+      "run": 3,
+      "coldMs": 169.3925049999998,
+      "cli": {
+        "ms": 179.65258399999948,
+        "peakTreeMiB": 48.84765625
+      },
+      "viewports": {
+        "ms": 691.0272060000007,
+        "peakTreeMiB": 87.5546875
+      },
+      "coldPeakMiB": 57.5625,
+      "crawlPeakMiB": 99.31640625,
+      "peakTreeMiB": 99.31640625,
+      "version": "0.2.0-dev.0",
+      "backend": "native",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 55.01669,
+          "p50": 55.011593000000005,
+          "p95": 55.011593000000005,
+          "perSec": 18.17630250020494,
+          "driverMiB": 56.9296875
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 830.26327,
+          "p50": 0.5545160000000351,
+          "p95": 2.1895909999999787,
+          "perSec": 1200.823926608243,
+          "driverMiB": 98.4296875
+        }
+      ]
+    },
+    {
+      "engine": "vein",
+      "run": 4,
+      "coldMs": 183.7720219999992,
+      "cli": {
+        "ms": 184.4313000000002,
+        "peakTreeMiB": 48.60546875
+      },
+      "viewports": {
+        "ms": 617.4982300000011,
+        "peakTreeMiB": 87.6328125
+      },
+      "coldPeakMiB": 57.67578125,
+      "crawlPeakMiB": 92.359375,
+      "peakTreeMiB": 92.359375,
+      "version": "0.2.0-dev.0",
+      "backend": "native",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 58.837800000000016,
+          "p50": 58.83222099999999,
+          "p95": 58.83222099999999,
+          "perSec": 16.995876800288247,
+          "driverMiB": 57.25390625
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 1311.173628,
+          "p50": 0.7234100000000581,
+          "p95": 4.127643000000035,
+          "perSec": 760.3874717345977,
+          "driverMiB": 93.3046875
+        }
+      ]
+    },
+    {
+      "engine": "base",
+      "run": 4,
+      "coldMs": 302.3839560000015,
+      "cli": {
+        "ms": 174.9746210000012,
+        "peakTreeMiB": 50.12890625
+      },
+      "viewports": {
+        "ms": 856.8283530000008,
+        "peakTreeMiB": 94.546875
+      },
+      "coldPeakMiB": 60.72265625,
+      "crawlPeakMiB": 103.28515625,
+      "peakTreeMiB": 103.28515625,
+      "version": "72142b3",
+      "backend": "native",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 106.76942799999998,
+          "p50": 106.75888300000003,
+          "p95": 106.75888300000003,
+          "perSec": 9.365976934895635,
+          "driverMiB": 60.0703125
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 826.2494279999999,
+          "p50": 0.5703699999999117,
+          "p95": 2.3447539999999663,
+          "perSec": 1206.6574162880995,
+          "driverMiB": 104.5703125
+        }
+      ]
+    },
+    {
+      "engine": "base",
+      "run": 5,
+      "coldMs": 343.4487599999993,
+      "cli": {
+        "ms": 201.99409100000048,
+        "peakTreeMiB": 46.14453125
+      },
+      "viewports": {
+        "ms": 979.6436929999982,
+        "peakTreeMiB": 97.30859375
+      },
+      "coldPeakMiB": 64.19921875,
+      "crawlPeakMiB": 105.92578125,
+      "peakTreeMiB": 105.92578125,
+      "version": "72142b3",
+      "backend": "native",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 147.29213800000002,
+          "p50": 147.281421,
+          "p95": 147.281421,
+          "perSec": 6.789228628075178,
+          "driverMiB": 63.7890625
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 1171.23051,
+          "p50": 0.7054410000000644,
+          "p95": 3.41270499999996,
+          "perSec": 851.2414861870358,
+          "driverMiB": 105.4140625
+        }
+      ]
+    },
+    {
+      "engine": "vein",
+      "run": 5,
+      "coldMs": 231.1795940000011,
+      "cli": {
+        "ms": 179.1906029999991,
+        "peakTreeMiB": 48.40625
+      },
+      "viewports": {
+        "ms": 788.1940189999987,
+        "peakTreeMiB": 90.34375
+      },
+      "coldPeakMiB": 57.34765625,
+      "crawlPeakMiB": 91.40234375,
+      "peakTreeMiB": 91.40234375,
+      "version": "0.2.0-dev.0",
+      "backend": "native",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 73.07592100000002,
+          "p50": 73.07016199999998,
+          "p95": 73.07016199999998,
+          "perSec": 13.684398175426345,
+          "driverMiB": 56.515625
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 1199.121045,
+          "p50": 0.46596100000010665,
+          "p95": 4.498398000000066,
+          "perSec": 831.4423336636544,
+          "driverMiB": 95.50390625
+        }
+      ]
+    },
+    {
+      "engine": "vein",
+      "run": 6,
+      "coldMs": 254.48962100000062,
+      "cli": {
+        "ms": 208.2111560000012,
+        "peakTreeMiB": 46.25
+      },
+      "viewports": {
+        "ms": 675.885245999998,
+        "peakTreeMiB": 92.75
+      },
+      "coldPeakMiB": 57.3203125,
+      "crawlPeakMiB": 95.0859375,
+      "peakTreeMiB": 95.0859375,
+      "version": "0.2.0-dev.0",
+      "backend": "native",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 72.37630200000001,
+          "p50": 72.370113,
+          "p95": 72.370113,
+          "perSec": 13.816677177012993,
+          "driverMiB": 56.80859375
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 989.420665,
+          "p50": 0.6227880000001278,
+          "p95": 2.446878000000197,
+          "perSec": 1007.6603766912428,
+          "driverMiB": 96.171875
+        }
+      ]
+    },
+    {
+      "engine": "base",
+      "run": 6,
+      "coldMs": 367.21810299999925,
+      "cli": {
+        "ms": 153.6945080000005,
+        "peakTreeMiB": 37.83203125
+      },
+      "viewports": {
+        "ms": 782.4031530000029,
+        "peakTreeMiB": 99.10546875
+      },
+      "coldPeakMiB": 60.8359375,
+      "crawlPeakMiB": 101.69140625,
+      "peakTreeMiB": 101.69140625,
+      "version": "72142b3",
+      "backend": "native",
+      "rows": [
+        {
+          "name": "first",
+          "n": 1,
+          "ms": 208.37595700000003,
+          "p50": 208.31456300000002,
+          "p95": 208.31456300000002,
+          "perSec": 4.799018151599898,
+          "driverMiB": 60.3046875
+        },
+        {
+          "name": "crawl",
+          "n": 997,
+          "ms": 733.175792,
+          "p50": 0.5152080000000296,
+          "p95": 1.8807810000000131,
+          "perSec": 1359.8375872181007,
+          "driverMiB": 100.796875
+        }
+      ]
+    }
+  ],
+  "summary": [
+    {
+      "engine": "base",
+      "completed": 6,
+      "cliMs": 172.777948500001,
+      "cliPeakMiB": 49.48828125,
+      "viewportsMs": 918.2360229999995,
+      "viewportsPeakMiB": 97.916015625,
+      "coldMs": 327.6895460000005,
+      "freshResizeMs": null,
+      "reflowMs": null,
+      "firstMs": 130.33625650000002,
+      "coldPeakMiB": 60.779296875,
+      "pagesPerSecond": 908.6933882362312,
+      "p50": 0.6939530000000786,
+      "p95": 3.094167999999968,
+      "crawlPeakMiB": 103.056640625,
+      "peakTreeMiB": 103.056640625
+    },
+    {
+      "engine": "vein",
+      "completed": 6,
+      "cliMs": 195.80562499999996,
+      "cliPeakMiB": 48.49609375,
+      "viewportsMs": 739.6106124999997,
+      "viewportsPeakMiB": 88.9375,
+      "coldMs": 224.3682755000009,
+      "freshResizeMs": null,
+      "reflowMs": null,
+      "firstMs": 71.502645,
+      "coldPeakMiB": 57.568359375,
+      "pagesPerSecond": 861.9883628564342,
+      "p50": 0.6629745000000185,
+      "p95": 3.606424500000003,
+      "crawlPeakMiB": 94.41796875,
+      "peakTreeMiB": 94.41796875
+    }
+  ]
+}

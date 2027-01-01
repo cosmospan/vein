@@ -295,6 +295,8 @@ Run `npm run bench` for three fresh processes and a JSON report in `build/bench.
 
 Set `BENCH_RETAIN=1` to keep 24 long pages open and measure the change in heap, array buffers and RSS after garbage collection. The worker checks every PNG after the memory sample. Use `BENCH_CORE=0` with this option to omit the other core operations while keeping the checked crawl.
 
+Run `BENCH_VIEWPORTS=1 npm run bench` to time a separate CLI process opening the local directory example at 390, 900 and 1280 px. The `viewportsMs` column includes startup, file access, layout, observation, JSON output and process exit. The harness checks each width, the button and archive geometry, and the three snapshot IDs. On Linux, `viewportsPeakMiB` reports sampled process-tree RSS.
+
 Run `BENCH_PNG=1 npm run bench` to measure first exports, repeat reads and revisits across 12 different 2560 × 1440 pages. The worker checks image dimensions and hashes and reports the change in RSS while all pages are still open. The default core tests also time repeated PNG reads and direct canvas encoding separately.
 
 The `firstResize` row times the first viewport change on a 120-card catalog. The `reflow` row measures 24 further changes after one pass through all three widths. Each change checks every link box against a fresh session. The summary lists the median warm p50 as `reflowMs`. The `freshResize` row measures the first resize from 1280 to 390 px for each of 16 new sessions in a warm worker. Setup is excluded from those samples. `freshResizeMs` reports the median of the worker p50s. The `threeWidths` row times a fresh session at 390 px and changes to 800 and 1280 px, with full observation and rectangle checks at every size.

@@ -32,13 +32,26 @@ try {
   const health = cmd('doctor')
   assert.equal(health.backend, 'wasm')
   assert.ok(health.hitTest && health.resize && health.png)
-  const sweep = cmd('viewports', 'examples/directory.html', '--width', '390,900,1280')
+  const noJobs =
+    'data:text/javascript,' +
+    encodeURIComponent(`
+    import { registerHooks } from 'node:module'
+    registerHooks({ resolve(name,context,next) {
+      if (name==='zod') throw Error('Unexpected job validator')
+      return next(name,context)
+    }})
+  `)
+  const inspect = (...args) => JSON.parse(node('--import', noJobs, 'cli.mjs', ...args))
+  const sweep = inspect('viewports', 'examples/directory.html', '--width', '390,900,1280')
   assert.equal(sweep.backend, 'wasm')
   assert.deepEqual(
     sweep.views.map((v) => v.viewport.width),
     [390, 900, 1280],
   )
   assert.equal(sweep.views[1].controls[0].box[0], 744)
+  const preview = inspect('render', 'examples/directory.html', '--width', '900', '--out', 'preview.png')
+  assert.equal(preview.controls[0].box[0], 744)
+  assert.equal(readFileSync(join(cwd, 'preview.png')).readUInt32BE(16), 900)
   // Static reads must work even when a native canvas module cannot be loaded.
   const blockRenderer = `
     import { registerHooks } from 'node:module'

@@ -2,6 +2,44 @@
 
 Run `npm run bench` in a checkout with production dependencies. It prints trial tables and writes `build/bench.json`. The default runs three independent Vein processes. Use `VEIN_BACKEND=wasm` for the bundled module or `VEIN_BACKEND=native` after `npm run build:core`. An unavailable explicit choice fails.
 
+## Cold navigation and viewport checks at `db53512`
+
+Median time from process launch to the first verified page fell **32% on native and 18% on WASM** compared with `72142b3`. The HTTP client now loads only the selected transport and waits for a compressed response before loading decoders. Standalone viewport checks validate dimensions without loading the full job schema. Jobs and MCP still use their schemas. The Blood binaries are identical across the two revisions.
+
+| Backend | Cold navigation, ms | Cold peak, MiB | Three-width CLI, ms | CLI peak, MiB |
+| --- | ---: | ---: | ---: | ---: |
+| [Native trials](evidence/cold-native.json) | 327.69 → 224.37 | 60.78 → 57.57 | 918.24 → 739.61 | 97.92 → 88.94 |
+| [WASM trials](evidence/cold-wasm.json) | 328.10 → 267.57 | 62.97 → 54.57 | 812.59 → 747.72 | 97.36 → 87.90 |
+
+Each cell compares medians across six alternating pairs of fresh processes. Cold navigation improved in five native pairs and four WASM pairs. The three-width CLI finished sooner in four pairs per backend. Both peak memory measurements decreased in every pair.
+
+| Backend | Warm pages/s | Warm p50 / p95, ms | Crawl peak, MiB | Separate CLI extraction, ms |
+| --- | ---: | ---: | ---: | ---: |
+| Native | 909 → 862 | 0.69 / 3.09 → 0.66 / 3.61 | 103.06 → 94.42 | 173 → 196 |
+| WASM | 881 → 977 | 0.63 / 3.48 → 0.61 / 3.08 | 102.02 → 95.45 | 205 → 222 |
+
+Warm native throughput fell in four of six pairs. The separate source-only extraction command also took longer on both backends. This path already skipped job schema loading. Host load varied considerably. For example, the updated native cold time ranged from 169 to 527 ms. These measurements cover one uncompressed HTTP fixture and a local file. They do not predict TLS, remote server or compressed response latency.
+
+The worker verifies a fixed-size link's text, next href and geometry on the first request and each of 997 subsequent requests. Cold timing ends when the parent receives the first successful check. Warm percentiles are medians of worker percentiles. After each crawl, separate CLI processes extract fields and then inspect the [directory](examples/directory.html) at 390, 900 and 1280 px. CLI timings include process exit. The parent checks the viewport sizes, button actionability and right edge, archive link width and distinct snapshots. Linux process-tree RSS samples run every 150 ms and at milestones for navigation and every 50 ms for CLI commands. Sampling can miss short peaks.
+
+### Reproduce the startup comparison
+
+Shared Linux x64 AMD EPYC 9V74, four-CPU quota, 16 GiB memory limit, Node 26.8.1, Blood 0.0.27. The measured baseline used an archive with shared dependencies and the unchanged native library. To rebuild both revisions independently, start at `db53512` with the [Linux toolchain](docs/guide.md#build-and-test).
+
+~~~sh
+export BLOOD_CPU=generic
+npm ci --ignore-scripts
+npm run build:core
+git worktree add --detach ../vein-72142b3 72142b3
+(cd ../vein-72142b3 && npm ci --ignore-scripts && npm run build:core)
+export BENCH_BASE=../vein-72142b3 BENCH_REV=72142b3 BENCH_RUNS=6
+export BENCH_CORE=0 BENCH_VIEWPORTS=1
+BENCH_ENGINES=base,vein VEIN_BACKEND=native BENCH_BASE_BACKEND=native \
+  BENCH_OUT=build/cold-native.json npm run bench
+BENCH_ENGINES=base,wasm VEIN_BACKEND=wasm BENCH_BASE_BACKEND=wasm \
+  BENCH_OUT=build/cold-wasm.json npm run bench
+~~~
+
 ## High-resolution PNG exports at `493944c`
 
 With 12 different 2560 × 1440 pages open, **sampled peak process-tree RSS fell by 63% on both backends**. First exports were faster in all eight pairs. The previous build kept a native canvas for each of these frames. The new build shares one staging image during a synchronous batch, releases the private canvas after encoding and keeps a compressed copy when the file fits in 256 KiB.
