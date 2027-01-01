@@ -104,12 +104,15 @@ jobs:
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           npm run build
+          cmp build/vein.wasm runtime/vein.wasm
       - name: Check the standalone reading view
         run: |
           sh tools/build-reader.sh
           npm run test:reader
       - name: Check engine, agent workflows and reference geometry
         run: |
+          # Firefox requires a profile under the container user’s own home.
+          export HOME=/root
           node_modules/.bin/playwright install --with-deps chromium firefox
           npm run gate
           npm run test:wasm
